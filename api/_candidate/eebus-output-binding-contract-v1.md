@@ -29,9 +29,9 @@ loss is declared, and when a use case's element is explicit absence.
 The page is a candidate. It is excluded from stable navigation, search, the
 sitemap, versioned bundles and release bundles. It makes no runtime,
 deployment, interoperability or device claim, and it performs no live device
-action. Nothing here is an eeBUS, SHIP or SPINE specification statement.
-Protocol text stays in `protocols/`. This page cites rule identifiers of the
-common semantic contract and does not copy that contract's text.
+action. The native diagnosis mapping below cites the applicable use-case and
+SPINE clauses. The binding rules cite identifiers of the common semantic
+contract.
 
 Issue
 [helianthus-docs-eebus#179](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/179).
@@ -51,9 +51,9 @@ Hypothesis. The binding rules in the sections below are this candidate's
 application of those identifiers to an eeBUS output. No implementation in this
 repository has exercised them.
 
-Unknown. This page does not name native feature types. It does not list the
-elements any use case requires. A lens that would carry both equipment
-composition and medium `electrical` is not admitted here.
+Unknown. Other native use-case requirements remain unspecified here. A lens
+that would carry both equipment composition and medium `electrical` is not
+admitted here.
 
 None of these classes is a device qualification.
 
@@ -121,6 +121,65 @@ A sum is not an entity and not a feature. This output computes no sum (SUM-1).
 The EVSE total is read from SemReg's member sum of the same captured cut and is
 marked derived. Monitoring of Power Consumption 1.0.0 section 3.2.2.2.3.3
 Table 25 requires valueSource and admits calculatedValue for the derived acPowerTotal.
+
+## EV actor diagnosis
+
+The EV is the receiving `DeviceDiagnosis` client. It distinguishes the OSCEV
+CEM, CEVC Energy Guard and CEVC Energy Broker by use case and peer role.
+OSCEV discovery uses `CEM` (§3.2.2.1). CEVC discovery uses `EnergyGuard`
+and `EnergyBroker` for separate CEM entities and `CEM` for a shared entity
+(§§3.2.2.1, 3.2.3.1). A shared entity can serve both CEVC roles. The EV
+attributes each diagnosis value to the role from which it was received.
+See [Actors and use cases](eebus-remote-sources-v1.md#actors-and-use-cases).
+
+OSCEV means Optimization of Self-Consumption During EV Charging 1.0.1b.
+CEVC means Coordinated EV Charging 1.0.1. The
+[normative source ledger](../../protocols/eebus-normative-source-ledger.md)
+records both revisions. SPINE references below are to
+[SPINE Resource Specification 1.3.0](../../protocols/spine-resources-1.3.0.md).
+M and O are the use-case marks for mandatory and optional fields. The
+generic SPINE containers allow individual fields to be absent (Annex A.2.9).
+
+| Scenario | Receiving actor | Emitting peer | Native function and fields | Missing-value behavior | Clauses |
+| --- | --- | --- | --- | --- | --- |
+| OSCEV 2, availability | EV | CEM | `deviceDiagnosisHeartbeatData` carries creation time `timestamp` (M, `AbsoluteOrRelativeTimeType`, a union of `xs:dateTime` and `xs:duration`), `heartbeatCounter` (M, `xs:unsignedLong`) and `heartbeatTimeout` (M, `xs:duration`, at most 4 seconds). | An omitted field supplies no value for that field. Without a timeout value the reply supplies no advertised period. An overdue heartbeat concerns CEM availability and supplies no diagnosis code. | OSCEV §2.3.2, Tables 10 and 13, §§3.4.2.2–3.4.2.3 [OSCEV-005, OSCEV-006]. SPINE §§3.10.2.3, 4.3.8.5, 5.3.9.3.2 and A.2.9. |
+| OSCEV 3, error state | EV | CEM | `deviceDiagnosisStateData` carries `operatingState` (M, `DeviceDiagnosisOperatingStateType`, with `normalOperation` and `failure` listed) and `lastErrorCode` (O, `LastErrorCodeType`). | An omitted state supplies no new state. An omitted code is allowed and supplies no error code, including when the state is `failure`. | OSCEV §2.3.3, Tables 11 and 14, §§3.4.3.2–3.4.3.3 [OSCEV-007, OSCEV-008]. SPINE §§4.3.8.4, 5.3.9.2.2 and A.2.9. |
+| CEVC 7, error state | EV | Energy Guard | `deviceDiagnosisStateData` carries `operatingState` (M, `DeviceDiagnosisOperatingStateType`, with `normalOperation` and `failure` listed) and `lastErrorCode` (M, `LastErrorCodeType`). | An omitted field supplies no new value. A state-only readback leaves the mandatory Guard code missing from that readback. | CEVC §2.4.7, Tables 12 and 16, §§3.4.7.2–3.4.7.3 [CEVC-051, CEVC-052]. SPINE §§4.3.8.4, 5.3.9.2.2 and A.2.9. |
+| CEVC 8, error state | EV | Energy Broker | `deviceDiagnosisStateData` carries `operatingState` (M, `DeviceDiagnosisOperatingStateType`, with `normalOperation` and `failure` listed) and `lastErrorCode` (M, `LastErrorCodeType`). | An omitted field supplies no new value. A state-only readback leaves the mandatory Broker code missing from that readback. | CEVC §2.4.8, Tables 12 and 22, §§3.4.8.2–3.4.8.3 [CEVC-053, CEVC-054]. SPINE §§4.3.8.4, 5.3.9.2.2 and A.2.9. |
+
+SPINE represents `operatingState` as a string from the operating-state
+enumeration or its extension type. `lastErrorCode` holds the most recent
+error code as a string (`LastErrorCodeType` restricts `xs:string`). The peer
+should retain that code even after `operatingState` returns to
+`normalOperation`. Table 44
+calls the state `operationState`, while Table 199 and Annex A.2.9 identify
+the field as `operatingState`. The string should fit within 128 characters.
+If it is longer, the sender must account for possible truncation to 128
+characters by the receiver. The cited clauses leave the code vocabulary,
+any no-error sentinel and retention across restart unspecified. A returned
+`operatingState` alone supplies no code. An omitted code in a partial
+notification supplies no replacement for the code previously received from
+that role. SPINE §§4.3.8.4.3 (Table 44), 5.3.9.2.2 (Table 199) and A.2.9.
+
+The EV reads the relevant function on each (re)connection and receives
+subscribed notifications during runtime. The initial reply can be
+incomplete, with remaining fields arriving during runtime. OSCEV scenarios
+2 and 3 typically start on connection. CEVC scenarios 7 and 8 must trigger
+as soon as their respective peer has an error. The CEVC 60-second bound
+applies to the Guard and Broker heartbeats in scenarios 5 and 6, respectively
+(§§2.4.5–2.4.6, Tables 15 and 21 [CEVC-045–CEVC-050]). CEVC Table 13
+labels the EV heartbeat container `deviceDiagnosisStateData`. Its timing
+rule and the two server tables identify `deviceDiagnosisHeartbeatData`.
+A CEVC heartbeat timeout makes that peer's data potentially stale.
+The sender increments the counter after each advertised period and sends
+a heartbeat to subscribed clients at least once per period. A read leaves
+both the counter and period unchanged (SPINE §4.3.8.5.3, Table 47).
+Neither heartbeat bound supplies a deadline for receiving a diagnosis code.
+
+OSCEV Table 11 labels the EV's `DeviceDiagnosis_FailureState`
+specialization as scenario 2. Section 2.3.3, the CEM's Table 14 and the
+message exchange in §3.4.3 place error-state diagnosis in scenario 3.
+The mapping above follows those three references.
 
 ## Operations
 
