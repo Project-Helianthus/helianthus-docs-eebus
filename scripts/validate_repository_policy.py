@@ -8934,7 +8934,7 @@ def issue_96_spine13_hvac_model_erratum_errors(root: Path) -> list[str]:
 
 
 DOCS_FAST_RUNNER_EXPRESSION = (
-    "${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'synology' }}"
+    "${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'synology' }}"
 )
 
 

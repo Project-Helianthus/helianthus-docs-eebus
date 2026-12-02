@@ -59,7 +59,7 @@ jobs:
   docs-fast:
     name: Docs fast checks
     # Use the same isolated runner for same-repository and fork pull requests.
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'synology' }}
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'synology' }}
     timeout-minutes: 20
     steps:
       - name: Checkout

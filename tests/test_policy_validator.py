@@ -1252,7 +1252,7 @@ class PolicyValidatorTests(unittest.TestCase):
                 1,
             ),
             "wrong runner": lambda text: text.replace(
-                "  docs-fast:\n    name: Docs fast checks\n    # Use the same isolated runner for same-repository and fork pull requests.\n    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'synology' }}\n",
+                "  docs-fast:\n    name: Docs fast checks\n    # Use the same isolated runner for same-repository and fork pull requests.\n    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'synology' }}\n",
                 "  docs-fast:\n    name: Docs fast checks\n    runs-on: ubuntu-latest\n",
                 1,
             ),
