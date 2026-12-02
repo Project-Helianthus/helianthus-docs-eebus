@@ -8933,10 +8933,8 @@ def issue_96_spine13_hvac_model_erratum_errors(root: Path) -> list[str]:
     return errors
 
 
-RUNNER_SELECTION_EXPRESSION = (
-    "${{ (github.event_name == 'pull_request' && "
-    "github.event.pull_request.head.repo.full_name != github.repository) && "
-    "'ubuntu-latest' || 'synology' }}"
+DOCS_FAST_RUNNER_EXPRESSION = (
+    "${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'synology' }}"
 )
 
 
@@ -9241,10 +9239,10 @@ def check_repository(root: Path, *, fixture_mode: bool = False) -> list[str]:
                 errors.append(
                     ".github/workflows/docs-ci.yml: docs-fast job must be unconditional"
                 )
-            if docs_job.get("runs-on") != RUNNER_SELECTION_EXPRESSION:
+            if docs_job.get("runs-on") != DOCS_FAST_RUNNER_EXPRESSION:
                 errors.append(
-                    ".github/workflows/docs-ci.yml: docs-fast must run on the Synology runners "
-                    "(fork pull requests on GitHub-hosted runners)"
+                    ".github/workflows/docs-ci.yml: docs-fast must use GitHub-hosted runners "
+                    "for pull requests and Synology for other events"
                 )
             if docs_job.get("timeout-minutes") != 20:
                 errors.append(".github/workflows/docs-ci.yml: docs-fast timeout must be twenty minutes")
