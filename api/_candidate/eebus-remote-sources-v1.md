@@ -73,7 +73,16 @@ requires support for partial deletion from `timeSeriesListData` using
 §5.3.4.7.1 combines the selectors. When both select an identified slot,
 the deletion affects that slot and preserves other slots and series. An
 unfiltered write has a different scope. The representation of the remaining
-parent after the final slot is removed is outside this contract.
+parent after the final slot is removed is outside this contract. The SPINE
+Resources 1.3.0 `TimeSeriesDataType` schema permits a record with no
+`timeSeriesSlot` elements. The schema alone does not determine the receiver
+state after deletion.
+
+In curve data, CEVC Table 8 gives an omitted `timeSeriesSlotId` the
+effective value zero. Preserve the native omission as evidence. CEVC
+Table 7 bounds each series by its supplied `slotCountMax`. The table lists
+1024 as a reference value. Table 10 describes the tariff limits on slots,
+tiers, boundaries and incentives.
 
 Group members in one restricted command stay in one requested operation.
 Under SPINE Protocol 1.3.0 §5.3.4.2, a receiver executes a restricted write
