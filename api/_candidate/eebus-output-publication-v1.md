@@ -123,6 +123,9 @@ The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.
 The actor Inverter is the Monitored Unit of Monitoring of Power Consumption V1.0.0.
 The actor Battery of Monitoring of Battery V1.0.0 is taken.
 The HVAC monitoring actors of HVAC Temperature V1.0.0 and HVAC System Function V1.0.0 are taken.
+The read-only temperature path announces scenario 1 of Monitoring of Room Temperature, Monitoring of DHW Temperature and Monitoring of Outdoor Temperature V1.0.0 on the corresponding HVACRoom, DHWCircuit and OutdoorTemperatureSensor actors.
+The room uses its own admitted room air temperature within the heating circuit or zone hierarchy. The DHW circuit and outdoor sensor use their own admitted temperature observations. Each measurement is converted from kelvin to degrees Celsius for SPINE.
+When a cut is partial or lists omitted sources, a reading absent from that cut retains its prior value. An explicit unknown, or absence in a complete cut with no omitted sources, removes the temperature announcement and records the missing element where the entity is still admitted. The temperature path announces only its read-only temperature use case.
 The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.
 The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.
 A heat-pump terminal unit takes the Controllable System actor for the addressed LPC peer limit path described below.
@@ -205,6 +208,8 @@ Monitoring of Power Consumption V1.0.0.
 
 ## Value mapping
 
+The three heating temperature rows give the outbound SPINE unit and conversion from the canonical SemReg quantity.
+
 | SemReg element | SPINE feature | scope | unit | conversion |
 | --- | --- | --- | --- | --- |
 | inverter AC active power | Measurement | acPowerTotal | W | none |
@@ -212,9 +217,9 @@ Monitoring of Power Consumption V1.0.0.
 | inverter reactive power | Measurement | acPowerReactiveTotal | var | none |
 | line-to-line voltage | Measurement | acVoltage phase-to-phase | V | none; voltage is not an energy-direction sign (Monitoring of Power Consumption 1.0.0) |
 | string DC quantities | Measurement | string DC power, voltage and current | W, V, A | none |
-| heating zone temperature | Measurement | room temperature | K | degree Celsius to kelvin |
-| hot-water temperature | Measurement | DHW temperature | K | degree Celsius to kelvin |
-| system outdoor temperature | Measurement | outsideAirTemperature | K | degree Celsius to kelvin |
+| `thermal.room.measurement_air_temperature` | Measurement | roomAirTemperature | degC | kelvin to degrees Celsius |
+| `thermal.measurement.dhw_temperature` | Measurement | dhwTemperature | degC | kelvin to degrees Celsius |
+| `thermal.measurement.outdoor_air_temperature` | Measurement | outsideAirTemperature | degC | kelvin to degrees Celsius |
 | battery state of charge | Measurement | state of charge | ratio 0-1 | percent to ratio |
 | grid active power | Measurement | acPowerTotal | W | positive sample is consumption where positiveEnergyDirection is consume |
 | meter energy | Measurement | acEnergyConsumed | J | Wh to J, 1 Wh is 3600 J |
