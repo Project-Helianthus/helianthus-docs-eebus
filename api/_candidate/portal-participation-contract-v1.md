@@ -330,11 +330,25 @@ which the source follows. A target report never decides membership.
   decides membership or catalog disposition and never serves as an internal
   disposition. A loss recorded without a target is rejected.
 
-The pinned source still types `Selection` as an opaque reference and gives
-`ParticipationLossV1` no target. The registry follow-up in
-`helianthus-eebusreg` edits the v1 contract in place so that its validators
-enforce both rules and both negative cases below. No contract version is
-raised and no second form is accepted.
+The historical source pin above uses an opaque selection and a loss without a
+target. The [registry follow-up](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/195)
+tracks the v1 field change.
+
+- A `selection` object carries the canonical resource identifier `resource_id`,
+  the common element identifier `element_id`, and the version string
+  `element_version`. It carries both `pack_id` and the version string
+  `pack_version` for a pack-owned element. It omits both for a core element.
+  The validator checks the resource identifier's format. It looks up the
+  element at the exact version in the SemReg catalog embedded by the
+  registry's module pin, either in the core inventory or in the named pack
+  at its exact version. The catalog must give the element disposition
+  `member`. The applying driver must resolve the resource in its installation
+  before the binding can become active.
+- Each loss carries `target_id` and the version string `target_version` in
+  addition to its native evidence and projection outcome. Both target fields
+  are required.
+
+The contract keeps version v1 and accepts only this new field shape.
 
 ### Negative cases
 
@@ -342,6 +356,10 @@ raised and no second form is accepted.
 | --- | --- | --- |
 | `selection_without_common_element` | a selection that names no common element | rejected; the binding fails closed |
 | `loss_without_target` | a loss recorded without a target | rejected |
+
+For the first case, a missing pack field or any mismatched version prevents
+an exact member match. For the second, omitting either target field leaves
+the target reference incomplete and fails validation.
 
 ## Apply lifecycle
 
