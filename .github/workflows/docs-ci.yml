@@ -136,8 +136,8 @@ jobs:
     name: Validator self-tests
     needs: changes
     if: needs.changes.outputs.validator_selftest == 'true'
-    # fork pull requests never run on the persistent runners
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || 'synology' }}
+    # Use the same isolated runner for same-repository and fork pull requests.
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-24.04' || 'synology' }}
     timeout-minutes: 30
     steps:
       - name: Checkout
