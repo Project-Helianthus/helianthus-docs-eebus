@@ -267,7 +267,7 @@ These rows are the contract's own vectors. The outcome column is the rule above.
 
 ## Heat-pump LPC routing examples
 
-The [independent host replay](https://github.com/Project-Helianthus/helianthus-eebusreg/pull/339) exercises native heat-pump LPC admission, the approval deadline and dispatch to the setting owner.
+The independent host replay verifies the admitted heat-pump LPC path and propagation of the native approval deadline to the setting owner. The missing-route and elapsed-deadline rows describe the binding contract. [Independent host replay](https://github.com/Project-Helianthus/helianthus-eebusreg/pull/339)
 
 | Case | Input | Expected result |
 | --- | --- | --- |
