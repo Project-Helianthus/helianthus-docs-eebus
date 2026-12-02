@@ -130,7 +130,10 @@ The DHWCircuit actor announces scenario 1 of Monitoring of DHW System Function V
 The circuit's admitted `thermal.mode.dhw_supported` set must provide at least two of `auto`, `on`, `off` and `eco`. Its admitted `thermal.mode.dhw` must select exactly one of those supported modes. Both elements belong to that circuit's `thermal.dimension.dhw` scope.
 The read-only HVAC feature publishes the function and mode descriptions, the supported-mode relation and the current operation mode. This follows Monitoring of DHW System Function V1.0.0 §2.3.1.1 and §3.2.2.2, tables 9–12.
 A partial cut that omits an element retains its last admitted value. Explicit invalidation or loss in a complete covered cut withdraws mode monitoring if the required state can no longer be filled.
-The ordinary mode path covers the DHW circuit. Room heating and cooling still need admitted supported-mode sets, and DHW overrun remains outside scenario 1.
+The HVACRoom actor can also announce scenario 1 of Monitoring of Room Heating System Function V1.0.0 and Monitoring of Room Cooling System Function V1.0.0 independently. It uses the room's own `thermal.room.mode_zone` and `thermal.room.mode_zone_cooling` selected modes with their corresponding `_supported` lists at `thermal.dimension.room`.
+Each function needs at least two admitted supported modes and a current mode in its supported list. A room with both qualified functions exposes them through the same read-only HVAC feature with separate function and mode references. This follows the respective V1.0.0 specifications §2.3.1.1 and §3.2.2.2, tables 8–11.
+A partial cut with the room's parent evidence omitted can update the existing room's observations without changing its address. An explicit conflict between parents does not qualify monitoring beneath one of them.
+Losing a qualified function withdraws that function's announcement and values. The other room function and the room temperature follow their own admitted evidence. These read-only monitoring paths carry no mode-configuration use case. DHW overrun remains outside scenario 1.
 
 The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.
 The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.
