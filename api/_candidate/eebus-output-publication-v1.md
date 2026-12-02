@@ -125,6 +125,7 @@ The actor Battery of Monitoring of Battery V1.0.0 is taken.
 The HVAC monitoring actors of HVAC Temperature V1.0.0 and HVAC System Function V1.0.0 are taken.
 The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.
 The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.
+A heat-pump terminal unit takes the Controllable System actor for the addressed LPC peer limit path described below.
 
 The local CEM takes Energy Guard of a limitation use case only while no trusted remote already announces Energy Guard for that use case.
 The CEM entity is never the Controllable System of one device.
@@ -141,6 +142,12 @@ Where a mandatory element is cited as absent, the loss names it (LRS-3, TGT-3).
 A partial resource stays partial. Missing elements are not invented.
 
 Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.
+The heat-pump candidate uses the existing LPC facade for addressed peer writes.
+Its terminal unit is selected by the composition lens and identified from its own promoted `thermal.configuration.ac_type` in the thermal lens on the same cut.
+With runtime output enabled and no overlap, the unit announces LPC when its own qualified capability admits `energy.operation.set_consumption_limit` and exactly one setting route matches that capability (LRS-5, AUT-3).
+A missing or ambiguous route reports `heating consumption-limit operation unknown` on the eeBUS output and marks any previous announcement unavailable.
+This candidate describes the addressed limit path. Heat-pump timer-controller and full LPC scenario coverage are outside its scope.
+
 An EV actor is announced when the SemReg elements its use case requires are present.
 The node presents the EV actor of each charging use case wherever SemReg has its elements.
 Overload protection, self-consumption during charging, and charging electricity measurement name the actor EV.
@@ -153,9 +160,6 @@ A mapped write is published only where that resource's own capability admits the
 A production-limit write is mapped only through `pv.operation.set_active_power_limit` when that operation is admitted for that resource.
 A production-limit write is not mapped to the system export operation.
 A consumption-limit write is active power.
-
-A lens-admitted heat-pump terminal unit with runtime output enabled announces the Controllable System actor for Limitation of Power Consumption when its current semantic cut admits exactly one `energy.operation.set_consumption_limit` route for that same resource.
-When the route is missing or ambiguous, the binding reports projection loss and marks any previous announcement unavailable.
 
 An addressed LPC scenario 1 peer write from Energy Guard uses the route's typed active power in watts, activation state and optional duration.
 An absent duration stays absent.
@@ -254,6 +258,9 @@ These rows are the contract's own vectors. The outcome column is the rule above.
 | `watt_limit_below_minimum` | consumption limit in watts that computes below 6 A | paused |
 | `watt_limit_without_voltage` | consumption limit in watts with no measured voltage from the charging station or another promoted resource | refused |
 | `watt_limit_paused_single_phase` | one phase carried current when a 1000 W limit paused the session, three phases measure 230 V, limit raised to 3000 W in the same session | converted |
+| `heat_pump_consumption_limit` | promoted heat-pump AC type in the same cut, qualified own capability, one matching route | announced |
+| `heat_pump_limit_without_route` | missing or ambiguous route | unavailable with an operation loss |
+| `heat_pump_limit_deadline_elapsed` | missing or elapsed native write approval deadline | refused before dispatch |
 | `production_limit_write` | admitted production limit in watts | applied |
 
 ## Unchanged surfaces
