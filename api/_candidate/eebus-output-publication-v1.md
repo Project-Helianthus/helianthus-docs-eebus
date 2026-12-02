@@ -208,6 +208,8 @@ Monitoring of Power Consumption V1.0.0.
 
 ## Value mapping
 
+The three heating temperature rows give the outbound SPINE unit and conversion from the canonical SemReg quantity.
+
 | SemReg element | SPINE feature | scope | unit | conversion |
 | --- | --- | --- | --- | --- |
 | inverter AC active power | Measurement | acPowerTotal | W | none |
@@ -215,9 +217,9 @@ Monitoring of Power Consumption V1.0.0.
 | inverter reactive power | Measurement | acPowerReactiveTotal | var | none |
 | line-to-line voltage | Measurement | acVoltage phase-to-phase | V | none; voltage is not an energy-direction sign (Monitoring of Power Consumption 1.0.0) |
 | string DC quantities | Measurement | string DC power, voltage and current | W, V, A | none |
-| heating zone temperature | Measurement | room temperature | K | degree Celsius to kelvin |
-| hot-water temperature | Measurement | DHW temperature | K | degree Celsius to kelvin |
-| system outdoor temperature | Measurement | outsideAirTemperature | K | degree Celsius to kelvin |
+| `thermal.room.measurement_air_temperature` | Measurement | roomAirTemperature | degC | kelvin to degrees Celsius |
+| `thermal.measurement.dhw_temperature` | Measurement | dhwTemperature | degC | kelvin to degrees Celsius |
+| `thermal.measurement.outdoor_air_temperature` | Measurement | outsideAirTemperature | degC | kelvin to degrees Celsius |
 | battery state of charge | Measurement | state of charge | ratio 0-1 | percent to ratio |
 | grid active power | Measurement | acPowerTotal | W | positive sample is consumption where positiveEnergyDirection is consume |
 | meter energy | Measurement | acEnergyConsumed | J | Wh to J, 1 Wh is 3600 J |
