@@ -123,6 +123,27 @@ The EVSE total is read from SemReg's member sum of the same captured cut and is
 marked derived. Monitoring of Power Consumption 1.0.0 section 3.2.2.2.3.3
 Table 25 requires valueSource and admits calculatedValue for the derived acPowerTotal.
 
+## EV phase-limit binding
+
+The EV uses one LoadControl server address for OPEV allocated current and
+OSCEV recommended current. SPINE Protocol 1.3.0 §7.3.1 permits separate
+client bindings on a feature. OPEV and OSCEV 1.0.1b §3.4.1.1 each allow
+one writer for the data within their scenario. Keeping one feature address
+preserves clients that discover the EV server by entity, type and role.
+
+OPEV §3.2.2.1 distinguishes a dedicated `EnergyGuard` from a combined
+`CEM` in use-case discovery. Both use a CEM entity. The server records
+each admitted client's role for the life of its binding. One dedicated
+Energy Guard may write the OPEV allocation. One CEM may write the OSCEV
+recommendation. The CEM may also write the allocation while no dedicated
+Energy Guard is bound. Unbinding or disconnecting the Guard restores the
+combined CEM route without removing the CEM binding.
+
+Each accepted write uses the operation of its scenario and the current
+admitted phase owner. The native approval deadline bounds the dispatch.
+A peer acknowledgment preserves the committed values until a later
+owner publication supplies new values.
+
 ## EV actor diagnosis
 
 The EV is the receiving `DeviceDiagnosis` client. It distinguishes the OSCEV
