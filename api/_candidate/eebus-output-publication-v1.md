@@ -126,6 +126,12 @@ The HVAC monitoring actors of HVAC Temperature V1.0.0 and HVAC System Function V
 The read-only temperature path announces scenario 1 of Monitoring of Room Temperature, Monitoring of DHW Temperature and Monitoring of Outdoor Temperature V1.0.0 on the corresponding HVACRoom, DHWCircuit and OutdoorTemperatureSensor actors.
 The room uses its own admitted room air temperature within the heating circuit or zone hierarchy. The DHW circuit and outdoor sensor use their own admitted temperature observations. Each measurement is converted from kelvin to degrees Celsius for SPINE.
 When a cut is partial or lists omitted sources, a reading absent from that cut retains its prior value. An explicit unknown, or absence in a complete cut with no omitted sources, removes the temperature announcement and records the missing element where the entity is still admitted. The temperature path announces only its read-only temperature use case.
+The DHWCircuit actor announces scenario 1 of Monitoring of DHW System Function V1.0.0 independently of its temperature announcement.
+The circuit's admitted `thermal.mode.dhw_supported` set must provide at least two of `auto`, `on`, `off` and `eco`. Its admitted `thermal.mode.dhw` must select exactly one of those supported modes. Both elements belong to that circuit's `thermal.dimension.dhw` scope.
+The read-only HVAC feature publishes the function and mode descriptions, the supported-mode relation and the current operation mode. This follows Monitoring of DHW System Function V1.0.0 §2.3.1.1 and §3.2.2.2, tables 9–12.
+A partial cut that omits an element retains its last admitted value. Explicit invalidation or loss in a complete covered cut withdraws mode monitoring if the required state can no longer be filled.
+The ordinary mode path covers the DHW circuit. Room heating and cooling still need admitted supported-mode sets, and DHW overrun remains outside scenario 1.
+
 The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.
 The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.
 A heat-pump terminal unit takes the Controllable System actor for the addressed LPC peer limit path described below.
