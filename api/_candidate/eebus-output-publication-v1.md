@@ -40,6 +40,27 @@ Issue
 Issue
 [helianthus-docs-eebus#189](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/189).
 
+## Power-limit timer dispatch
+
+The [candidate runtime change](https://github.com/Project-Helianthus/helianthus-eebusreg/pull/332)
+routes power-limit timer transitions through the same retained setting owner as
+a peer write. When a previously applied limit expires, the output requests a
+release. On heartbeat loss, it requests the configured failsafe limit. A
+transition out of failsafe can release a setting the runtime owns. Timer expiry
+does not require another peer message. LPC v1.0 §2.3.2 and Table 1 describe
+these protocol transitions for consumption. The candidate also uses its
+production state machine for LPP and keeps the production wire sign.
+[EEBUS LPC v1.0](https://www.eebus.org/wp-content/uploads/2023/04/EEBus_UC_TS_LimitationOfPowerConsumption_V1.0.0_public.pdf)
+
+Inbound SPINE limit writes keep their finite approval deadline. The local
+timer path uses the setting owner's cancellable in-process invocation and the
+current retained input to check owner identity. It creates no invocation
+deadline from an eeBUS protocol timer. If the owner was not contacted, the
+desired transition can be carried to a replacement input for the same owner.
+If contact may have occurred, the request is not automatically repeated.
+Synthetic owner tests exercise dispatch and cancellation. Physical application
+and readback are unverified.
+
 ## Evidence class
 
 Proven. Discovery follows SHIP 1.0.1 §7, and the SPINE device type follows SPINE Resource Specification 1.3.0 Table 353 or SPINE Protocol Specification 1.3.0 §7.1.1.1.
