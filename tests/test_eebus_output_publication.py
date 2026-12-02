@@ -132,6 +132,7 @@ VECTOR_ROWS = (
     ("battery_resource", "published"),
     ("inverter_resource", "published"),
     ("pv_string_resource", "published"),
+    ("pv_string_missing_current", "not_announced"),
     ("charger_resource", "published"),
     ("grid_connection_resource", "published"),
     ("meter_resource", "published"),

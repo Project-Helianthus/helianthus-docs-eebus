@@ -6151,6 +6151,21 @@ ISSUE186_VECTORS = (
         "published",
     ),
     (
+        "pv_string_missing_current",
+        use_case_announcement_outcome,
+        {
+            "use_case": "monitoring_of_pv_string",
+            "device_type_permitted": True,
+            "device_type": "Inverter",
+            "missing_elements": ("pv.string.current",),
+            "device_actor": "PV String",
+            "allocated_current_admitted": None,
+            "host_accepts_limits": None,
+            "overlapping": False,
+        },
+        "not_announced",
+    ),
+    (
         "charger_resource",
         published_resource_outcome,
         _issue186_resource("charger"),

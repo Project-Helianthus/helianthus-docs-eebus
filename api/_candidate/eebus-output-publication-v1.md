@@ -220,7 +220,10 @@ The three heating temperature rows give the outbound SPINE unit and conversion f
 | inverter apparent power | Measurement | acPowerApparentTotal | VA | none; non-negative (Monitoring of Inverter 1.0.0) |
 | inverter reactive power | Measurement | acPowerReactiveTotal | var | none |
 | line-to-line voltage | Measurement | acVoltage phase-to-phase | V | none; voltage is not an energy-direction sign (Monitoring of Power Consumption 1.0.0) |
-| string DC quantities | Measurement | string DC power, voltage and current | W, V, A | none |
+| `pv.string.power` | Measurement | dcPower | W | negate the production magnitude |
+| `pv.string.current` | Measurement | dcCurrent | A | negate the production magnitude |
+| `pv.string.voltage` | Measurement | dcVoltage | V | none |
+| `pv.dc.energy` at string scope | Measurement | dcEnergy | Wh | divide the production magnitude in joules by 3600 and negate |
 | `thermal.room.measurement_air_temperature` | Measurement | roomAirTemperature | degC | kelvin to degrees Celsius |
 | `thermal.measurement.dhw_temperature` | Measurement | dhwTemperature | degC | kelvin to degrees Celsius |
 | `thermal.measurement.outdoor_air_temperature` | Measurement | outsideAirTemperature | degC | kelvin to degrees Celsius |
@@ -241,6 +244,7 @@ These rows are the contract's own vectors. The outcome column is the rule above.
 | `battery_resource` | family battery, lens admitted, runtime enabled | published |
 | `inverter_resource` | family inverter, lens admitted, runtime enabled | published |
 | `pv_string_resource` | family pv string, child of the inverter, lens admitted | published |
+| `pv_string_missing_current` | PV String has DC power and voltage, current unavailable | not_announced |
 | `charger_resource` | family charger, lens admitted, runtime enabled | published |
 | `grid_connection_resource` | family grid connection, lens admitted, runtime enabled | published |
 | `meter_resource` | family meter, lens admitted, runtime enabled | published |
