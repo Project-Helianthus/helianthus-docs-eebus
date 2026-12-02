@@ -116,7 +116,7 @@ A use case that forbids that device type is not announced, and the loss names th
 ## Actors this node takes
 
 The actor Inverter of Monitoring of Inverter V1.0.0 is taken on entity type Inverter.
-The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a string resource exists.
+The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a cited PV String sits beneath its inverter and PV hierarchy and has admitted DC power, current, and voltage values.
 The actor Inverter is the Controllable System of Limitation of Power Production V1.0.0.
 The actor EVSE of EVSE Commissioning and Configuration V1.0.1 is taken.
 The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.
@@ -208,6 +208,10 @@ Monitoring of Power Consumption V1.0.0.
 
 ## Value mapping
 
+Monitoring of PV String uses the string-scoped `pv.string.power`, `pv.string.current` and `pv.string.voltage` observations. Power and current are non-negative production magnitudes in SemReg. Under the passive sign convention in MPS V1.0.0 RC4 §2.6.1, the native power and current values are negative for production. The same conversion applies to the string's admitted production energy, with joules converted to watt-hours. Voltage keeps its direction-independent value. A DC input is outside this string scope.
+
+A partial cut or a cut that lists omitted sources retains previously admitted readings when they are absent from the observations it carries. Explicitly unavailable observations, and absent observations in a complete cut with full source coverage, clear prior values. The native use case is withdrawn when a mandatory power, current, or voltage value is unavailable.
+
 The three heating temperature rows give the outbound SPINE unit and conversion from the canonical SemReg quantity.
 
 | SemReg element | SPINE feature | scope | unit | conversion |
@@ -216,7 +220,10 @@ The three heating temperature rows give the outbound SPINE unit and conversion f
 | inverter apparent power | Measurement | acPowerApparentTotal | VA | none; non-negative (Monitoring of Inverter 1.0.0) |
 | inverter reactive power | Measurement | acPowerReactiveTotal | var | none |
 | line-to-line voltage | Measurement | acVoltage phase-to-phase | V | none; voltage is not an energy-direction sign (Monitoring of Power Consumption 1.0.0) |
-| string DC quantities | Measurement | string DC power, voltage and current | W, V, A | none |
+| `pv.string.power` | Measurement | dcPower | W | negate the production magnitude |
+| `pv.string.current` | Measurement | dcCurrent | A | negate the production magnitude |
+| `pv.string.voltage` | Measurement | dcVoltage | V | none |
+| `pv.dc.energy` at string scope | Measurement | dcEnergy | Wh | divide the production magnitude in joules by 3600 and negate |
 | `thermal.room.measurement_air_temperature` | Measurement | roomAirTemperature | degC | kelvin to degrees Celsius |
 | `thermal.measurement.dhw_temperature` | Measurement | dhwTemperature | degC | kelvin to degrees Celsius |
 | `thermal.measurement.outdoor_air_temperature` | Measurement | outsideAirTemperature | degC | kelvin to degrees Celsius |
@@ -237,6 +244,7 @@ These rows are the contract's own vectors. The outcome column is the rule above.
 | `battery_resource` | family battery, lens admitted, runtime enabled | published |
 | `inverter_resource` | family inverter, lens admitted, runtime enabled | published |
 | `pv_string_resource` | family pv string, child of the inverter, lens admitted | published |
+| `pv_string_missing_current` | PV String has DC power and voltage, current unavailable | not_announced |
 | `charger_resource` | family charger, lens admitted, runtime enabled | published |
 | `grid_connection_resource` | family grid connection, lens admitted, runtime enabled | published |
 | `meter_resource` | family meter, lens admitted, runtime enabled | published |
