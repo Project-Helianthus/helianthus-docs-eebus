@@ -26,12 +26,13 @@ input lens, which resources become SPINE entities, which elements become
 features, which operations are admitted, how an entity address persists, what
 loss is declared, and when a use case's element is explicit absence.
 
-The page is a candidate. It is excluded from stable navigation, search, the
-sitemap, versioned bundles and release bundles. It makes no runtime,
-deployment, interoperability or device claim, and it performs no live device
-action. The native diagnosis mapping below cites the applicable use-case and
-SPINE clauses. The binding rules cite identifiers of the common semantic
-contract.
+Candidate describes this page's maturity. Implementation, support declarations,
+and publication of the binding follow their own contracts and evidence. This page
+stays in the candidate collection, outside stable navigation, search, the
+sitemap, and versioned and release bundles.
+
+The native diagnosis mapping below cites the applicable use-case and SPINE
+clauses. The binding rules cite identifiers of the common semantic contract.
 
 Issue
 [helianthus-docs-eebus#179](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/179).

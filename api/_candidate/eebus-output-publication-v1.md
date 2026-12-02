@@ -28,12 +28,12 @@ lens, an element, or a switch.
 The output is active when the eeBUS runtime is already enabled.
 There is no new switch.
 
-The page is a candidate. It is excluded from stable navigation, search, the
-sitemap, versioned bundles and release bundles. It performs no bus request
-and no device write. Protocol text stays in `protocols/`. Lens rules are
-cited by identifier from
+Candidate describes this page's maturity. The publication rule can be implemented
+and applied while this page remains in the candidate collection. The page stays
+outside stable navigation, search, the sitemap, and versioned and release bundles.
+
+Protocol text stays in `protocols/`. This page cites lens identifiers from
 [the output-binding contract](eebus-output-binding-contract-v1.md).
-This page does not copy that contract.
 
 Issue
 [helianthus-docs-eebus#186](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/186).
