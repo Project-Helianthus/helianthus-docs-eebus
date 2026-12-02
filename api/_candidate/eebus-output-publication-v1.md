@@ -48,9 +48,11 @@ a peer write. When a previously applied limit expires, the output requests a
 release. On heartbeat loss, it requests the configured failsafe limit. A
 transition out of failsafe can release a setting the runtime owns. Timer expiry
 does not require another peer message. LPC v1.0 §2.3.2 and Table 1 describe
-these protocol transitions for consumption. The candidate also uses its
-production state machine for LPP and keeps the production wire sign.
+these protocol transitions for consumption.
 [EEBUS LPC v1.0](https://www.eebus.org/wp-content/uploads/2023/04/EEBus_UC_TS_LimitationOfPowerConsumption_V1.0.0_public.pdf)
+
+For production, the candidate uses the existing LPP state machine and wire
+sign convention.
 
 Inbound SPINE limit writes keep their finite approval deadline. The local
 timer path uses the setting owner's cancellable in-process invocation and the
