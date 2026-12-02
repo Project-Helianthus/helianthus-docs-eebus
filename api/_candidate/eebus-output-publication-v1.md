@@ -154,17 +154,14 @@ A production-limit write is mapped only through `pv.operation.set_active_power_l
 A production-limit write is not mapped to the system export operation.
 A consumption-limit write is active power.
 
-A promoted heat-pump terminal unit announces the Controllable System actor for
-Limitation of Power Consumption when limits are enabled and its current
-semantic cut admits exactly one `energy.operation.set_consumption_limit` route
-for that same resource. When the qualifying route is missing or ambiguous, the
-binding reports projection loss and withdraws any previous announcement.
+A lens-admitted heat-pump terminal unit with runtime output enabled announces the Controllable System actor for Limitation of Power Consumption when its current semantic cut admits exactly one `energy.operation.set_consumption_limit` route for that same resource.
+When the route is missing or ambiguous, the binding reports projection loss and marks any previous announcement unavailable.
 
-An addressed LPC scenario 1 peer write from Energy Guard uses the route's
-typed active power in watts, activation state and optional duration. An absent
-duration stays absent. The native SPINE write approval deadline bounds both
-dispatch and the host operation. The binding declines writes with a missing or
-elapsed approval deadline.
+An addressed LPC scenario 1 peer write from Energy Guard uses the route's typed active power in watts, activation state and optional duration.
+An absent duration stays absent.
+The native SPINE write approval deadline bounds both dispatch and the host operation.
+The binding declines writes with a missing or elapsed approval deadline.
+
 The only admitted charger write is allocated current.
 A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.
 Amperes = the limit in watts / (active phases × measured phase voltage), rounded down to a whole ampere and clamped to the station's range.
