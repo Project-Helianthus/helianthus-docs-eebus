@@ -64,6 +64,49 @@ entity role remains CEM.
 | Optimization of Self Consumption by Heat Pump Compressor Flexibility 1.0.0 | CEM | Compressor |
 | Control of Battery 1.0.0 | CEM | Inverter |
 
+## Coordinated EV Charging writes
+
+The CEVC 1.0.1 document is dated 2019-07-01 on its cover. The
+EEBUS catalog lists the revision under August 2021. Its runtime scenario 2
+requires support for partial deletion from `timeSeriesListData` using
+`timeSeriesId` and `timeSeriesSlotId` (§3.4.2). SPINE Protocol 1.3.0
+§5.3.4.7.1 combines the selectors. When both select an identified slot,
+the deletion affects that slot and preserves other slots and series. An
+unfiltered write has a different scope. The representation of the remaining
+parent after the final slot is removed is outside this contract. The SPINE
+Resources 1.3.0 `TimeSeriesDataType` schema permits a record with no
+`timeSeriesSlot` elements. The schema alone does not determine the receiver
+state after deletion.
+
+In curve data, CEVC Table 8 gives an omitted `timeSeriesSlotId` the
+effective value zero. Preserve the native omission as evidence. CEVC
+Table 7 bounds each series by its supplied `slotCountMax`. The table lists
+1024 as a reference value. Table 10 describes the tariff limits on slots,
+tiers, boundaries and incentives.
+
+Group members in one restricted command stay in one requested operation.
+Under SPINE Protocol 1.3.0 §5.3.4.2, a receiver executes a restricted write
+only when it can complete it. A command may carry both a delete and a
+partial filter. It applies the delete first. These rules describe receiver
+admission and mutation order. Physical rollback and cross-device atomicity
+are outside this contract.
+
+Scenario 3 selects the incentive table by `tariffId`. CEVC Tables 9 and 11
+permit interval lists without slot IDs when `slotIdSupport` is false or
+omitted. With no slot IDs, an addressed tariff carries its interval list as
+a whole. SPINE Resources 1.3.0 §§3.4.2.6 and 4.3.14.4.3 define optional
+identifiers and forbid mixing numbered and unnumbered entries within an
+incentive table. Switching between those forms replaces the list. An
+unnumbered interval remains unnumbered in evidence and readback.
+
+CEVC Table 11 requires nonoverlapping intervals and an end for the final
+interval and for each interval followed by a gap. It permits other ends to
+be omitted. Keep each explicit boundary distinct from its effective bound.
+SPINE Resources 1.3.0 §4.3.14.4.3 describes when an omitted tier boundary
+uses the adjacent tier's endpoint or represents an open end. Omission does
+not delete a tier or establish a synthetic interval ID. See the [EEBUS
+specification catalog](https://www.eebus.org/specifications/).
+
 ## Values
 
 A watt-hour becomes joule: 1 Wh is 3600 J. A percent becomes a ratio from 0 to
