@@ -263,10 +263,17 @@ These rows are the contract's own vectors. The outcome column is the rule above.
 | `watt_limit_below_minimum` | consumption limit in watts that computes below 6 A | paused |
 | `watt_limit_without_voltage` | consumption limit in watts with no measured voltage from the charging station or another promoted resource | refused |
 | `watt_limit_paused_single_phase` | one phase carried current when a 1000 W limit paused the session, three phases measure 230 V, limit raised to 3000 W in the same session | converted |
+| `production_limit_write` | admitted production limit in watts | applied |
+
+## Heat-pump LPC routing examples
+
+The independent host replay verifies the admitted heat-pump LPC path and propagation of the native approval deadline to the setting owner. The missing-route and elapsed-deadline rows describe the binding contract. [Independent host replay](https://github.com/Project-Helianthus/helianthus-eebusreg/pull/339)
+
+| Case | Input | Expected result |
+| --- | --- | --- |
 | `heat_pump_consumption_limit` | promoted heat-pump AC type in the same cut, qualified own capability, one matching route | announced |
 | `heat_pump_limit_without_route` | missing or ambiguous route | unavailable with an operation loss |
 | `heat_pump_limit_deadline_elapsed` | missing or elapsed native write approval deadline | refused before dispatch |
-| `production_limit_write` | admitted production limit in watts | applied |
 
 ## Unchanged surfaces
 
