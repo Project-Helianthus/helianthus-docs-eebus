@@ -123,6 +123,9 @@ The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.
 The actor Inverter is the Monitored Unit of Monitoring of Power Consumption V1.0.0.
 The actor Battery of Monitoring of Battery V1.0.0 is taken.
 The HVAC monitoring actors of HVAC Temperature V1.0.0 and HVAC System Function V1.0.0 are taken.
+The read-only temperature path announces scenario 1 of Monitoring of Room Temperature, Monitoring of DHW Temperature and Monitoring of Outdoor Temperature V1.0.0 on the corresponding HVACRoom, DHWCircuit and OutdoorTemperatureSensor actors.
+The room uses its own admitted room air temperature within the heating circuit or zone hierarchy. The DHW circuit and outdoor sensor use their own admitted temperature observations. Each measurement is converted from kelvin to degrees Celsius for SPINE.
+An omitted observation in a partial cut retains the prior reading. An explicit unknown or absence in a complete cut removes the temperature announcement and records the missing element where the entity is still admitted. This temperature path does not announce configuration or system-function use cases.
 The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.
 The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.
 A heat-pump terminal unit takes the Controllable System actor for the addressed LPC peer limit path described below.
