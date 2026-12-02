@@ -330,11 +330,20 @@ which the source follows. A target report never decides membership.
   decides membership or catalog disposition and never serves as an internal
   disposition. A loss recorded without a target is rejected.
 
-The pinned source still types `Selection` as an opaque reference and gives
-`ParticipationLossV1` no target. The registry follow-up in
-`helianthus-eebusreg` edits the v1 contract in place so that its validators
-enforce both rules and both negative cases below. No contract version is
-raised and no second form is accepted.
+The historical source pin above uses an opaque selection and a loss without a
+target. The [registry follow-up](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/195)
+defines the following v1 fields.
+
+- A `selection` object carries `resource_id`, `element_id`, and
+  `element_version`. It also carries `pack_id` and `pack_version` for a
+  pack-owned element. Both pack fields are omitted for a core element. The
+  validator checks the resource identifier and the exact element membership
+  in the embedded common catalog. The driver that applies the binding must
+  resolve the resource in its current installation.
+- Each loss carries `target_id` and `target_version` in addition to its native
+  evidence and projection outcome. Both target fields are required.
+
+The contract keeps version v1 and accepts only this new field shape.
 
 ### Negative cases
 
