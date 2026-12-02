@@ -116,7 +116,7 @@ A use case that forbids that device type is not announced, and the loss names th
 ## Actors this node takes
 
 The actor Inverter of Monitoring of Inverter V1.0.0 is taken on entity type Inverter.
-The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a string resource exists.
+The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a cited PV String sits beneath its inverter and PV hierarchy and has admitted DC power, current, and voltage values.
 The actor Inverter is the Controllable System of Limitation of Power Production V1.0.0.
 The actor EVSE of EVSE Commissioning and Configuration V1.0.1 is taken.
 The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.
@@ -207,6 +207,10 @@ of Power Production V1.0.0, Limitation of Power Consumption V1.0.0 and
 Monitoring of Power Consumption V1.0.0.
 
 ## Value mapping
+
+Monitoring of PV String uses the string-scoped `pv.string.power`, `pv.string.current` and `pv.string.voltage` observations. Power and current are non-negative production magnitudes in SemReg. Under the passive sign convention in MPS V1.0.0 RC4 §2.6.1, the native power and current values are negative for production. The same conversion applies to the string's admitted production energy, with joules converted to watt-hours. Voltage keeps its direction-independent value. A DC input is outside this string scope.
+
+A partial cut or a cut that lists omitted sources retains previously admitted readings when they are absent from the observations it carries. Explicitly unavailable observations, and absent observations in a complete cut with full source coverage, clear prior values. The native use case is withdrawn when a mandatory power, current, or voltage value is unavailable.
 
 The three heating temperature rows give the outbound SPINE unit and conversion from the canonical SemReg quantity.
 

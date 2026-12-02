@@ -33,7 +33,7 @@ MARKERS = (
     "The published entities include Inverter, a PV String child of that Inverter, EVSE, Battery, heating, the grid connection and a distinct meter.",
     "A use case that forbids that device type is not announced, and the loss names the prohibition.",
     "The actor Inverter of Monitoring of Inverter V1.0.0 is taken on entity type Inverter.",
-    "The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a string resource exists.",
+    "The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a cited PV String sits beneath its inverter and PV hierarchy and has admitted DC power, current, and voltage values.",
     "The actor Inverter is the Controllable System of Limitation of Power Production V1.0.0.",
     "The actor EVSE of EVSE Commissioning and Configuration V1.0.1 is taken.",
     "The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.",
