@@ -134,9 +134,9 @@ The same DHWCircuit adds scenario 2 when scenario 1 still qualifies and an obser
 An eligible live `finished` transition is notified once using the same overrun ID. It requires the same source binding, generation and clock epoch as the preceding admitted observation. A captured, resynced, stale or already delivered observation does not issue a completion notification. After a normal finish, an addressed read returns `inactive` without a second inactive notification.
 This follows Monitoring of DHW System Function V1.0.0 §2.3.2 and DHW Circuit tables 12–14. The [thermal semantic pack](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/12f0ffd926fc8712d559ce7903d0bddd5fcd1443/api/v1/packs/thermal-hvac-v1.md#one-time-dhw-overrun-scope) owns the exact circuit observation.
 The HVACRoom actor can also announce scenario 1 of Monitoring of Room Heating System Function V1.0.0 and Monitoring of Room Cooling System Function V1.0.0 independently. It uses the room's own `thermal.room.mode_zone` and `thermal.room.mode_zone_cooling` selected modes with their corresponding `_supported` lists at `thermal.dimension.room`.
-Each function needs at least two admitted supported modes and a current mode in its supported list. A room with both qualified functions exposes them through the same read-only HVAC feature with separate function and mode references. This follows the respective V1.0.0 specifications §2.3.1.1 and §3.2.2.2, tables 8–11.
+Each function needs at least two admitted supported modes and a current mode in its supported list. A room with both qualified functions exposes them through the same HVAC feature with separate function and mode references. This follows the respective V1.0.0 specifications §2.3.1.1 and §3.2.2.2, tables 8–11.
 A partial cut with the room's parent evidence omitted can update the existing room's observations without changing its address. An explicit conflict between parents does not qualify monitoring beneath one of them.
-Losing a qualified function withdraws that function's announcement and values. The other room function and the room temperature follow their own admitted evidence. These read-only monitoring paths carry no mode-configuration use case. DHW overrun remains outside scenario 1.
+Losing a qualified function withdraws that function's announcement and values. The other room function and the room temperature follow their own admitted evidence. DHW overrun remains outside scenario 1.
 
 The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.
 The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.
@@ -148,6 +148,14 @@ The CEM entity is never the Monitored Unit.
 A CEM-located Controllable System represents every device that CEM controls, not the CEM's own power.
 
 GridGuard is not an entity of this node.
+
+### Configure room heating mode
+
+The same HVACRoom uses its existing HVAC feature and heating function ID for Configuration of Room Heating System Function V1.0.0, scenario 1. The room must have a fresh observed mode, at least two supported modes from `auto`, `on`, `off` and `eco`, and exactly one current route to `thermal.room.operation_set_zone_mode` on that room. Only the heating function's current mode is changeable. Configuration is withdrawn when the room loses its route or qualifying modes. Qualified monitoring continues with the remaining observations.
+
+A bound HVAC client writes one selected mode to the addressed heating function in a SPINE partial write without selectors or elements. The driver dispatches the same room's setting with the original native approval deadline. Unknown modes, cooling and loss of binding or route are rejected. The result acknowledges the owner's response. The published mode changes when the owner supplies a new observation.
+
+This follows Configuration of Room Heating System Function V1.0.0 §2.3.1, §3.4.1 and Tables 7–13. Managed serving coverage is tracked in [eeBUS registry #362](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/362).
 
 ## Announcement and loss
 
