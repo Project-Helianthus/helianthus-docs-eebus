@@ -165,6 +165,39 @@ An addressed HVAC client sends a partial write without selectors or elements and
 
 This follows Configuration of Room Cooling System Function V1.0.0 §2.3.1, §3.4.1 and Tables 7–13. Managed serving coverage is tracked in [eeBUS registry #364](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/364).
 
+### Configure room heating temperature
+
+Configuration of Room Heating Temperature V1.0.0, scenario 1, uses the room's
+Setpoint and HVAC server features. Setpoint descriptions, constraints and
+values use the same `setpointId` for one room. The HVAC
+`hvacSystemFunctionSetpointRelationListData` identifies that room's heating
+function and supported operation mode, and refers to the setpoint IDs from the
+Setpoint feature. A number recurs independently on another room. The
+relationship describes the offered setpoints. It does not expose the device's
+current `auto` selection.
+
+A room offers one to four setpoints and at least two operation modes. If the
+room supports `auto`, it relates that mode to one to four setpoints. Offered
+`on` and `eco` modes each relate to exactly one. An offered `off` mode can
+have zero or one. Several modes can reference the same setpoint. A complete
+relationship requires all mandatory lists and references to agree for the same
+room and heating function. If a necessary reference is lost or unresolved,
+withdraw the affected configuration until it qualifies again.
+
+Each setpoint has its own minimum and maximum. The room provides a step size
+when it supports discrete increments and rounds values that do not match an
+advertised step. An addressed partial write selects one existing `setpointId`
+and carries the new scaled value in `setpointListData`. The client subscribes
+to the relevant server features. Scenario 1 discourages binding. Publish the
+observed setpoint value separately from the write result, including when
+the device reports a rounded value.
+
+Source is CRHT V1.0.0 §2.3.1, §3.4.1 and Tables 6–10, identified in the
+[eeBUS normative source ledger](../../protocols/eebus-normative-source-ledger.md).
+The [semantic contract](https://github.com/Project-Helianthus/helianthus-docs-semantic/blob/main/api/v1/packs/thermal-hvac-v1.md#room-heating-setpoint-identity)
+defines the generic addressed setpoint and effect. Managed serving coverage is
+tracked in [eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
+
 ## Announcement and loss
 
 A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.
