@@ -198,6 +198,38 @@ The [semantic contract](https://github.com/Project-Helianthus/helianthus-docs-se
 defines the generic addressed setpoint and effect. Managed serving coverage is
 tracked in [eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
 
+### Configure room cooling temperature
+
+Configuration of Room Cooling Temperature V1.0.0, scenario 1, uses the room's
+Setpoint and HVAC server features. The HVAC
+`hvacSystemFunctionSetpointRelationListData` identifies the cooling function
+and operation-mode IDs that Monitoring of Room Cooling System Function
+publishes for that room. Its setpoint references resolve within the room's
+Setpoint feature. A room has at most one server feature of each of these
+types, so both heating and cooling configuration use the same features when
+available. A setpoint ID identifies one record within that Setpoint feature.
+
+Cooling uses the [same setpoint and mode cardinalities](#configure-room-heating-temperature)
+as heating. The Setpoint description uses `roomAirTemperature` and the
+measurement ID from Monitoring of Room Temperature, if present. Where that
+use case is absent, the room assigns the measurement ID. The offered
+`auto` setpoints do not indicate which one the room has selected.
+
+The Configuration Appliance discovers the relevant addresses and subscribes
+to the Setpoint and HVAC server features. Scenario 1 discourages binding.
+The client can read the descriptions, constraints, values and mode
+relationships. A partial write addresses one existing cooling setpoint by
+`setpointId` and supplies both the value number and scale. The room reports
+the observed value separately from the write result and rounds according to
+its advertised step when one applies. Loss of a required observation,
+relationship or current owner route withdraws cooling configuration while
+remaining qualified functions stay available.
+
+Source is CRCT V1.0.0 §2.3.1, §3.4.1 and Tables 6–10, identified in the
+[eeBUS normative source ledger](../../protocols/eebus-normative-source-ledger.md).
+Managed serving coverage is tracked in
+[eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
+
 ## Announcement and loss
 
 A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.
