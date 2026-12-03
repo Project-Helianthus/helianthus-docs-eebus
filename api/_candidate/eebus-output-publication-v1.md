@@ -230,6 +230,37 @@ Source is CRCT V1.0.0 §2.3.1, §3.4.1 and Tables 6–10, identified in the
 Managed serving coverage is tracked in
 [eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
 
+### Configure DHW temperature
+
+Configuration of DHW Temperature V1.0.0, scenario 1, uses the Setpoint and
+HVAC servers on the exact DHW Circuit. Descriptions, constraints and values
+use the circuit's Setpoint record IDs. The HVAC
+`hvacSystemFunctionSetpointRelationListData` links those records to
+the DHW function and operation modes from Monitoring of DHW System Function.
+A DHW circuit uses the [same setpoint and mode cardinalities](#configure-room-heating-temperature)
+as a heating room. A shared record can be offered in multiple modes.
+The observed relationship does not expose the selected `auto` setpoint.
+
+The Setpoint description uses `dhwTemperature`. Its measurement ID matches
+Monitoring of DHW Temperature when the circuit publishes that use case.
+Otherwise the circuit assigns the measurement ID. The Configuration
+Appliance discovers the circuit's features and subscribes to both
+relevant servers. Scenario 1 discourages binding.
+
+The client reads the descriptions, constraints, values and mode relationships.
+A partial write addresses one existing `setpointId` and supplies the value
+number and scale. Each record supplies its minimum and maximum. The circuit
+provides a step when it supports discrete increments and rounds to that step
+when needed. A write acknowledgement does not change the observed value.
+If the circuit loses a necessary relationship or current owner route, withdraw
+the affected configuration. The circuit's other qualified functions retain
+their own coverage.
+
+Source is CDT V1.0.0 §2.3.1, §2.4.1, §3.4.1 and Tables 6–10, identified in the
+[eeBUS normative source ledger](../../protocols/eebus-normative-source-ledger.md).
+Managed serving coverage is tracked in
+[eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
+
 ## Announcement and loss
 
 A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.
