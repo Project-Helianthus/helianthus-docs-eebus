@@ -157,6 +157,14 @@ An addressed HVAC client writes one selected mode to the heating function in a S
 
 This follows Configuration of Room Heating System Function V1.0.0 §2.3.1, §3.4.1 and Tables 7–13. Managed serving coverage is tracked in [eeBUS registry #362](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/362).
 
+### Configure room cooling mode
+
+Configuration of Room Cooling System Function V1.0.0, scenario 1, uses the room's existing cooling HVAC function and mode IDs. It requires the fresh observed `thermal.room.mode_zone_cooling`, its admitted supported modes, and exactly one current room-specific route to `thermal.room.operation_set_zone_cooling_mode`. Two to four supported modes come from `auto`, `on`, `off` and `eco`. The heating function retains its own route and write access.
+
+An addressed HVAC client sends a partial write without selectors or elements and selects one of the cooling function's supported modes. This scenario discourages SPINE binding and does not require it. The original native approval deadline bounds the dispatch, and owner observations supply the read value. Loss of the cooling route or its qualifying modes withdraws cooling configuration. Qualified monitoring and any admitted heating configuration remain available.
+
+This follows Configuration of Room Cooling System Function V1.0.0 §2.3.1, §3.4.1 and Tables 7–13. Managed serving coverage is tracked in [eeBUS registry #364](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/364).
+
 ## Announcement and loss
 
 A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.
