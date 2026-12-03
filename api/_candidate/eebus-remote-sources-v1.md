@@ -41,8 +41,8 @@ with its SHIP state and has no trusted data flow.
 | EV Commissioning and Configuration 1.0.1 | CEM; discovery string `CEM` (section 3.2.2.1) | EV |
 | EV Charging Electricity Measurement 1.0.1 | Energy Guard; discovery string `CEM` (section 3.2.2.1) | EV |
 | EV State of Charge 1.0.0 RC1 | Monitoring Appliance; discovery string `MonitoringAppliance` (section 3.2.2.1) | EV |
-| Visualization of Aggregated Photovoltaic Data 1.0.0 RC1 | Visualization Appliance; discovery string `VisualizationAppliance` (section 3.2.1.1) | the remote that serves the aggregate |
-| Visualization of Aggregated Battery Data 1.0.0 RC1 | Visualization Appliance; discovery string `VisualizationAppliance` (section 3.2.1.1) | the remote that serves the aggregate |
+| Visualization of Aggregated Photovoltaic Data 1.0.0 RC1 | Visualization Appliance; discovery string `VisualizationAppliance` (section 3.2.1.1) | PV System (`PVSystem`) |
+| Visualization of Aggregated Battery Data 1.0.0 RC1 | Visualization Appliance; discovery string `VisualizationAppliance` (section 3.2.1.1) | Battery System (`BatterySystem`) |
 
 For a trusted remote the node also takes the client actor of every command use
 case the normative source record lists that the remote offers. The specification's own
@@ -151,6 +151,59 @@ aggregated photovoltaic and aggregated battery visualization values; incentive
 costs and durations; and every command-use-case limit, failsafe, setpoint and
 heartbeat that has no element on this page.
 
+## Direction of aggregate PV and battery observations
+
+The Visualization Appliance reads from the PV System in VAPD and the Battery
+System in VABD. The system actor owns the aggregate. Its observations do not
+identify a particular inverter or battery pack.
+
+The [EEBUS source revisions][source-ledger] require knowing the applicable
+convention (both use cases §2.6). VAPD 1.0.0 RC1 scenarios 2 and 3 use the
+consumption-positive solution (§§3.4.2.4 and 3.4.3.4, Tables 7–8 and 15,
+VAPD-004). VABD 1.0.0 RC1 scenarios 1–3 use it (§§3.4.1.4, 3.4.2.4 and
+3.4.3.4, Tables 6–8 and 14, VABD-005). In these solutions the Electrical
+Connection description identifies an AC supply with `powerSupplyType=ac` and
+`positiveEnergyDirection=consume`. An explicit direction other than
+`consume` falls outside this documented solution and remains native evidence.
+The specifications describe other solutions as possible, so a scenario
+announcement alone does not establish its sign convention. VAPD scenario 1
+uses the generator convention for the nominal peak-power value (§3.4.1.4
+and Table 6).
+
+| Server actor and scenario | Reading | Direction evidence |
+| --- | --- | --- |
+| PV System 1 | Nominal peak power in W | Device Configuration key `peakPowerOfPvSystem`; no connection direction |
+| PV System 2 | AC total power in W | Measurement linked to the AC connection |
+| PV System 3 | AC total yield in Wh | Measurement linked to the AC connection |
+| Battery System 1 | Aggregate charging/discharging power in W | Measurement linked to the AC connection |
+| Battery System 2 | Cumulative charged energy in Wh | Measurement linked to the AC connection |
+| Battery System 3 | Cumulative discharged energy in Wh | Measurement linked to the AC connection |
+| Battery System 4 | Latest state of charge in percent | Measurement; no connection direction |
+
+For each direction-bearing row, match the use case, actor, announced scenario
+and Measurement description in the same addressed remote entity and active
+connection session as the observation. On that entity, the Electrical
+Connection parameter row references the measurement by `measurementId`. The
+connection row in that Electrical Connection feature has the same
+`electricalConnectionId` as the parameter row. Preserve the native feature
+addresses and measurement, connection and parameter identifiers. A connection
+row from a different feature or session, or a parameter tied to a different
+measurement, cannot supply direction. An absent, conflicting or unmatched
+association leaves the sign unqualified and the signed native reading
+available.
+
+The following examples use the consumption-positive solution. Keep the signed
+input in native evidence when projecting a magnitude for a directional counter.
+The semantic owner separately defines the destination IDs and accepted domains.
+
+| Observation | Matching connection evidence | Interpretation |
+| --- | --- | --- |
+| VAPD scenario 3, yield −2 Wh | Parameter for this measurement references an AC connection marked `consume` | Production magnitude 2 Wh, or 7200 J |
+| VABD scenario 3, discharge −3 Wh | Parameter for this measurement references an AC connection marked `consume` | Discharge magnitude 3 Wh, or 10800 J |
+| VABD scenario 2, charge +4 Wh | Parameter for this measurement references an AC connection marked `consume` | Charged energy 4 Wh, or 14400 J |
+| VAPD scenario 3, yield −2 Wh | Only a different connection is marked `consume` | Native −2 Wh; direction unqualified |
+| VABD scenario 3, discharge −3 Wh | Matching connection has no direction | Native −3 Wh; direction unqualified |
+
 ## Identity
 
 A remote unit is its own asset. It is a contributor source of the native asset
@@ -183,3 +236,5 @@ the inbound heating mapping.
 Where a listed value has no SemReg element yet, the element stays unknown.
 Flexible Load / Smart Heater DHW and the Smart Grid Ready conditions use cases
 are unavailable, and nothing on this page is taken from them.
+
+[source-ledger]: ../../protocols/eebus-normative-source-ledger.md
