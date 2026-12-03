@@ -153,7 +153,7 @@ GridGuard is not an entity of this node.
 
 The same HVACRoom uses its existing HVAC feature and heating function ID for Configuration of Room Heating System Function V1.0.0, scenario 1. The room must have a fresh observed mode, at least two supported modes from `auto`, `on`, `off` and `eco`, and exactly one current route to `thermal.room.operation_set_zone_mode` on that room. Only the heating function's current mode is changeable. Configuration is withdrawn when the room loses its route or qualifying modes. Qualified monitoring continues with the remaining observations.
 
-A bound HVAC client writes one selected mode to the addressed heating function in a SPINE partial write without selectors or elements. The driver dispatches the same room's setting with the original native approval deadline. Unknown modes, cooling and loss of binding or route are rejected. The result acknowledges the owner's response. The published mode changes when the owner supplies a new observation.
+An addressed HVAC client writes one selected mode to the heating function in a SPINE partial write without selectors or elements. The scenario discourages binding and does not require it. The driver dispatches the same room's setting with the original native approval deadline. Unknown modes, cooling and loss of the route are rejected. The result acknowledges the owner's response. The published mode changes when the owner supplies a new observation.
 
 This follows Configuration of Room Heating System Function V1.0.0 §2.3.1, §3.4.1 and Tables 7–13. Managed serving coverage is tracked in [eeBUS registry #362](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/362).
 
