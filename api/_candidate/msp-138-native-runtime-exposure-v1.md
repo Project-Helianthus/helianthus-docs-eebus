@@ -83,6 +83,10 @@ no listener. The existing certificate, private-key, and trust-store path flags
 are parsed so the factory can reject legacy credential paths during Plan.
 The operator MCP socket remains gateway-owned.
 
+An enabled managed peer completes startup after the initial native runtime
+snapshot is available to pairing. Cancellation or shutdown ends an attempt
+that is still waiting for that snapshot.
+
 The source for the flag spellings, precedence and address selection is the
 [Gateway donor revision](https://github.com/Project-Helianthus/helianthus-gateway/tree/37f18bba/cmd/gateway).
 The [native owner issue](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/267)
