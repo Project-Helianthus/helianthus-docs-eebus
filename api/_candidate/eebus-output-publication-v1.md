@@ -261,6 +261,41 @@ Source is CDT V1.0.0 §2.3.1, §2.4.1, §3.4.1 and Tables 6–10, identified in 
 Managed serving coverage is tracked in
 [eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
 
+### Configure DHW system function
+
+Configuration of DHW System Function V1.0.0 uses the HVAC server on the
+addressed DHW Circuit. A DHW Circuit that offers the use case supports at
+least one of scenario 1 (set operation mode) and scenario 2 (start one-time
+loading). Scenario 3 (stop one-time loading) is optional for the circuit.
+For the Configuration Appliance, scenarios 1 and 2 are mandatory and
+scenario 3 is recommended.
+
+Scenario 1 exposes the `dhw` system function, two to four supported operation
+modes drawn from `auto`, `on`, `off` and `eco`, and their relation to that
+function. A partial write addresses its `systemFunctionId` and carries an
+existing related `currentOperationModeId` in `hvacSystemFunctionListData`.
+The circuit exposes `isOperationModeIdChangeable` as true where scenario 1
+is offered.
+
+Scenarios 2 and 3 use the circuit's described `oneTimeDhw` overrun and
+relate it to the affected DHW system function. A partial write addresses
+that `overrunId` in `hvacOverrunListData` and requests `active` to start or
+`inactive` to stop. `running` and `finished` are observed states. The server
+may notify `finished` immediately after completion and then changes the
+status to `inactive`. A write result is distinct from the observed mode or
+overrun status. The server also exposes the affected function's
+`isOverrunActive` flag while it serves either loading scenario.
+
+The Configuration Appliance discovers the relevant addresses and subscribes
+to the HVAC server. Each scenario discourages binding. Configuration of DHW
+Temperature, if offered, uses the same DHW Circuit. Monitoring of DHW System
+Function may also be offered on that entity.
+
+Source is CDSF V1.0.0 Table 1, §2.4, Tables 8–14 and §3.4, identified in the
+[eeBUS normative source ledger](../../protocols/eebus-normative-source-ledger.md).
+Managed serving coverage is tracked in
+[eeBUS registry #227](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/227).
+
 ## Announcement and loss
 
 A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.
