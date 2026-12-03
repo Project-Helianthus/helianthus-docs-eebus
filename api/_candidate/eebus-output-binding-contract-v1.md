@@ -154,6 +154,26 @@ and `EnergyBroker` for separate CEM entities and `CEM` for a shared entity
 attributes each diagnosis value to the role from which it was received.
 See [Actors and use cases](eebus-remote-sources-v1.md#actors-and-use-cases).
 
+The installation associates each committed vehicle and coordination role with
+an authenticated SHIP peer and the exact remote SPINE entity path. SHIP trust
+authenticates the peer. The current announcement on the selected entity
+identifies its matching role, use case, version and supported scenario. Both
+are required to select the readable `DeviceDiagnosis` server. Neither trust nor
+discovery supplies the vehicle association. A shared CEM entity can be selected
+explicitly for both CEVC roles. Each vehicle has its own selected peer for
+each role, even when two vehicles select the same peer.
+
+The local EV client reads the available diagnosis functions and subscribes on
+the selected connection, including when that role has no write binding. CEVC
+§§3.3.2–3.3.4 specify discovery, binding and subscription separately. Attribute a
+reply or notification only to the addressed local EV, current peer connection
+and selected server feature. After disconnect or replacement, observations
+from the predecessor connection cannot qualify for the successor. Retain the
+native payload and its timestamp form. Publishing observations on an existing
+semantic resource uses the [semantic publication authority contract][authority].
+
+[authority]: https://github.com/Project-Helianthus/helianthus-docs-semantic/issues/348
+
 OSCEV means Optimization of Self-Consumption During EV Charging 1.0.1b.
 CEVC means Coordinated EV Charging 1.0.1. The
 [normative source ledger](../../protocols/eebus-normative-source-ledger.md)
