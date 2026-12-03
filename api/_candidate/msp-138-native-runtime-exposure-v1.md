@@ -62,6 +62,32 @@ Opaque handles for a pending mutation or an action capability remain capability
 objects, not replacements for protocol-native observations. They may remain
 non-forgeable while the associated native data stays available.
 
+## Managed factory bind configuration
+
+The eeBUS driver's `Factory.BindFlags` registers the existing eeBUS launch
+flags on a host-provided flag set. The host calls the returned closure after
+parsing and assigns the managed instance key. Each flag binding retains its own
+options. An instance may alternatively supply opaque options to the same
+factory's `Plan` method.
+
+The `interfaces`, `subnets`, and `listen_port` options select the native
+listen address. An enabled instance requires one explicit interface, at least
+one valid subnet, an absolute state root, closed pairing, and a nonzero port.
+IPv4-mapped interface addresses become IPv4. An IPv6 link-local address carries
+the selected interface zone. The factory considers the union of configured
+prefixes and requires one distinct eligible address. Direct native
+`Interface` and `ListenAddress` options remain available to concrete callers.
+
+A disabled instance with inert options performs no interface lookup and opens
+no listener. The existing certificate, private-key, and trust-store path flags
+are parsed so the factory can reject legacy credential paths during Plan.
+The operator MCP socket remains gateway-owned.
+
+The source for the flag spellings, precedence and address selection is the
+[Gateway donor revision](https://github.com/Project-Helianthus/helianthus-gateway/tree/37f18bba/cmd/gateway).
+The [native owner issue](https://github.com/Project-Helianthus/helianthus-eebusreg/issues/267)
+records the move. Gateway deployment depends on its separate managed-driver cutover.
+
 ## Operator Socket Location
 
 Nothing but the eeBUS store may live in the state root, so the owner-only
