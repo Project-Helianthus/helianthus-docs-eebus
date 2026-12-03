@@ -157,13 +157,18 @@ The Visualization Appliance reads from the PV System in VAPD and the Battery
 System in VABD. The system actor owns the aggregate. Its observations do not
 identify a particular inverter or battery pack.
 
-The [EEBUS source revisions][source-ledger] define consumption-positive
-scenario solutions in VAPD 1.0.0 RC1 §3.4.3.4,
-Tables 6–8 and 15 (VAPD-004), and VABD 1.0.0 RC1 §2.6 and §3.4.3.4,
-Tables 6–9 and 14 (VABD-005). In these solutions the direction is
-`positiveEnergyDirection=consume` on an AC Electrical Connection description.
+The [EEBUS source revisions][source-ledger] require knowing the applicable
+convention (both use cases §2.6). VAPD 1.0.0 RC1 scenarios 2 and 3 use the
+consumption-positive solution (§§3.4.2.4 and 3.4.3.4, Tables 7–8 and 15,
+VAPD-004). VABD 1.0.0 RC1 scenarios 1–3 use it (§§3.4.1.4, 3.4.2.4 and
+3.4.3.4, Tables 6–8 and 14, VABD-005). In these solutions the Electrical
+Connection description identifies an AC supply with `powerSupplyType=ac` and
+`positiveEnergyDirection=consume`. An explicit direction other than
+`consume` falls outside this documented solution and remains native evidence.
 The specifications describe other solutions as possible, so a scenario
-announcement alone does not establish its sign convention.
+announcement alone does not establish its sign convention. VAPD scenario 1
+uses the generator convention for the nominal peak-power value (§3.4.1.4
+and Table 6).
 
 | Server actor and scenario | Reading | Direction evidence |
 | --- | --- | --- |
