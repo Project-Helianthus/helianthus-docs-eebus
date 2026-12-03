@@ -163,8 +163,12 @@ consumption-positive solution (§§3.4.2.4 and 3.4.3.4, Tables 7–8 and 15,
 VAPD-004). VABD 1.0.0 RC1 scenarios 1–3 use it (§§3.4.1.4, 3.4.2.4 and
 3.4.3.4, Tables 6–8 and 14, VABD-005). In these solutions the Electrical
 Connection description identifies an AC supply with `powerSupplyType=ac` and
-`positiveEnergyDirection=consume`. An explicit direction other than
-`consume` falls outside this documented solution and remains native evidence.
+`positiveEnergyDirection=consume`. If the matched connection description is
+present and omits the direction, the receiver reads it as `consume` by the
+[SPINE Resources 1.3.0 Electrical Connection rule][spine-connection] (Table 63).
+Preserve whether the direction was explicit or came from that default. An
+explicit direction other than `consume` falls outside this documented
+solution and remains native evidence.
 The specifications describe other solutions as possible, so a scenario
 announcement alone does not establish its sign convention. VAPD scenario 1
 uses the generator convention for the nominal peak-power value (§3.4.1.4
@@ -202,7 +206,8 @@ The semantic owner separately defines the destination IDs and accepted domains.
 | VABD scenario 3, discharge −3 Wh | Parameter for this measurement references an AC connection marked `consume` | Discharge magnitude 3 Wh, or 10800 J |
 | VABD scenario 2, charge +4 Wh | Parameter for this measurement references an AC connection marked `consume` | Charged energy 4 Wh, or 14400 J |
 | VAPD scenario 3, yield −2 Wh | Only a different connection is marked `consume` | Native −2 Wh; direction unqualified |
-| VABD scenario 3, discharge −3 Wh | Matching connection has no direction | Native −3 Wh; direction unqualified |
+| VABD scenario 3, discharge −3 Wh | Matching AC description is present and omits direction | Default `consume`; discharge magnitude 3 Wh, or 10800 J |
+| VABD scenario 3, discharge −3 Wh | Matching connection description is absent | Native −3 Wh; direction unqualified |
 
 ## Identity
 
@@ -238,3 +243,4 @@ Flexible Load / Smart Heater DHW and the Smart Grid Ready conditions use cases
 are unavailable, and nothing on this page is taken from them.
 
 [source-ledger]: ../../protocols/eebus-normative-source-ledger.md
+[spine-connection]: ../../protocols/spine-resources-1.3.0.md
