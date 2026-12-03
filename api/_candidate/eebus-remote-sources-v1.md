@@ -119,6 +119,7 @@ command use case whose own clause marks the element changeable.
 
 | use case | value | SemReg element | subject | unit conversion (Wh to J, percent to ratio 0–1) | sign rule |
 | --- | --- | --- | --- | --- | --- |
+| Monitoring of Grid Connection Point 1.0.0 | PV feed-in power limitation factor, `pvCurtailmentLimitFactor` | `infrastructure.limit.pv_curtailment_factor` | `resource.grid_connection` | percent to ratio | 0 to 100 percent |
 | Monitoring of Grid Connection Point 1.0.0 | total active power, scope `acPowerTotal` | `infrastructure.power.pcc` | `resource.grid_connection` | watt | positive consumption |
 | Monitoring of Grid Connection Point 1.0.0 | grid consumed energy, scope `gridConsumption` | `infrastructure.energy.import` | `resource.meter` | 1 Wh is 3600 J | import only; feed-in does not reduce it |
 | Monitoring of Grid Connection Point 1.0.0 | grid feed-in energy, scope `gridFeedIn` | `infrastructure.energy.export` | `resource.meter` | 1 Wh is 3600 J | feed-in only; import does not reduce it |
@@ -126,10 +127,25 @@ command use case whose own clause marks the element changeable.
 | EV Charging Electricity Measurement 1.0.1 | phase current, scope `acCurrent` | `evse.ac.current` | `resource.phase` | ampere | consumption positive |
 | EV Charging Electricity Measurement 1.0.1 | charged energy, scope `charge` | `evse.energy.session` | `resource.charging_session` | 1 Wh is 3600 J | not an energy-direction sign |
 
+For MGCP Scenario 1 [MGCP-011], qualify the addressed DeviceConfiguration
+server on the paired Grid Connection Point end of the current SHIP connection.
+The key description supplies `pvCurtailmentLimitFactor`, `scaledNumber` and
+`pct`. The value must have the described key ID and come from that same
+server feature. Accept the initial READ reply and later NOTIFY values, retaining
+their source time and original decimal precision before converting percent to
+ratio. The descriptor, data and communication requirements are in
+[MGCP 1.0.0](https://www.eebus.org/specifications-media/) §3.2.2.2.2.1
+(Table 23), §3.2.2.2.2.2 and §3.4.1.
+MGCP 1.0.0 §3.2.2.1.1 allows both `GridConnectionPointOfPremises`
+and a `CEM` entity in the declared `GridConnectionPoint` role. Preserve
+the CEM entity address and rank its copied values as relayed. Treat its
+source as a separate observation until identity evidence associates it
+with the actual grid connection.
+
 Values with no SemReg element yet stay native in the eebusreg namespace. They
 are still converted when a later element is added, and they are not invented
 here: Monitoring of Power Consumption totals and phase powers other than the
-EVSE phase row; the PV curtailment factor (percent to ratio); EV state of
+EVSE phase row; EV state of
 charge and state of health (50 percent is 0.5) and travel range; the
 aggregated photovoltaic and aggregated battery visualization values; incentive
 costs and durations; and every command-use-case limit, failsafe, setpoint and
@@ -154,6 +170,7 @@ the inbound heating mapping.
 | --- | --- | --- | --- | --- |
 | `wh_to_joule` | EV Charging Electricity Measurement 1.0.1, Energy Guard, Measurement `charge` | 1 Wh | 3600 J | EV Charging Electricity Measurement 1.0.1 |
 | `percent_to_ratio` | EV State of Charge 1.0.0 RC1, Monitoring Appliance, Measurement `stateOfCharge` | 50 percent | 0.5 | EV State of Charge 1.0.0 RC1 |
+| `grid_curtailment_ratio` | MGCP 1.0.0, Grid Connection Point, DeviceConfiguration `pvCurtailmentLimitFactor` | same feature and key described as a scaled number in percent, reply or notification with 61.25 | exact 0.6125 on the grid connection | MGCP 1.0.0 [MGCP-011], Table 23 and §3.4.1 |
 | `grid_consumption_positive` | Monitoring of Grid Connection Point 1.0.0, Monitoring Appliance, Measurement `acPowerTotal` | consumption sample, `positiveEnergyDirection` consume | stored positive consumption | Monitoring of Grid Connection Point 1.0.0 |
 | `grid_production_negative` | Monitoring of Power Consumption 1.0.0, Monitoring Appliance, Measurement `acPowerTotal` | production sample | stored negative production | Monitoring of Power Consumption 1.0.0 [MPC-001] |
 | `identity_without_proof` | remote unit, no feature | no identification evidence | separate asset | a remote stays its own asset without proof |
