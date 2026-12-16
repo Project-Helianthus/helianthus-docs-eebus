@@ -17,6 +17,210 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import validate_repository_policy as repository_policy  # noqa: E402
 
 
+# Independent expectations for the published machine schema.
+ISSUE76_TOOL_NAMES = {
+    "eebus.v1.features.get",
+    "eebus.v1.features.data.get",
+    "eebus.v1.features.data.set",
+    "eebus.v1.mutations.get",
+    "eebus.v1.mutations.rollback",
+}
+ISSUE76_TOOL_SCOPES = {
+    "eebus.v1.features.get": "eebus.raw.read",
+    "eebus.v1.features.data.get": "eebus.raw.read",
+    "eebus.v1.features.data.set": "eebus.raw.write",
+    "eebus.v1.mutations.get": "eebus.raw.read",
+    "eebus.v1.mutations.rollback": "eebus.raw.write",
+}
+ISSUE76_MUTATION_STATES = {
+    "prepared",
+    "dispatch_intent",
+    "reply_observed",
+    "verify_pending",
+    "applied",
+    "probe_active",
+    "rollback_intent",
+    "rollback_dispatch_intent",
+    "rollback_reply_observed",
+    "rollback_verify_pending",
+    "rolled_back",
+    "no_effect",
+    "outcome_unknown",
+    "conflict",
+    "failed_no_contact",
+    "rejected",
+}
+ISSUE82_CANONICAL_DTO_VALIDATORS = (
+    "ValidateFeatureDataSetRequestV1",
+    "ValidateMutationGetRequestV1",
+    "ValidateMutationRollbackRequestV1",
+    "ValidateFeaturesGetDataV1",
+    "ValidateFeatureDataGetDataV1",
+    "ValidateMutationV1",
+)
+ISSUE82_GATEWAY_RESIDUAL_RESPONSIBILITIES = (
+    "duplicate-key rejection before typed decoding",
+    (
+        "boundary-derived authorization snapshot with exact principal_class, "
+        "scope, tool, and raw mask tier"
+    ),
+    "public denial before provider, router, or runtime contact",
+    "undecodable-input request nulling without raw-input echo",
+    "canonical validator invocation and runtime-bound envelope construction",
+    "public-safe error rendering and separate redacted evidence projection",
+)
+ISSUE92_ERROR_CODES = (
+    "invalid_argument",
+    "permission_denied",
+    "unsupported_operation",
+    "partial_operation_forbidden",
+    "constraints_unknown",
+    "constraint_failure",
+    "stale_read_token",
+    "cas_mismatch",
+    "runtime_epoch_mismatch",
+    "connection_generation_mismatch",
+    "idempotency_conflict",
+    "writer_busy",
+    "timeout",
+    "cancelled",
+    "disconnected",
+    "remote_error",
+    "decode_error",
+    "typed_empty",
+    "partial_result",
+    "no_effect",
+    "outcome_unknown",
+    "conflict",
+    "rollback_failed",
+    "not_found",
+    "secret_detected",
+    "internal",
+)
+ISSUE84_RUNTIME_ADMISSION = {
+    "definition": "complete-only-after-all-ordered-checks",
+    "precedence": [
+        {
+            "order": 1,
+            "check": "exact-current-topology-target",
+            "failureCode": "not_found",
+        },
+        {
+            "order": 2,
+            "check": "compatible-local-protocol-source",
+            "failureCode": "unsupported_operation",
+        },
+        {
+            "order": 3,
+            "check": "declared-full-operation",
+            "failureCode": "unsupported_operation",
+        },
+        {
+            "order": 4,
+            "check": "current-runtime-epoch",
+            "failureCode": "runtime_epoch_mismatch",
+        },
+        {
+            "order": 5,
+            "check": "current-connection-generation",
+            "failureCode": "connection_generation_mismatch",
+        },
+    ],
+    "errorBinding": {
+        "determinedBy": "operation-stage",
+        "carrier": "typed-runtime-outcome",
+        "postErrorRuntimeLookup": False,
+        "fabricatedBinding": False,
+        "sameCodeMayBeBoundOrUnbound": True,
+        "unboundSourceLayers": [
+            "mcp",
+            "gateway-router",
+            "eebusreg-runtime",
+            "eebusreg-coordinator",
+        ],
+        "postDispatchSourceLayers": [
+            "remote",
+            "spine-go-round-trip",
+            "ship-session",
+            "eebus-go-executor",
+        ],
+    },
+    "positiveBindingRequiredFor": [
+        "success",
+        "partial-result",
+        "MutationV1",
+        "error-with-bound-data",
+    ],
+}
+ISSUE84_LOCAL_PROTOCOL_SOURCE = {
+    "count": 1,
+    "featureType": "Generic",
+    "featureRole": "client",
+    "entity": "existing CEM",
+    "provisionAfter": "service Setup",
+    "provisionBefore": "network Start",
+    "purpose": "SHIP/SPINE protocol-plane source only",
+    "createsEntity": False,
+    "createsUseCase": False,
+    "createsPublicMethod": False,
+    "rawRemoteTopology": False,
+    "semanticProjection": False,
+    "publicRedactedEvidence": False,
+}
+ISSUE84_NATIVE_FEATURE_TYPE = {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 128,
+    "pattern": "^[A-Z][A-Za-z0-9]*$",
+    "examples": ["Measurement"],
+    "x-topologyMatch": "exact-current-topology-value-no-alias",
+}
+ISSUE86_READ_OBSERVATION_INVARIANTS = {
+    "validator": "ValidateFeatureDataGetDataV1",
+    "requestClassifier": "READ",
+    "requestDataPresence": "optional",
+    "requestDataOrigin": (
+        "runtime-generated-canonical-function-specific-full-read-command"
+    ),
+    "callerSuppliedRequestNarrowing": False,
+    "forbiddenCallerRequestNarrowing": [
+        "selectors",
+        "elements",
+        "filters",
+        "partial-mode",
+    ],
+    "requestErrorNumber": "forbidden",
+    "responseClassifier": "REPLY",
+    "responseData": "required-non-null-canonical-typed-function-data",
+    "requireNonEmpty": True,
+    "responseErrorNumber": "forbidden",
+    "correlationBinding": (
+        "raw_request.correlation_key-equals-raw_response.correlation_key"
+    ),
+    "functionBinding": (
+        "raw_request.function-equals-raw_response.function-equals-target.function"
+    ),
+    "valueBinding": "raw_response.data-jcs-equals-value",
+    "payloadExposure": "owner-only-raw-never-public-redacted",
+    "secretBoundary": "recursive-typed-value-secret-rejection",
+}
+ISSUE87_WAL_RESTORE_POLICY = {
+    "recordValidator": "ValidateMutationV1",
+    "recordValidation": "every-record-before-addressable",
+    "precontractReference": "mutation:v1:<64-lowercase-hex>",
+    "precontractReferenceAction": "reject",
+    "semanticallyInvalidRecordAction": "reject",
+    "restoreFailureAction": "reject-record-and-leave-coordinator-unavailable",
+    "invalidWalBytes": "preserve-without-rewrite-or-migration",
+    "validConflictStateAction": "restore-global-write-quarantine",
+    "compatibility": {
+        "legacyStableApi": False,
+        "aliases": False,
+        "v2": False,
+    },
+}
+
+
 def schema_accepts(schema: dict, definition: str, instance: object) -> bool:
     """Evaluate the Draft 2020-12 subset used by the issue-76 schema."""
 
@@ -500,7 +704,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
             "Enforce the additive M6.25 raw feature acquisition contract.",
         )
         self.assertEqual(
-            repository_policy.ISSUE76_TOOL_NAMES,
+            ISSUE76_TOOL_NAMES,
             {
                 "eebus.v1.features.get",
                 "eebus.v1.features.data.get",
@@ -510,7 +714,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
             },
         )
         self.assertEqual(
-            repository_policy.ISSUE76_TOOL_SCOPES,
+            ISSUE76_TOOL_SCOPES,
             {
                 "eebus.v1.features.get": "eebus.raw.read",
                 "eebus.v1.features.data.get": "eebus.raw.read",
@@ -520,7 +724,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
             },
         )
         self.assertEqual(
-            repository_policy.ISSUE76_MUTATION_STATES,
+            ISSUE76_MUTATION_STATES,
             {
                 "prepared",
                 "dispatch_intent",
@@ -572,15 +776,15 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
         )
         self.assertEqual(
             set(schema["$defs"]["ToolV1"]["enum"]),
-            repository_policy.ISSUE76_TOOL_NAMES,
+            ISSUE76_TOOL_NAMES,
         )
         self.assertEqual(
             schema["x-tool-scopes"],
-            repository_policy.ISSUE76_TOOL_SCOPES,
+            ISSUE76_TOOL_SCOPES,
         )
         self.assertEqual(
             set(schema["$defs"]["MutationStateV1"]["enum"]),
-            repository_policy.ISSUE76_MUTATION_STATES,
+            ISSUE76_MUTATION_STATES,
         )
         self.assertEqual(schema["$defs"]["ModeV1"]["enum"], ["apply", "probe"])
         self.assertEqual(
@@ -609,15 +813,15 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
         )
         self.assertEqual(
             schema["x-runtime-admission"],
-            repository_policy.ISSUE84_RUNTIME_ADMISSION,
+            ISSUE84_RUNTIME_ADMISSION,
         )
         self.assertEqual(
             schema["x-local-protocol-source"],
-            repository_policy.ISSUE84_LOCAL_PROTOCOL_SOURCE,
+            ISSUE84_LOCAL_PROTOCOL_SOURCE,
         )
         self.assertEqual(
             schema["$defs"]["NativeFeatureTypeV1"],
-            repository_policy.ISSUE84_NATIVE_FEATURE_TYPE,
+            ISSUE84_NATIVE_FEATURE_TYPE,
         )
         for definition in ("FeatureLocatorV1", "FeatureTargetV1"):
             self.assertEqual(
@@ -672,29 +876,29 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
             {
                 "owner": "Project-Helianthus/helianthus-eebusreg/eebusraw",
                 "requestValidators": list(
-                    repository_policy.ISSUE82_CANONICAL_DTO_VALIDATORS[:3]
+                    ISSUE82_CANONICAL_DTO_VALIDATORS[:3]
                 ),
                 "resultValidators": list(
-                    repository_policy.ISSUE82_CANONICAL_DTO_VALIDATORS[3:]
+                    ISSUE82_CANONICAL_DTO_VALIDATORS[3:]
                 ),
                 "signatures": (
                     repository_policy.ISSUE82_CANONICAL_DTO_VALIDATOR_SIGNATURES
                 ),
                 "gatewayResidualResponsibilities": list(
-                    repository_policy.ISSUE82_GATEWAY_RESIDUAL_RESPONSIBILITIES
+                    ISSUE82_GATEWAY_RESIDUAL_RESPONSIBILITIES
                 ),
                 "gatewayMustNotReimplement": "closed DTO semantics",
             },
         )
         self.assertEqual(
             schema["x-wal-restore-policy"],
-            repository_policy.ISSUE87_WAL_RESTORE_POLICY,
+            ISSUE87_WAL_RESTORE_POLICY,
         )
         self.assertNotIn("PreBindingErrorCodeV1", schema["$defs"])
         self.assertNotIn("PostBindingErrorCodeV1", schema["$defs"])
         self.assertEqual(
             schema["$defs"]["ErrorCodeV1"]["enum"],
-            list(repository_policy.ISSUE92_ERROR_CODES),
+            list(ISSUE92_ERROR_CODES),
         )
         self.assertEqual(
             set(schema["$defs"]["FeatureDataSetRequestV1"]["required"]),
@@ -967,7 +1171,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
         )
         self.assertEqual(
             schema["x-read-observation-invariants"],
-            repository_policy.ISSUE86_READ_OBSERVATION_INVARIANTS,
+            ISSUE86_READ_OBSERVATION_INVARIANTS,
         )
 
         observation = read_observation()
@@ -1108,7 +1312,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
 
         for code in (
             code
-            for code in repository_policy.ISSUE92_ERROR_CODES
+            for code in ISSUE92_ERROR_CODES
             if code not in {"partial_result", "typed_empty"}
         ):
             for runtime in (runtime_binding(), None):
@@ -1834,11 +2038,11 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
         validator_groups = (
             (
                 "requestValidators",
-                repository_policy.ISSUE82_CANONICAL_DTO_VALIDATORS[:3],
+                ISSUE82_CANONICAL_DTO_VALIDATORS[:3],
             ),
             (
                 "resultValidators",
-                repository_policy.ISSUE82_CANONICAL_DTO_VALIDATORS[3:],
+                ISSUE82_CANONICAL_DTO_VALIDATORS[3:],
             ),
         )
         for group, validators in validator_groups:
@@ -1859,7 +2063,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
                 ].pop(index),
             )
             for index, responsibility in enumerate(
-                repository_policy.ISSUE82_GATEWAY_RESIDUAL_RESPONSIBILITIES
+                ISSUE82_GATEWAY_RESIDUAL_RESPONSIBILITIES
             )
         )
         mutations.extend(
@@ -1869,7 +2073,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
                     validator
                 ),
             )
-            for validator in repository_policy.ISSUE82_CANONICAL_DTO_VALIDATORS
+            for validator in ISSUE82_CANONICAL_DTO_VALIDATORS
         )
         for name, mutate in mutations:
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:

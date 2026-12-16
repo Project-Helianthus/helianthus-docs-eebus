@@ -25,9 +25,12 @@ POLICY_FIXTURE_PATHS = (
     Path(".github/workflows/docs-ci.yml"),
     Path("scripts/ci_local.sh"),
     Path("scripts/check_naming_contract.py"),
+    Path("scripts/check_readability.py"),
     Path("tests/test_naming_contract.py"),
     Path("scripts/ci_docs_fast.sh"),
     Path("scripts/validate_repository_policy.py"),
+    Path("scripts/raw_feature_policy.py"),
+    Path("scripts/raw_feature_policy.json"),
     Path("scripts/machine_publication_policy.py"),
     Path("scripts/platform_cross_seed_snapshot.yaml"),
     Path("scripts/publication_channels.yaml"),
@@ -50,6 +53,19 @@ class RepositoryCheck:
     returncode: int
     stdout: str
     stderr: str
+
+
+def copy_repository_fixture(source: Path, destination: Path) -> Path:
+    """Copy the repository corpus without its root-level CI scratch tree."""
+    ignore_caches = shutil.ignore_patterns(".git", ".pytest_cache", "__pycache__")
+
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        ignored = ignore_caches(directory, names)
+        if Path(directory) == source and ".tmp" in names:
+            ignored.add(".tmp")
+        return ignored
+
+    return shutil.copytree(source, destination, ignore=ignore)
 
 
 def materialize_policy_fixture(destination: Path) -> Path:

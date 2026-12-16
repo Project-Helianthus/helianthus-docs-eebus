@@ -1,0 +1,1588 @@
+{
+  "version": 1,
+  "schema": [
+    {
+      "diagnostic": "issue-76 root contract is not closed",
+      "reason": "Keep the root limited to the raw runtime bindings.",
+      "checks": [
+        ["type", "equals", "object"],
+        ["additionalProperties", "false", false],
+        ["required", "members", ["contract", "namespace", "mask_tier", "transport", "public_contact_policy", "read_auth_scope", "write_auth_scope"]],
+        ["properties", "keys", ["contract", "namespace", "mask_tier", "transport", "public_contact_policy", "read_auth_scope", "write_auth_scope"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 contract binding is not exact",
+      "reason": "Bind the schema to the raw-feature runtime contract and revision.",
+      "checks": [
+        ["properties.contract.const", "equals", "helianthus.eebus.raw-feature-runtime.v1"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 namespace binding is not exact",
+      "reason": "Keep all operations under the additive eebus.v1 namespace.",
+      "checks": [
+        ["properties.namespace.const", "equals", "eebus.v1"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 mask_tier binding is not exact",
+      "reason": "Keep the surface scoped to raw data.",
+      "checks": [
+        ["properties.mask_tier.const", "equals", "raw"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 transport binding is not exact",
+      "reason": "Require owner-only AF_UNIX access.",
+      "checks": [
+        ["properties.transport.const", "equals", "owner-only-af-unix"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 public contact binding is not exact",
+      "reason": "Deny public requests before any provider, router or runtime contact.",
+      "checks": [
+        ["properties.public_contact_policy.const", "equals", "deny-before-provider-router-runtime-contact"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 read_auth_scope binding is not exact",
+      "reason": "Bind read operations to the raw read scope.",
+      "checks": [
+        ["properties.read_auth_scope.const", "equals", "eebus.raw.read"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 write_auth_scope binding is not exact",
+      "reason": "Bind write operations to the raw write scope.",
+      "checks": [
+        ["properties.write_auth_scope.const", "equals", "eebus.raw.write"]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 closed definitions are missing",
+      "reason": "Require an object containing the closed DTO definitions.",
+      "checks": [
+        ["$defs", "object", null]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 exact tool inventory is not closed",
+      "reason": "Allow only the five declared raw tools.",
+      "checks": [
+        [
+          "$defs.ToolV1.enum", "members",
+          [
+            "eebus.v1.features.get",
+            "eebus.v1.features.data.get",
+            "eebus.v1.features.data.set",
+            "eebus.v1.mutations.get",
+            "eebus.v1.mutations.rollback"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 tool scope map is not exact",
+      "reason": "Keep the read and write authority of each tool distinct.",
+      "checks": [
+        [
+          "x-tool-scopes", "equals",
+          {
+            "eebus.v1.features.get": "eebus.raw.read",
+            "eebus.v1.features.data.get": "eebus.raw.read",
+            "eebus.v1.features.data.set": "eebus.raw.write",
+            "eebus.v1.mutations.get": "eebus.raw.read",
+            "eebus.v1.mutations.rollback": "eebus.raw.write"
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 tool request/data map is not exact",
+      "reason": "Bind every tool to its own request and result DTO and to its remote-contact behavior.",
+      "checks": [
+        [
+          "x-tool-contracts", "equals",
+          {
+            "eebus.v1.features.get": {
+              "request": "FeaturesGetRequestV1",
+              "data": "FeaturesGetDataV1",
+              "remoteContact": false
+            },
+            "eebus.v1.features.data.get": {
+              "request": "FeatureDataGetRequestV1",
+              "data": "FeatureDataGetDataV1",
+              "remoteContact": true
+            },
+            "eebus.v1.features.data.set": {
+              "request": "FeatureDataSetRequestV1",
+              "data": "MutationV1",
+              "remoteContact": true
+            },
+            "eebus.v1.mutations.get": {
+              "request": "MutationGetRequestV1",
+              "data": "MutationV1",
+              "remoteContact": false
+            },
+            "eebus.v1.mutations.rollback": {
+              "request": "MutationRollbackRequestV1",
+              "data": "MutationV1",
+              "remoteContact": true
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 mutation state set is not exact",
+      "reason": "Limit durable records to the declared lifecycle states.",
+      "checks": [
+        [
+          "$defs.MutationStateV1.enum", "members",
+          [
+            "prepared",
+            "dispatch_intent",
+            "reply_observed",
+            "verify_pending",
+            "applied",
+            "probe_active",
+            "rollback_intent",
+            "rollback_dispatch_intent",
+            "rollback_reply_observed",
+            "rollback_verify_pending",
+            "rolled_back",
+            "no_effect",
+            "outcome_unknown",
+            "conflict",
+            "failed_no_contact",
+            "rejected"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 mutation mode set is not exact",
+      "reason": "Allow only apply and probe modes.",
+      "checks": [
+        ["$defs.ModeV1.enum", "equals", ["apply", "probe"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 command path is not exact",
+      "reason": "Pin the ordered command route through the runtime, the correlated executor and the existing session.",
+      "checks": [
+        [
+          "x-command-path", "equals",
+          [
+            "MCP",
+            "gateway EEBusCommandRouter",
+            "eebusreg RawFeatureRuntimeV1 or RawMutationRuntimeV1",
+            "eebusreg internal durable mutation coordinator for mutation methods",
+            "eebus-go exact feature executor",
+            "spine-go atomic correlated round trip",
+            "existing SHIP session"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-84 runtime admission precedence is not exact",
+      "reason": "Complete admission only after all ordered checks and derive error binding from the operation stage.",
+      "checks": [
+        [
+          "x-runtime-admission", "equals",
+          {
+            "definition": "complete-only-after-all-ordered-checks",
+            "precedence": [
+              {
+                "order": 1,
+                "check": "exact-current-topology-target",
+                "failureCode": "not_found"
+              },
+              {
+                "order": 2,
+                "check": "compatible-local-protocol-source",
+                "failureCode": "unsupported_operation"
+              },
+              {
+                "order": 3,
+                "check": "declared-full-operation",
+                "failureCode": "unsupported_operation"
+              },
+              {
+                "order": 4,
+                "check": "current-runtime-epoch",
+                "failureCode": "runtime_epoch_mismatch"
+              },
+              {
+                "order": 5,
+                "check": "current-connection-generation",
+                "failureCode": "connection_generation_mismatch"
+              }
+            ],
+            "errorBinding": {
+              "determinedBy": "operation-stage",
+              "carrier": "typed-runtime-outcome",
+              "postErrorRuntimeLookup": false,
+              "fabricatedBinding": false,
+              "sameCodeMayBeBoundOrUnbound": true,
+              "unboundSourceLayers": [
+                "mcp",
+                "gateway-router",
+                "eebusreg-runtime",
+                "eebusreg-coordinator"
+              ],
+              "postDispatchSourceLayers": [
+                "remote",
+                "spine-go-round-trip",
+                "ship-session",
+                "eebus-go-executor"
+              ]
+            },
+            "positiveBindingRequiredFor": [
+              "success",
+              "partial-result",
+              "MutationV1",
+              "error-with-bound-data"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-84 local protocol source is not exact",
+      "reason": "Keep the single local Generic/client source confined to the protocol plane and its provisioning window.",
+      "checks": [
+        [
+          "x-local-protocol-source", "equals",
+          {
+            "count": 1,
+            "featureType": "Generic",
+            "featureRole": "client",
+            "entity": "existing CEM",
+            "provisionAfter": "service Setup",
+            "provisionBefore": "network Start",
+            "purpose": "SHIP/SPINE protocol-plane source only",
+            "createsEntity": false,
+            "createsUseCase": false,
+            "createsPublicMethod": false,
+            "rawRemoteTopology": false,
+            "semanticProjection": false,
+            "publicRedactedEvidence": false
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 runtime interface split is not exact",
+      "reason": "Preserve read interface compatibility and require a separate fail-closed mutation capability.",
+      "checks": [
+        [
+          "x-public-runtime-api", "equals",
+          {
+            "RawFeatureRuntimeV1": {
+              "readOnly": true,
+              "compatibility": "unchanged",
+              "methods": [
+                "FeaturesGet(context.Context, eebusraw.ReadAuthorizationV1, eebusraw.FeaturesGetRequestV1) (eebusraw.FeaturesGetDataV1, *eebusraw.ErrorV1)",
+                "FeaturesDataGet(context.Context, eebusraw.ReadAuthorizationV1, eebusraw.FeatureDataGetRequestV1) (eebusraw.FeatureDataGetDataV1, *eebusraw.ErrorV1)"
+              ]
+            },
+            "RawMutationRuntimeV1": {
+              "methods": [
+                "FeaturesDataSet(context.Context, eebusraw.WriteAuthorizationV1, eebusraw.FeatureDataSetRequestV1) (eebusraw.MutationV1, *eebusraw.ErrorV1)",
+                "MutationsGet(context.Context, eebusraw.ReadAuthorizationV1, eebusraw.MutationGetRequestV1) (eebusraw.MutationV1, *eebusraw.ErrorV1)",
+                "MutationsRollback(context.Context, eebusraw.WriteAuthorizationV1, eebusraw.MutationRollbackRequestV1) (eebusraw.MutationV1, *eebusraw.ErrorV1)"
+              ],
+              "coordinator": "internal",
+              "gatewayCapabilityAssertion": "required-fail-closed"
+            },
+            "Runtime": {
+              "methodSet": "unchanged",
+              "embeds": [
+                "RawFeatureRuntimeV1"
+              ],
+              "methods": [
+                "Start(context.Context) error",
+                "Shutdown() error",
+                "Snapshot() (SnapshotV1, error)",
+                "PairingState() ([]PairingObservationV1, error)"
+              ],
+              "doesNotEmbed": [
+                "RawMutationRuntimeV1"
+              ],
+              "concreteImplementationMaySatisfy": [
+                "RawFeatureRuntimeV1",
+                "RawMutationRuntimeV1"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 authorization split is not exact",
+      "reason": "Give read and write authorization separate validation and tool memberships.",
+      "checks": [
+        [
+          "x-authorization-validators", "equals",
+          {
+            "ValidateReadAuthorizationV1": {
+              "authorization": "ReadAuthorizationV1",
+              "scope": "AuthScopeV1RawRead",
+              "tools": [
+                "eebus.v1.features.get",
+                "eebus.v1.features.data.get",
+                "eebus.v1.mutations.get"
+              ],
+              "compatibility": "unchanged"
+            },
+            "ValidateWriteAuthorizationV1": {
+              "authorization": "WriteAuthorizationV1",
+              "scope": "AuthScopeV1RawWrite",
+              "tools": [
+                "eebus.v1.features.data.set",
+                "eebus.v1.mutations.rollback"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 ReadAuthorizationV1 is not exact and distinct",
+      "reason": "Require closed read authority with its own scope reference and allowed tools.",
+      "checks": [
+        ["$defs.ReadAuthorizationV1.additionalProperties", "false", false],
+        ["$defs.ReadAuthorizationV1.required", "members", ["principal_class", "scope", "tool", "mask_tier"]],
+        ["$defs.ReadAuthorizationV1.properties.scope", "equals", {"$ref": "#/$defs/AuthScopeV1RawRead"}],
+        ["$defs.ReadAuthorizationV1.properties.tool.enum", "members", ["eebus.v1.features.get", "eebus.v1.features.data.get", "eebus.v1.mutations.get"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 WriteAuthorizationV1 is not exact and distinct",
+      "reason": "Require closed write authority with its own scope reference and allowed tools.",
+      "checks": [
+        ["$defs.WriteAuthorizationV1.additionalProperties", "false", false],
+        ["$defs.WriteAuthorizationV1.required", "members", ["principal_class", "scope", "tool", "mask_tier"]],
+        ["$defs.WriteAuthorizationV1.properties.scope", "equals", {"$ref": "#/$defs/AuthScopeV1RawWrite"}],
+        ["$defs.WriteAuthorizationV1.properties.tool.enum", "members", ["eebus.v1.features.data.set", "eebus.v1.mutations.rollback"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 AuthScopeV1RawRead is not exact",
+      "reason": "Fix the authorization scope to the raw read capability.",
+      "checks": [
+        ["$defs.AuthScopeV1RawRead", "equals", {"const": "eebus.raw.read"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 AuthScopeV1RawWrite is not exact",
+      "reason": "Fix the authorization scope to the raw write capability.",
+      "checks": [
+        ["$defs.AuthScopeV1RawWrite", "equals", {"const": "eebus.raw.write"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 round trip contract is not exact",
+      "reason": "Require atomic correlated completion, terminal cleanup and fencing against retired keys.",
+      "checks": [
+        [
+          "x-round-trip", "equals",
+          {
+            "registerWaiterBeforeSend": true,
+            "completeExactlyOnce": true,
+            "cleanupOnEveryTerminalPath": true,
+            "generationBoundMonotonicKey": true,
+            "retainGenerationTombstone": true,
+            "rejectRetiredKeyReuse": true,
+            "lateReplyCannotCompleteSuccessor": true
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 read observation invariants are not exact",
+      "reason": "Keep live reads correlated and require verified observations before minting write authority.",
+      "checks": [
+        [
+          "x-read-observation-invariants", "equals",
+          {
+            "validator": "ValidateFeatureDataGetDataV1",
+            "requestClassifier": "READ",
+            "requestDataPresence": "optional",
+            "requestDataOrigin": "runtime-generated-canonical-function-specific-full-read-command",
+            "callerSuppliedRequestNarrowing": false,
+            "forbiddenCallerRequestNarrowing": [
+              "selectors",
+              "elements",
+              "filters",
+              "partial-mode"
+            ],
+            "requestErrorNumber": "forbidden",
+            "responseClassifier": "REPLY",
+            "responseData": "required-non-null-canonical-typed-function-data",
+            "requireNonEmpty": true,
+            "responseErrorNumber": "forbidden",
+            "correlationBinding": "raw_request.correlation_key-equals-raw_response.correlation_key",
+            "functionBinding": "raw_request.function-equals-raw_response.function-equals-target.function",
+            "valueBinding": "raw_response.data-jcs-equals-value",
+            "payloadExposure": "owner-only-raw-never-public-redacted",
+            "secretBoundary": "recursive-typed-value-secret-rejection"
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 optional protocol message data is not exact",
+      "reason": "Keep generic protocol messages closed with optional typed data.",
+      "checks": [
+        ["$defs.ProtocolMessageV1.additionalProperties", "false", false],
+        ["$defs.ProtocolMessageV1.required", "members", ["classifier", "correlation_key", "function"]],
+        ["$defs.ProtocolMessageV1.properties.data", "equals", {"$ref": "#/$defs/TypedValueV1"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 READ request message is not exact",
+      "reason": "Allow optional verified request data and exclude errors on a full READ.",
+      "checks": [
+        [
+          "$defs.FullReadRequestMessageV1", "equals",
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/ProtocolMessageV1"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "classifier": {
+                    "const": "READ"
+                  },
+                  "data": {
+                    "$ref": "#/$defs/VerifiedTypedValueV1"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "error_number"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 READ response message is not exact",
+      "reason": "Require verified data on a full READ reply and exclude error numbers.",
+      "checks": [
+        [
+          "$defs.FullReadResponseMessageV1", "equals",
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/ProtocolMessageV1"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "data"
+                ],
+                "properties": {
+                  "classifier": {
+                    "const": "REPLY"
+                  },
+                  "data": {
+                    "$ref": "#/$defs/VerifiedTypedValueV1"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "error_number"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 READ result bindings are not exact",
+      "reason": "Bind read successes and failures to exact READ targets and success messages to their context-specific definitions.",
+      "checks": [
+        ["$defs.ReadObservationV1.properties.target", "equals", {"$ref": "#/$defs/ReadFeatureTargetV1"}],
+        ["$defs.ReadObservationV1.properties.raw_request", "equals", {"$ref": "#/$defs/FullReadRequestMessageV1"}],
+        ["$defs.ReadObservationV1.properties.raw_response", "equals", {"$ref": "#/$defs/FullReadResponseMessageV1"}],
+        ["$defs.ReadFailureV1.properties.target", "equals", {"$ref": "#/$defs/ReadFeatureTargetV1"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 secret exclusion is not exact",
+      "reason": "Fix the denylist used by the raw secret classifier.",
+      "checks": [
+        [
+          "x-secret-denylist", "equals",
+          [
+            "private_key",
+            "private_pem",
+            "trust_store_bytes",
+            "credential_token",
+            "bearer_token",
+            "session_token",
+            "authentication_token",
+            "cryptographic_secret"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 secret boundary is not exact",
+      "reason": "Normalize and reject classified secrets before hashing, references, audit or error rendering.",
+      "checks": [
+        [
+          "x-secret-boundary", "equals",
+          {
+            "keyNormalization": "Unicode NFKC; insert underscore at ASCII lower-or-digit to upper transition; map every run outside [A-Za-z0-9] to underscore; lowercase; collapse and trim underscores",
+            "keyComparison": "exact normalized or underscore-elided match against x-secret-denylist",
+            "valueNormalization": "Unicode NFKC then trim leading and trailing whitespace",
+            "valueRejection": [
+              "case-insensitive PEM private-key boundary",
+              "case-insensitive bearer authorization scheme followed by a non-empty credential"
+            ],
+            "action": "reject-before-hash-reference-audit-or-error-rendering"
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 recursive secret value rejection is missing",
+      "reason": "Require the unique string variant to exclude classified scalar secrets.",
+      "checks": [
+        ["typed_string.count", "equals", 1],
+        ["typed_string.not", "equals", {"$ref": "#/$defs/SecretScalarPatternV1"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 recursive secret key rejection is missing from TypedValueDepth3V1",
+      "reason": "Require the unique object variant of TypedValueDepth3V1 to exclude classified keys.",
+      "checks": [
+        ["typed_objects.TypedValueDepth3V1.count", "equals", 1],
+        ["typed_objects.TypedValueDepth3V1.propertyNames", "equals", {"$ref": "#/$defs/SafeRawFieldNameV1"}],
+        ["typed_objects.TypedValueDepth3V1.patternProperties", "rejecting-pattern", null]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 recursive secret key rejection is missing from TypedValueDepth2V1",
+      "reason": "Require the unique object variant of TypedValueDepth2V1 to exclude classified keys.",
+      "checks": [
+        ["typed_objects.TypedValueDepth2V1.count", "equals", 1],
+        ["typed_objects.TypedValueDepth2V1.propertyNames", "equals", {"$ref": "#/$defs/SafeRawFieldNameV1"}],
+        ["typed_objects.TypedValueDepth2V1.patternProperties", "rejecting-pattern", null]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 recursive secret key rejection is missing from TypedValueV1",
+      "reason": "Require the unique object variant of TypedValueV1 to exclude classified keys.",
+      "checks": [
+        ["typed_objects.TypedValueV1.count", "equals", 1],
+        ["typed_objects.TypedValueV1.propertyNames", "equals", {"$ref": "#/$defs/SafeRawFieldNameV1"}],
+        ["typed_objects.TypedValueV1.patternProperties", "rejecting-pattern", null]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 exact target binding is not closed",
+      "reason": "Require all nine native target fields and exclude extra selectors.",
+      "checks": [
+        ["$defs.FeatureTargetV1.additionalProperties", "false", false],
+        [
+          "$defs.FeatureTargetV1.required", "members",
+          [
+            "remote_ski",
+            "ship_id",
+            "device_address",
+            "entity_address",
+            "feature_address",
+            "feature_type",
+            "feature_role",
+            "function",
+            "operation"
+          ]
+        ],
+        [
+          "$defs.FeatureTargetV1.properties", "keys",
+          [
+            "remote_ski",
+            "ship_id",
+            "device_address",
+            "entity_address",
+            "feature_address",
+            "feature_type",
+            "feature_role",
+            "function",
+            "operation"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 READ target binding is not exact",
+      "reason": "Bind full reads to the exact target with the READ operation.",
+      "checks": [
+        ["$defs.ReadFeatureTargetV1", "equals", {"allOf": [{"$ref": "#/$defs/FeatureTargetV1"}, {"type": "object", "properties": {"operation": {"const": "READ"}}}]}]
+      ]
+    },
+    {
+      "diagnostic": "issue-84 native feature type is not exact",
+      "reason": "Preserve the capitalization and shape of native topology feature types.",
+      "checks": [
+        [
+          "$defs.NativeFeatureTypeV1", "equals",
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "examples": [
+              "Measurement"
+            ],
+            "x-topologyMatch": "exact-current-topology-value-no-alias"
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-84 FeatureLocatorV1 feature_type does not preserve native topology casing",
+      "reason": "Use the native feature type definition in FeatureLocatorV1.",
+      "checks": [
+        ["$defs.FeatureLocatorV1.properties.feature_type", "equals", {"$ref": "#/$defs/NativeFeatureTypeV1"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-84 FeatureTargetV1 feature_type does not preserve native topology casing",
+      "reason": "Use the native feature type definition in FeatureTargetV1.",
+      "checks": [
+        ["$defs.FeatureTargetV1.properties.feature_type", "equals", {"$ref": "#/$defs/NativeFeatureTypeV1"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 full operation set is not exact",
+      "reason": "Expose only complete read and write operations for discovered functions.",
+      "checks": [
+        ["$defs.FullOperationsV1.additionalProperties", "false", false],
+        ["$defs.FullOperationsV1.required", "members", ["read", "write"]],
+        ["$defs.FullOperationsV1.properties", "keys", ["read", "write"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 epoch/generation binding is not exact",
+      "reason": "Require both runtime epoch and connection generation to fence stale work.",
+      "checks": [
+        ["$defs.RuntimeBindingV1.additionalProperties", "false", false],
+        ["$defs.RuntimeBindingV1.required", "members", ["runtime_epoch", "connection_generation"]],
+        ["$defs.RuntimeBindingV1.properties", "keys", ["runtime_epoch", "connection_generation"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 FeaturesGetRequestV1 request is not exact",
+      "reason": "Require the discovery target in the closed request.",
+      "checks": [
+        ["$defs.FeaturesGetRequestV1.additionalProperties", "false", false],
+        ["$defs.FeaturesGetRequestV1.required", "members", ["target"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 FeatureDataGetRequestV1 request is not exact",
+      "reason": "Require targets in the closed read request.",
+      "checks": [
+        ["$defs.FeatureDataGetRequestV1.additionalProperties", "false", false],
+        ["$defs.FeatureDataGetRequestV1.required", "members", ["targets"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 write token request is not exact",
+      "reason": "Require the target, value, read token, idempotency key and mode before mutation.",
+      "checks": [
+        ["$defs.FeatureDataSetRequestV1.additionalProperties", "false", false],
+        ["$defs.FeatureDataSetRequestV1.required", "members", ["target", "value", "read_token", "idempotency_key", "mode"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 MutationGetRequestV1 request is not exact",
+      "reason": "Require a mutation reference for the local record lookup.",
+      "checks": [
+        ["$defs.MutationGetRequestV1.additionalProperties", "false", false],
+        ["$defs.MutationGetRequestV1.required", "members", ["mutation_ref"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 MutationRollbackRequestV1 request is not exact",
+      "reason": "Require the mutation reference and idempotency key to request rollback.",
+      "checks": [
+        ["$defs.MutationRollbackRequestV1.additionalProperties", "false", false],
+        ["$defs.MutationRollbackRequestV1.required", "members", ["mutation_ref", "idempotency_key"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-86 READ request closed property set is not exact",
+      "reason": "Limit read inputs to exact READ targets and an optional timeout.",
+      "checks": [
+        ["$defs.FeatureDataGetRequestV1.additionalProperties", "false", false],
+        ["$defs.FeatureDataGetRequestV1.required", "members", ["targets"]],
+        ["$defs.FeatureDataGetRequestV1.properties", "keys", ["targets", "timeout_ms"]],
+        ["$defs.FeatureDataGetRequestV1.properties.targets.items", "equals", {"$ref": "#/$defs/ReadFeatureTargetV1"}]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 write token/CAS shape is not closed",
+      "reason": "Limit write inputs to the token and CAS contract with its declared optional controls.",
+      "checks": [
+        [
+          "$defs.FeatureDataSetRequestV1.properties", "keys",
+          [
+            "target",
+            "value",
+            "read_token",
+            "expected_current",
+            "idempotency_key",
+            "mode",
+            "probe_ttl_seconds",
+            "constraints_override"
+          ]
+        ]
+      ]
+    }
+  ],
+  "mutation": [
+    {
+      "diagnostic": "issue-76 durable mutation record is not exact",
+      "reason": "Require the closed durable record fields including target, runtime binding, value evidence and audit.",
+      "checks": [
+        ["$defs.MutationV1.additionalProperties", "false", false],
+        [
+          "$defs.MutationV1.required", "members",
+          [
+            "mutation_ref",
+            "state",
+            "mode",
+            "target",
+            "runtime",
+            "before",
+            "requested",
+            "protocol_accepted",
+            "observed_after",
+            "audit"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 mutation state oneOf is not exact",
+      "reason": "Require one variant for each declared durable mutation state.",
+      "checks": [
+        ["mutation.count", "equals", 16],
+        [
+          "mutation.states", "keys",
+          [
+            "prepared",
+            "dispatch_intent",
+            "reply_observed",
+            "verify_pending",
+            "applied",
+            "probe_active",
+            "rollback_intent",
+            "rollback_dispatch_intent",
+            "rollback_reply_observed",
+            "rollback_verify_pending",
+            "rolled_back",
+            "no_effect",
+            "outcome_unknown",
+            "conflict",
+            "failed_no_contact",
+            "rejected"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-87 correlated reply_observed boolean checkpoint is not exact",
+      "reason": "Record the correlated Boolean reply while excluding post-verification or terminal evidence.",
+      "checks": [
+        ["mutation.states.reply_observed.properties.protocol_accepted", "equals", {"type": "boolean"}],
+        ["mutation.states.reply_observed.properties.observed_after", "equals", {"type": "null"}],
+        [
+          "mutation.states.reply_observed.excluded", "members",
+          [
+            "rollback",
+            "error",
+            "apply_verification",
+            "conflict_evidence",
+            "no_contact_evidence",
+            "rejection_verification",
+            "outcome_evidence"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-87 correlated verify_pending boolean checkpoint is not exact",
+      "reason": "Record the correlated Boolean reply while excluding post-verification or terminal evidence.",
+      "checks": [
+        ["mutation.states.verify_pending.properties.protocol_accepted", "equals", {"type": "boolean"}],
+        ["mutation.states.verify_pending.properties.observed_after", "equals", {"type": "null"}],
+        [
+          "mutation.states.verify_pending.excluded", "members",
+          [
+            "rollback",
+            "error",
+            "apply_verification",
+            "conflict_evidence",
+            "no_contact_evidence",
+            "rejection_verification",
+            "outcome_evidence"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 applied evidence is not exact",
+      "reason": "Prove the applied value by readback.",
+      "checks": [
+        ["mutation.states.applied.required", "members", ["apply_verification"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rolled_back evidence is not exact",
+      "reason": "Retain apply evidence and the rollback record.",
+      "checks": [
+        ["mutation.states.rolled_back.required", "members", ["apply_verification", "rollback"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 no_effect evidence is not exact",
+      "reason": "Record uncertainty and verification that the write had no effect.",
+      "checks": [
+        ["mutation.states.no_effect.required", "members", ["error", "outcome_evidence", "no_effect_verification"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 outcome_unknown evidence is not exact",
+      "reason": "Carry uncertainty evidence with the error.",
+      "checks": [
+        ["mutation.states.outcome_unknown.required", "members", ["error", "outcome_evidence"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 conflict evidence is not exact",
+      "reason": "Require observed conflict evidence with the error.",
+      "checks": [
+        ["mutation.states.conflict.required", "members", ["error", "conflict_evidence"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 failed_no_contact evidence is not exact",
+      "reason": "Prove no remote contact and record the error.",
+      "checks": [
+        ["mutation.states.failed_no_contact.required", "members", ["error", "no_contact_evidence"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rejected evidence is not exact",
+      "reason": "Carry correlated rejection evidence with the error.",
+      "checks": [
+        ["mutation.states.rejected.required", "members", ["error", "rejection_verification"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 no_effect original-write evidence is not exact",
+      "reason": "Tie a no-effect result to the original dispatch-intent checkpoint.",
+      "checks": [
+        [
+          "mutation.states.no_effect.properties.outcome_evidence", "equals",
+          {
+            "allOf": [
+              {
+                "$ref": "#/$defs/OutcomeEvidenceV1"
+              },
+              {
+                "properties": {
+                  "last_durable_state": {
+                    "const": "dispatch_intent"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 conflict uncertainty evidence is not exact",
+      "reason": "Require outcome evidence when correlated acceptance is unknown and exclude it when acceptance is known.",
+      "checks": [
+        [
+          "mutation.states.conflict.anyOf", "equals",
+          [
+            {
+              "required": [
+                "outcome_evidence"
+              ],
+              "properties": {
+                "protocol_accepted": {
+                  "type": "null"
+                }
+              }
+            },
+            {
+              "properties": {
+                "protocol_accepted": {
+                  "type": "boolean"
+                }
+              },
+              "not": {
+                "required": [
+                  "outcome_evidence"
+                ]
+              }
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rollback_intent terminal evidence exclusion is not exact",
+      "reason": "Exclude terminal evidence while the mutation is at rollback_intent.",
+      "checks": [
+        ["mutation.states.rollback_intent.excluded", "members", ["error", "conflict_evidence", "no_contact_evidence", "rejection_verification", "outcome_evidence"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rollback_dispatch_intent terminal evidence exclusion is not exact",
+      "reason": "Exclude terminal evidence while the mutation is at rollback_dispatch_intent.",
+      "checks": [
+        [
+          "mutation.states.rollback_dispatch_intent.excluded", "members",
+          [
+            "error",
+            "conflict_evidence",
+            "no_contact_evidence",
+            "rejection_verification",
+            "outcome_evidence"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rollback_reply_observed terminal evidence exclusion is not exact",
+      "reason": "Exclude terminal evidence while the mutation is at rollback_reply_observed.",
+      "checks": [
+        [
+          "mutation.states.rollback_reply_observed.excluded", "members",
+          [
+            "error",
+            "conflict_evidence",
+            "no_contact_evidence",
+            "rejection_verification",
+            "outcome_evidence"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rollback_verify_pending terminal evidence exclusion is not exact",
+      "reason": "Exclude terminal evidence while the mutation is at rollback_verify_pending.",
+      "checks": [
+        [
+          "mutation.states.rollback_verify_pending.excluded", "members",
+          [
+            "error",
+            "conflict_evidence",
+            "no_contact_evidence",
+            "rejection_verification",
+            "outcome_evidence"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 ApplyVerificationV1 is not a closed evidence record",
+      "reason": "Record the verified apply relation, equal-value hash and verification time.",
+      "checks": [
+        ["$defs.ApplyVerificationV1.additionalProperties", "false", false],
+        ["$defs.ApplyVerificationV1.required", "members", ["relation", "verified", "equal_value_hash", "verified_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 RollbackVerificationV1 is not a closed evidence record",
+      "reason": "Record the verified rollback relation, equal-value hash and verification time.",
+      "checks": [
+        ["$defs.RollbackVerificationV1.additionalProperties", "false", false],
+        ["$defs.RollbackVerificationV1.required", "members", ["relation", "verified", "equal_value_hash", "verified_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 ConflictEvidenceV1 is not a closed evidence record",
+      "reason": "Record the before, requested and observed hashes with the verified conflict relation and time.",
+      "checks": [
+        ["$defs.ConflictEvidenceV1.additionalProperties", "false", false],
+        ["$defs.ConflictEvidenceV1.required", "members", ["relation", "verified", "before_hash", "requested_hash", "observed_after_hash", "verified_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 NoContactEvidenceV1 is not a closed evidence record",
+      "reason": "Record frames sent, last completed phase and verification time.",
+      "checks": [
+        ["$defs.NoContactEvidenceV1.additionalProperties", "false", false],
+        ["$defs.NoContactEvidenceV1.required", "members", ["remote_frames_sent", "last_completed_phase", "verified_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 RejectionVerificationV1 is not a closed evidence record",
+      "reason": "Record the correlated rejection, verified relation, equal-value hash and time.",
+      "checks": [
+        ["$defs.RejectionVerificationV1.additionalProperties", "false", false],
+        ["$defs.RejectionVerificationV1.required", "members", ["relation", "verified", "correlated_rejection", "equal_value_hash", "verified_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 NoEffectVerificationV1 is not a closed evidence record",
+      "reason": "Record the verified no-effect relation, equal-value hash and time.",
+      "checks": [
+        ["$defs.NoEffectVerificationV1.additionalProperties", "false", false],
+        ["$defs.NoEffectVerificationV1.required", "members", ["relation", "verified", "equal_value_hash", "verified_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 OutcomeEvidenceV1 is not a closed evidence record",
+      "reason": "Retain possible side effects, prohibition of blind retry and the last durable checkpoint with its recorded time.",
+      "checks": [
+        ["$defs.OutcomeEvidenceV1.additionalProperties", "false", false],
+        ["$defs.OutcomeEvidenceV1.required", "members", ["possible_side_effect", "blind_retry_forbidden", "last_durable_state", "recorded_at"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 no_effect terminal shape is not exact",
+      "reason": "Require verified readback, unknown acceptance and a non-retriable no-effect error.",
+      "checks": [
+        ["mutation.states.no_effect.properties.protocol_accepted", "equals", {"type": "null"}],
+        ["mutation.states.no_effect.properties.observed_after", "equals", {"$ref": "#/$defs/VerifiedTypedValueV1"}],
+        ["mutation.states.no_effect.properties.error.properties.code", "equals", {"const": "no_effect"}],
+        ["mutation.states.no_effect.properties.error.properties.retriable", "equals", {"const": false}]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 uncertain applied recovery is not exact",
+      "reason": "Preserve an alternate recovery shape carrying outcome evidence and unknown correlated acceptance.",
+      "checks": [
+        ["mutation.states.applied.anyOf", "uncertain-recovery", {"required": ["outcome_evidence"], "protocol_accepted": {"type": "null"}}]
+      ]
+    },
+    {
+      "diagnostic": "issue-78 uncertain probe_active recovery is not exact",
+      "reason": "Preserve an alternate recovery shape carrying outcome evidence and unknown correlated acceptance.",
+      "checks": [
+        ["mutation.states.probe_active.anyOf", "uncertain-recovery", {"required": ["outcome_evidence"], "protocol_accepted": {"type": "null"}}]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 rollback state oneOf is not exact",
+      "reason": "Require one variant for each rollback lifecycle state.",
+      "checks": [
+        ["rollback.count", "equals", 5],
+        ["rollback.states", "keys", ["rollback_intent", "rollback_dispatch_intent", "rollback_reply_observed", "rollback_verify_pending", "rolled_back"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-87 correlated rollback_reply_observed boolean checkpoint is not exact",
+      "reason": "Keep the correlated rollback reply Boolean with readback and terminal evidence pending.",
+      "checks": [
+        ["rollback.states.rollback_reply_observed.properties.protocol_accepted", "equals", {"type": "boolean"}],
+        ["rollback.states.rollback_reply_observed.properties.observed_after", "equals", {"type": "null"}],
+        ["rollback.states.rollback_reply_observed.excluded", "members", ["verification", "error"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-87 correlated rollback_verify_pending boolean checkpoint is not exact",
+      "reason": "Keep the correlated rollback reply Boolean with readback and terminal evidence pending.",
+      "checks": [
+        ["rollback.states.rollback_verify_pending.properties.protocol_accepted", "equals", {"type": "boolean"}],
+        ["rollback.states.rollback_verify_pending.properties.observed_after", "equals", {"type": "null"}],
+        ["rollback.states.rollback_verify_pending.excluded", "members", ["verification", "error"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-87 rolled_back must preserve nullable correlated acceptance",
+      "reason": "Keep nullable correlated acceptance available in the terminal rollback branch.",
+      "checks": [
+        ["rollback.states.rolled_back.properties.protocol_accepted", "absent", null]
+      ]
+    }
+  ],
+  "envelope": [
+    {
+      "diagnostic": "issue-76 envelope shape is not closed",
+      "reason": "Require the four closed envelope slots for metadata, request, data and error.",
+      "checks": [
+        ["$defs.EnvelopeV1.additionalProperties", "false", false],
+        ["$defs.EnvelopeV1.required", "members", ["meta", "request", "data", "error"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-82 pre-runtime binding is not exact",
+      "reason": "Allow envelope runtime metadata to be null before admission and typed once bound.",
+      "checks": [
+        ["envelope.runtime", "equals", "RuntimeBindingV1|null"]
+      ]
+    },
+    {
+      "diagnostic": "issue-82 canonical DTO validator inventory is not exact",
+      "reason": "Pin ownership and signatures of canonical DTO validators and the gateway's residual duties.",
+      "checks": [
+        [
+          "x-canonical-dto-validation", "equals",
+          {
+            "owner": "Project-Helianthus/helianthus-eebusreg/eebusraw",
+            "requestValidators": [
+              "ValidateFeatureDataSetRequestV1",
+              "ValidateMutationGetRequestV1",
+              "ValidateMutationRollbackRequestV1"
+            ],
+            "resultValidators": [
+              "ValidateFeaturesGetDataV1",
+              "ValidateFeatureDataGetDataV1",
+              "ValidateMutationV1"
+            ],
+            "signatures": {
+              "ValidateFeatureDataSetRequestV1": "func ValidateFeatureDataSetRequestV1(request FeatureDataSetRequestV1) *ErrorV1",
+              "ValidateMutationGetRequestV1": "func ValidateMutationGetRequestV1(request MutationGetRequestV1) *ErrorV1",
+              "ValidateMutationRollbackRequestV1": "func ValidateMutationRollbackRequestV1(request MutationRollbackRequestV1) *ErrorV1",
+              "ValidateFeaturesGetDataV1": "func ValidateFeaturesGetDataV1(request FeaturesGetRequestV1, data FeaturesGetDataV1) *ErrorV1",
+              "ValidateFeatureDataGetDataV1": "func ValidateFeatureDataGetDataV1(request FeatureDataGetRequestV1, data FeatureDataGetDataV1, terminal *ErrorV1) *ErrorV1",
+              "ValidateMutationV1": "func ValidateMutationV1(mutation MutationV1) *ErrorV1"
+            },
+            "gatewayResidualResponsibilities": [
+              "duplicate-key rejection before typed decoding",
+              "boundary-derived authorization snapshot with exact principal_class, scope, tool, and raw mask tier",
+              "public denial before provider, router, or runtime contact",
+              "undecodable-input request nulling without raw-input echo",
+              "canonical validator invocation and runtime-bound envelope construction",
+              "public-safe error rendering and separate redacted evidence projection"
+            ],
+            "gatewayMustNotReimplement": "closed DTO semantics"
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-87 WAL restore policy is not exact",
+      "reason": "Validate every restored record before addressability, preserve invalid bytes and restore write quarantine for valid conflicts.",
+      "checks": [
+        [
+          "x-wal-restore-policy", "equals",
+          {
+            "recordValidator": "ValidateMutationV1",
+            "recordValidation": "every-record-before-addressable",
+            "precontractReference": "mutation:v1:<64-lowercase-hex>",
+            "precontractReferenceAction": "reject",
+            "semanticallyInvalidRecordAction": "reject",
+            "restoreFailureAction": "reject-record-and-leave-coordinator-unavailable",
+            "invalidWalBytes": "preserve-without-rewrite-or-migration",
+            "validConflictStateAction": "restore-global-write-quarantine",
+            "compatibility": {
+              "legacyStableApi": false,
+              "aliases": false,
+              "v2": false
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-92 error binding must not be classified by code",
+      "reason": "Keep error binding determined by the operation stage instead of the error code.",
+      "checks": [
+        ["$defs.PreBindingErrorCodeV1", "absent", null]
+      ]
+    },
+    {
+      "diagnostic": "issue-92 error binding must not be classified by code",
+      "reason": "Keep error binding determined by the operation stage instead of the error code.",
+      "checks": [
+        ["$defs.PostBindingErrorCodeV1", "absent", null]
+      ]
+    },
+    {
+      "diagnostic": "issue-92 error vocabulary is not exact",
+      "reason": "Retain the ordered closed vocabulary across bound and unbound stages.",
+      "checks": [
+        ["$defs.ErrorCodeV1.type", "equals", "string"],
+        [
+          "$defs.ErrorCodeV1.enum", "equals",
+          [
+            "invalid_argument",
+            "permission_denied",
+            "unsupported_operation",
+            "partial_operation_forbidden",
+            "constraints_unknown",
+            "constraint_failure",
+            "stale_read_token",
+            "cas_mismatch",
+            "runtime_epoch_mismatch",
+            "connection_generation_mismatch",
+            "idempotency_conflict",
+            "writer_busy",
+            "timeout",
+            "cancelled",
+            "disconnected",
+            "remote_error",
+            "decode_error",
+            "typed_empty",
+            "partial_result",
+            "no_effect",
+            "outcome_unknown",
+            "conflict",
+            "rollback_failed",
+            "not_found",
+            "secret_detected",
+            "internal"
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-100 typed-empty error binding is not exact",
+      "reason": "Bind typed_empty to a non-retriable remote error.",
+      "checks": [
+        [
+          "$defs.ErrorV1.allOf", "equals",
+          [
+            {
+              "if": {
+                "properties": {
+                  "code": {
+                    "const": "typed_empty"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "retriable": {
+                    "const": false
+                  },
+                  "source_layer": {
+                    "const": "remote"
+                  }
+                },
+                "required": [
+                  "retriable",
+                  "source_layer"
+                ]
+              }
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-100 typed-empty contract is not exact",
+      "reason": "Treat typed-empty outcomes as terminal while preserving non-empty scalar values.",
+      "checks": [
+        [
+          "x-typed-empty", "equals",
+          {
+            "classification": "valid-correlated-known-typed-payload-with-no-typed-data",
+            "terminalCode": "typed_empty",
+            "semanticSuccess": false,
+            "retriable": false,
+            "sourceLayer": "remote",
+            "readToken": "not-issued",
+            "beforeImage": "not-issued",
+            "mutationContinuation": "forbidden",
+            "knownEmptyWithUnknownFields": "decode_error-with-bounded-evidence",
+            "scalarFields": {
+              "false": "data",
+              "zero": "data",
+              "emptyString": "data"
+            },
+            "batch": {
+              "mixed": "successful-results-plus-typed-empty-failures-with-top-level-partial_result",
+              "allEmpty": "top-level-typed_empty"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-92 unbound error source layers are not exact",
+      "reason": "Limit unbound errors to pre-contact layers.",
+      "checks": [
+        ["$defs.UnboundErrorSourceLayerV1.type", "equals", "string"],
+        ["$defs.UnboundErrorSourceLayerV1.enum", "equals", ["mcp", "gateway-router", "eebusreg-runtime", "eebusreg-coordinator"]]
+      ]
+    },
+    {
+      "diagnostic": "issue-92 envelope implications are not exact",
+      "reason": "Require runtime binding for success and partial results, constrain null requests to MCP invalid arguments and restrict pre-runtime error sources.",
+      "checks": [
+        [
+          "$defs.EnvelopeV1.allOf", "equals",
+          [
+            {
+              "if": {
+                "properties": {
+                  "error": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "error"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "meta": {
+                    "properties": {
+                      "runtime": {
+                        "$ref": "#/$defs/RuntimeBindingV1"
+                      }
+                    }
+                  },
+                  "request": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "error": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "const": "partial_result"
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ]
+                  }
+                },
+                "required": [
+                  "error"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "meta": {
+                    "properties": {
+                      "runtime": {
+                        "$ref": "#/$defs/RuntimeBindingV1"
+                      }
+                    }
+                  },
+                  "request": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "request": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "request"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "meta": {
+                    "properties": {
+                      "runtime": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "error": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "const": "invalid_argument"
+                      },
+                      "source_layer": {
+                        "const": "mcp"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "source_layer"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "meta": {
+                    "properties": {
+                      "runtime": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "runtime"
+                    ]
+                  }
+                },
+                "required": [
+                  "meta"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "error": {
+                    "type": "object",
+                    "properties": {
+                      "source_layer": {
+                        "$ref": "#/$defs/UnboundErrorSourceLayerV1"
+                      }
+                    },
+                    "required": [
+                      "source_layer"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "diagnostic": "issue-76 discriminated envelope oneOf is not exact",
+      "reason": "Bind each envelope to the same tool, scope, authorization scope, request and result, with partial results only for the full-read tool.",
+      "checks": [
+        ["envelope.count", "equals", 11],
+        [
+          "envelope.signatures", "signatures",
+          [
+            [
+              "eebus.v1.features.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "FeaturesGetRequestV1|null",
+              "FeaturesGetDataV1",
+              "null"
+            ],
+            [
+              "eebus.v1.features.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "FeaturesGetRequestV1|null",
+              "null",
+              "ErrorV1"
+            ],
+            [
+              "eebus.v1.features.data.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "FeatureDataGetRequestV1|null",
+              "FeatureDataGetDataV1",
+              "null"
+            ],
+            [
+              "eebus.v1.features.data.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "FeatureDataGetRequestV1|null",
+              "null",
+              "ErrorV1"
+            ],
+            [
+              "eebus.v1.features.data.set",
+              "eebus.raw.write",
+              "eebus.raw.write",
+              "FeatureDataSetRequestV1|null",
+              "MutationV1",
+              "null"
+            ],
+            [
+              "eebus.v1.features.data.set",
+              "eebus.raw.write",
+              "eebus.raw.write",
+              "FeatureDataSetRequestV1|null",
+              "null",
+              "ErrorV1"
+            ],
+            [
+              "eebus.v1.mutations.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "MutationGetRequestV1|null",
+              "MutationV1",
+              "null"
+            ],
+            [
+              "eebus.v1.mutations.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "MutationGetRequestV1|null",
+              "null",
+              "ErrorV1"
+            ],
+            [
+              "eebus.v1.mutations.rollback",
+              "eebus.raw.write",
+              "eebus.raw.write",
+              "MutationRollbackRequestV1|null",
+              "MutationV1",
+              "null"
+            ],
+            [
+              "eebus.v1.mutations.rollback",
+              "eebus.raw.write",
+              "eebus.raw.write",
+              "MutationRollbackRequestV1|null",
+              "null",
+              "ErrorV1"
+            ],
+            [
+              "eebus.v1.features.data.get",
+              "eebus.raw.read",
+              "eebus.raw.read",
+              "FeatureDataGetRequestV1|null",
+              "FeatureDataGetDataV1",
+              "ErrorV1:partial_result"
+            ]
+          ]
+        ]
+      ]
+    }
+  ],
+  "surface": [
+    {"value": "eebus.v2", "reason": "Keep the additive contract in eebus.v1."},
+    {"value": "features.data.invoke", "reason": "Exclude invocation from the closed tool inventory."},
+    {"value": "candidate_ref", "reason": "Exclude candidate references from the exact published target."},
+    {"value": "filterdelete", "reason": "Exclude selective deletes from the full-write operation."},
+    {"value": "partialselector", "reason": "Exclude partial selectors from full reads and writes."},
+    {"value": "graphql", "reason": "Keep this raw machine schema on its declared surface."},
+    {"value": "portal", "reason": "Keep portal exposure outside this raw machine schema."},
+    {"value": "home assistant", "reason": "Keep Home Assistant exposure outside this raw machine schema."}
+  ]
+}
