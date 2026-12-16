@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-import shutil
 import sys
 import tempfile
 import unittest
@@ -12,16 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import validate_repository_policy as repository_policy  # noqa: E402
+from tests.policy_test_support import copy_repository_fixture  # noqa: E402
 
 
 def copy_repo(tmp_path: Path) -> Path:
-    destination = tmp_path / "repo"
-    shutil.copytree(
-        ROOT,
-        destination,
-        ignore=shutil.ignore_patterns(".git", ".pytest_cache", "__pycache__"),
-    )
-    return destination
+    return copy_repository_fixture(ROOT, tmp_path / "repo")
 
 
 class Issue96Spine13HvacModelErratumContractTests(unittest.TestCase):

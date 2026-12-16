@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +13,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+
+from tests.policy_test_support import copy_repository_fixture
 
 REPO = Path(__file__).resolve().parents[1]
 WORKFLOW = REPO / ".github" / "workflows" / "docs-ci.yml"
@@ -76,13 +77,7 @@ def requirement_blocks(text: str) -> list[str]:
     return [" ".join(block) for block in blocks]
 
 def copy_repo(parent: Path) -> Path:
-    return Path(
-        shutil.copytree(
-            REPO,
-            parent / "repo",
-            ignore=shutil.ignore_patterns(".git", ".pytest_cache", "__pycache__"),
-        )
-    )
+    return copy_repository_fixture(REPO, parent / "repo")
 
 def run_tool(script: Path, *arguments: str, cwd: Path | None = None,
              env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:

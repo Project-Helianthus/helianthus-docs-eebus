@@ -239,18 +239,6 @@
     },
     {
       "path": "scripts/validate_repository_policy.py",
-      "symbol": "_issue_76_machine_contract_errors",
-      "rule": "C901",
-      "count": 94
-    },
-    {
-      "path": "scripts/validate_repository_policy.py",
-      "symbol": "_issue_76_machine_contract_errors",
-      "rule": "PLR0915",
-      "count": 271
-    },
-    {
-      "path": "scripts/validate_repository_policy.py",
       "symbol": "_issue_98_json_schema_errors",
       "rule": "C901",
       "count": 47
