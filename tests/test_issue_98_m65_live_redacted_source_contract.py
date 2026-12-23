@@ -507,7 +507,6 @@ class Issue98M65LiveRedactedSourceContractTests(unittest.TestCase):
         required_markers = {
             API_REL: (
                 "public-redacted M6.25 evidence source",
-                "historical MSP-06 authority remains immutable",
                 "owner-local raw response is not the public source payload",
                 "CLOUD_APP remains pre-captured",
                 "normalized value, unit, and quality",
@@ -557,11 +556,11 @@ class Issue98M65LiveRedactedSourceContractTests(unittest.TestCase):
                 )
                 self.assertTrue(errors)
 
-    def test_command_inventory_remains_the_existing_five_tools(self) -> None:
+    def test_command_inventory_remains_the_existing_five_methods(self) -> None:
         api_text = (ROOT / API_REL).read_text(encoding="utf-8")
         self.assertIn(
-            '["features.get","features.data.get","features.data.set",'
-            '"mutations.get","mutations.rollback"]',
+            '["features_get","features_data_get","features_data_set",'
+            '"mutations_get","mutations_rollback"]',
             api_text,
         )
         self.assertNotIn("eebus.v2", api_text)

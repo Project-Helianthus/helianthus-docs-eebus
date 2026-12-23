@@ -291,7 +291,6 @@ class Issue66SuccessfulAttemptTrustProjectionTests(unittest.TestCase):
             REPO / "api/eebusruntime-v1/manifest.json",
             REPO / "api/api-surface-v1.md",
             REPO / "api/_candidate/msp-06-eebus-mcp-v1.md",
-            REPO / "api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json",
         )
         forbidden = ("candidate_ref", "PairingCandidateQueuer", "CandidateRef")
         for path in stable_surfaces:

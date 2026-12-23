@@ -2109,7 +2109,7 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
             "runtime binding": lambda text: remove_section(
                 text,
                 "`EnvelopeMetaV1.runtime` contains",
-                "## `features.get`",
+                "## `features_get`",
             ),
             "malformed no echo": lambda text: remove_section(
                 text,
@@ -2171,10 +2171,10 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
         mutations = {
             "second Generic/client source": (
                 lambda text: text.replace(
-                    "\n## `features.get`",
+                    "\n## `features_get`",
                     (
                         "\nA second Generic/client source may be provisioned.\n\n"
-                        "## `features.get`"
+                        "## `features_get`"
                     ),
                     1,
                 ),
@@ -2235,13 +2235,13 @@ class Issue76M625RawFeatureContractTests(unittest.TestCase):
             path = repo / repository_policy.ISSUE76_API_REL
             text = path.read_text(encoding="utf-8")
             text = text.replace(
-                "\n## `features.get`",
+                "\n## `features_get`",
                 (
                     "\nNo second Generic/client source may be provisioned. "
                     "The local source must not enter GraphQL, semantic "
                     "projection, or public/redacted evidence. Provisioning "
                     "must not occur before service Setup or after network "
-                    "Start.\n\n## `features.get`"
+                    "Start.\n\n## `features_get`"
                 ),
                 1,
             )

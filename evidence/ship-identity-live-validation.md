@@ -30,7 +30,7 @@ observations below are retained under one fresh run challenge:
    `register=true` with auto accept inactive is not conformant.
    `register=false` with auto accept inactive is conformant. A local-window
    toggle of `register` is not the conformance operand.
-3. Before the first observed TCP SYN, `eebus.v1.sessions.list` is empty. A
+3. Before the first observed TCP SYN, `sessions_list` is empty. A
    visible service may exist only after its mDNS observation callback.
 4. The expected VR940 certificate `ski` matches its exact protected reference.
    Public output records only the redacted reference and pass/fail result.
@@ -61,7 +61,7 @@ observations below are retained under one fresh run challenge:
 A live run of this procedure is a recorded verification level and is not
 admission. This text does not authorize or perform field activity.
 
-The evidence artifact uses only the closed stable `eebus.v1` read-only tools.
+The evidence artifact uses only the runtime reads of the eeBUS driver.
 It retains raw stage ordering, counts, redacted references, equality and
 inequality results, and pass/fail. It omits private addresses, literal
 fingerprints, packet captures, protected store bytes, actual SHIP ID, raw peer

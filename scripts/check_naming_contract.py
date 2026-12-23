@@ -31,10 +31,6 @@ def validate(root=None):
     assert all(r['current_name'] == 'usecases' and r['target'] == 'use_cases' and r['public_evidence'] == [r['owning_file']] for r in renamed)
     assert all(r['target'] == r['current_name'] for r in rows if r['status'] == 'unchanged')
     assert all(r['public_evidence'] and r['owning_file'] in r['public_evidence'] for r in rows)
-    schema = json.loads((root / 'api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json').read_text())
-    snapshot = schema['$defs']['OperatorSnapshotProfileV1']
-    assert 'use_cases' in snapshot['required'] and 'usecases' not in snapshot['required']
-    assert 'use_cases' in snapshot['properties'] and 'usecases' not in snapshot['properties']
     assert '`use_cases`' in (root / 'api/_candidate/raw-snapshot-view-v1.md').read_text()
 
 def naming_contract_errors(root):

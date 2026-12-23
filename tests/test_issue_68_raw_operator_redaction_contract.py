@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -113,138 +112,6 @@ class Issue68RawOperatorRedactionContractTests(unittest.TestCase):
                 errors,
             )
 
-    def test_both_machine_profiles_have_exact_tiers_tools_and_raw_fields(self) -> None:
-        redacted = json.loads(
-            (ROOT / repository_policy.ISSUE68_REDACTED_SCHEMA_REL).read_text(
-                encoding="utf-8"
-            )
-        )
-        raw = json.loads(
-            (ROOT / repository_policy.ISSUE68_RAW_SCHEMA_REL).read_text(
-                encoding="utf-8"
-            )
-        )
-        self.assertEqual(redacted["$defs"]["MaskTierV1"]["const"], "redacted")
-        self.assertEqual(redacted["$defs"]["AuthScopeV1"]["const"], "eebus.public.read")
-        self.assertEqual(raw["properties"]["mask_tier"]["const"], "raw")
-        self.assertEqual(raw["properties"]["auth_scope"]["const"], "eebus.raw.read")
-        self.assertEqual(raw["properties"]["transport"]["const"], "owner-only-af-unix")
-        self.assertEqual(raw["properties"]["source_type"]["const"], "SnapshotV1")
-        self.assertEqual(
-            raw["properties"]["redacted_projection_type"]["const"],
-            "RedactedSnapshotV1",
-        )
-        self.assertEqual(raw["properties"]["pairing_api"]["const"], "PairingState")
-        self.assertEqual(
-            raw["properties"]["operator_socket"]["const"],
-            "/data/eebus/operator-mcp.sock",
-        )
-        self.assertEqual(raw["properties"]["parent_mode"]["const"], "0700")
-        self.assertEqual(raw["properties"]["socket_mode"]["const"], "0600")
-        self.assertEqual(raw["properties"]["public_http_tier"]["const"], "redacted")
-        self.assertEqual(raw["properties"]["tier_selector"]["const"], "none")
-        self.assertEqual(
-            raw["x-optional-field-semantics"],
-            {
-                "absent": "unavailable",
-                "presentEmpty": "observed-empty",
-                "presentFalse": "observed-false",
-                "null": "only-where-explicitly-allowed",
-            },
-        )
-        self.assertEqual(raw["x-opaque-limits"], repository_policy.ISSUE68_OPAQUE_LIMITS)
-        self.assertEqual(
-            raw["x-secret-denylist"],
-            repository_policy.ISSUE68_SECRET_DENYLIST,
-        )
-        self.assertEqual(
-            raw["x-hash"]["serviceStateFields"],
-            ["kind", "visible", "paired"],
-        )
-        self.assertEqual(
-            set(redacted["$defs"]["ToolV1"]["enum"]),
-            repository_policy.ISSUE68_TOOL_NAMES,
-        )
-        self.assertEqual(
-            set(raw["$defs"]["ToolV1"]["enum"]),
-            repository_policy.ISSUE68_TOOL_NAMES,
-        )
-        for name, contract in repository_policy.ISSUE68_RAW_TYPE_FIELDS.items():
-            definition = raw["$defs"][name]
-            self.assertEqual(set(definition["required"]), contract["required"])
-            self.assertEqual(
-                set(definition["properties"]),
-                contract["required"] | contract["optional"],
-            )
-            self.assertFalse(definition["additionalProperties"])
-        opaque = raw["$defs"]["OpaqueObservationV1"]
-        self.assertEqual(set(opaque["required"]), {"path", "source", "value"})
-        self.assertEqual(set(opaque["properties"]), {"path", "source", "value"})
-        opaque_value = raw["$defs"]["OpaqueValueV1"]
-        self.assertEqual(opaque_value["x-max-depth"], 3)
-        self.assertEqual(opaque_value["x-max-jcs-bytes"], 16384)
-        self.assertEqual(
-            {
-                variant.get("type")
-                for variant in opaque_value["oneOf"]
-                if "type" in variant
-            },
-            {"array", "object"},
-        )
-        self.assertNotIn(
-            "minLength",
-            raw["$defs"]["ObservedOptionalTextV1"],
-        )
-        self.assertEqual(
-            raw["$defs"]["ServiceKindV1"]["enum"],
-            ["local", "remote"],
-        )
-        self.assertEqual(
-            raw["$defs"]["OperatorSnapshotProfileV1"]["properties"]["services"][
-                "x-order-by"
-            ],
-            ["ski", "ship_id", "identifier", "kind", "visible", "paired"],
-        )
-
-    def test_validator_rejects_each_missing_required_service_state_field(self) -> None:
-        for field in ("kind", "visible", "paired"):
-            with self.subTest(field=field), tempfile.TemporaryDirectory() as tmp:
-                repo = copy_repo(Path(tmp))
-                path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-                schema = json.loads(path.read_text(encoding="utf-8"))
-                service = schema["$defs"]["ServiceV1"]
-                service["required"].remove(field)
-                del service["properties"][field]
-                path.write_text(json.dumps(schema), encoding="utf-8")
-
-                errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-
-                self.assertTrue(
-                    any(
-                        "ServiceV1 field contract is not exact" in error
-                        or "ServiceV1 observable state contract is not exact" in error
-                        for error in errors
-                    ),
-                    errors,
-                )
-
-    def test_validator_rejects_missing_raw_snapshot_local_ski(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = copy_repo(Path(tmp))
-            path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-            schema = json.loads(path.read_text(encoding="utf-8"))
-            meta = schema["$defs"]["SnapshotMetaV1"]
-            meta["required"].remove("local_ski")
-            del meta["properties"]["local_ski"]
-            path.write_text(json.dumps(schema), encoding="utf-8")
-
-            errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-
-            self.assertTrue(
-                any("raw SnapshotMetaV1 local_ski contract is not exact" in error for error in errors),
-                errors,
-            )
-
     def test_disconnected_marker_only_amendment_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = copy_repo(Path(tmp))
@@ -257,46 +124,31 @@ class Issue68RawOperatorRedactionContractTests(unittest.TestCase):
             errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
             self.assertTrue(any("disconnected" in error for error in errors), errors)
 
-    def test_validator_rejects_v2_alias_and_legacy_tool_mutations(self) -> None:
-        replacements = {
-            "v2": "eebus.v2.services.list",
-            "alias": "eebus.v1.alias.services.list",
-            "legacy": "eebus.legacy.services.list",
+    def test_validator_rejects_each_missing_page_boundary_statement(self) -> None:
+        relative = "api/_candidate/msp-06-eebus-mcp-v1.md"
+        page = " ".join((ROOT / relative).read_text(encoding="utf-8").split())
+        mutations = {
+            "operator socket": "owner-only operator socket",
+            "operator modes": "the socket is mode `0600` in a mode `0700` directory",
+            "same-euid proof": "the peer must have the same effective user",
+            "no caller selector": "o argument, header or principal selects the boundary",
+            "redacted ordinary reads": "`mask_tier=redacted`, `auth_scope=eebus.public.read`",
+            "raw owner reads": "`mask_tier=raw`, `auth_scope=eebus.raw.read`",
+            "forward amendment binding": "msp-068-raw-operator-redaction-amendment.md",
         }
-        for name, replacement in replacements.items():
+        for name, statement in mutations.items():
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 repo = copy_repo(Path(tmp))
-                path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-                schema = json.loads(path.read_text(encoding="utf-8"))
-                schema["$defs"]["ToolV1"]["enum"][0] = replacement
-                path.write_text(json.dumps(schema), encoding="utf-8")
-
+                self.assertIn(statement, page)
+                (repo / relative).write_text(page.replace(statement, "removed"), encoding="utf-8")
                 errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-                self.assertTrue(any("exact v1 set" in error for error in errors), errors)
-
-    def test_validator_rejects_redacted_only_schema_and_missing_boundary(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = copy_repo(Path(tmp))
-            (repo / repository_policy.ISSUE68_RAW_SCHEMA_REL).unlink()
-            errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-            self.assertTrue(any("machine profile is missing" in error for error in errors), errors)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = copy_repo(Path(tmp))
-            path = repo / "api/_candidate/msp-06-eebus-mcp-v1.md"
-            path.write_text(
-                path.read_text(encoding="utf-8").replace(
-                    "`/data/eebus/operator-mcp.sock`",
-                    "`/data/eebus/missing.sock`",
-                ),
-                encoding="utf-8",
-            )
-            errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-            self.assertTrue(any("operator socket" in error for error in errors), errors)
+                self.assertTrue(
+                    any(relative in error and name in error for error in errors), errors
+                )
 
     def test_validator_rejects_contradiction_and_selector_controlled_tier(self) -> None:
         for phrase in (
-            "All `eebus.v1.*` output is redacted.",
+            "All runtime reads are redacted.",
             "Header selects `mask_tier`.",
         ):
             with self.subTest(phrase=phrase), tempfile.TemporaryDirectory() as tmp:
@@ -309,25 +161,7 @@ class Issue68RawOperatorRedactionContractTests(unittest.TestCase):
                 errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
                 self.assertTrue(any("contradictory boundary language" in error for error in errors), errors)
 
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = copy_repo(Path(tmp))
-            path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-            schema = json.loads(path.read_text(encoding="utf-8"))
-            schema["properties"]["tier_selector"]["const"] = "header"
-            path.write_text(json.dumps(schema), encoding="utf-8")
-            errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-            self.assertTrue(any("tier_selector binding is not exact" in error for error in errors), errors)
-
-    def test_validator_rejects_unknown_drop_and_secret_reference_ambiguity(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = copy_repo(Path(tmp))
-            path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-            schema = json.loads(path.read_text(encoding="utf-8"))
-            del schema["$defs"]["OpaqueObservationV1"]["properties"]["value"]
-            path.write_text(json.dumps(schema), encoding="utf-8")
-            errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-            self.assertTrue(any("opaque path/source/value" in error for error in errors), errors)
-
+    def test_validator_rejects_secret_reference_ambiguity(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = copy_repo(Path(tmp))
             path = repo / repository_policy.ISSUE68_AMENDMENT_REL
@@ -339,34 +173,6 @@ class Issue68RawOperatorRedactionContractTests(unittest.TestCase):
             errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
             self.assertTrue(any("ambiguously forbids evidence references" in error for error in errors), errors)
 
-    def test_validator_rejects_required_optional_drift(self) -> None:
-        mutations = (
-            ("ServiceV1", "ship_id"),
-            ("ServiceV1", "name"),
-            ("ServiceV1", "identifier"),
-            ("ServiceV1", "brand"),
-            ("ServiceV1", "type"),
-            ("ServiceV1", "model"),
-            ("DeviceV1", "description"),
-            ("DeviceV1", "metadata"),
-            ("UseCaseV1", "resolved_role"),
-            ("UseCaseV1", "scenarios"),
-            ("UseCaseV1", "version"),
-            ("UseCaseV1", "availability"),
-            ("UseCaseV1", "document_subrevision"),
-        )
-        for type_name, field in mutations:
-            with self.subTest(type_name=type_name, field=field), tempfile.TemporaryDirectory() as tmp:
-                repo = copy_repo(Path(tmp))
-                path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-                schema = json.loads(path.read_text(encoding="utf-8"))
-                schema["$defs"][type_name]["required"].append(field)
-                path.write_text(json.dumps(schema), encoding="utf-8")
-                errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-                self.assertTrue(
-                    any(f"{type_name} field contract is not exact" in error for error in errors),
-                    errors,
-                )
 
     def test_validator_rejects_stale_redacted_carveout_and_missing_builder(self) -> None:
         for replacement in (
@@ -395,57 +201,6 @@ class Issue68RawOperatorRedactionContractTests(unittest.TestCase):
             )
             errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
             self.assertTrue(any("redacted builder" in error for error in errors), errors)
-
-    def test_validator_rejects_opaque_limit_and_denylist_drift(self) -> None:
-        mutations = (
-            ("depth", lambda schema: schema["x-opaque-limits"].__setitem__("maxDepth", 4)),
-            ("aggregate", lambda schema: schema["$defs"]["OpaqueObservationsV1"].__setitem__("x-max-aggregate-jcs-bytes", 0)),
-            ("denylist", lambda schema: schema["x-secret-denylist"].pop()),
-            ("nested-object", lambda schema: schema["$defs"]["OpaqueValueV1"]["oneOf"].pop()),
-        )
-        for name, mutate in mutations:
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
-                repo = copy_repo(Path(tmp))
-                path = repo / repository_policy.ISSUE68_RAW_SCHEMA_REL
-                schema = json.loads(path.read_text(encoding="utf-8"))
-                mutate(schema)
-                path.write_text(json.dumps(schema), encoding="utf-8")
-                errors = repository_policy.issue_68_raw_operator_redaction_errors(repo)
-                self.assertTrue(
-                    any(
-                        marker in error
-                        for error in errors
-                        for marker in (
-                            "opaque limits are not exact",
-                            "opaque observations are not bounded and ordered",
-                            "structured secret denylist is not exact",
-                            "bounded nested opaque value contract is not exact",
-                        )
-                    ),
-                    errors,
-                )
-
-    def test_raw_schema_key_exemption_does_not_allow_identifier_values(self) -> None:
-        text = (ROOT / repository_policy.ISSUE68_RAW_SCHEMA_REL).read_text(
-            encoding="utf-8"
-        )
-        self.assertFalse(
-            any(
-                "private identifier" in error
-                for error in repository_policy._machine_artifact_errors(
-                    text,
-                    repository_policy.ISSUE68_RAW_SCHEMA_REL.as_posix(),
-                )
-            )
-        )
-        schema = json.loads(text)
-        schema["examples"] = [{"ski": "a" * 40}]
-        errors = repository_policy._machine_artifact_errors(
-            json.dumps(schema),
-            repository_policy.ISSUE68_RAW_SCHEMA_REL.as_posix(),
-        )
-        self.assertTrue(any("private identifier" in error for error in errors), errors)
-
 
 if __name__ == "__main__":
     unittest.main()

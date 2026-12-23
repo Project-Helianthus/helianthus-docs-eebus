@@ -21,13 +21,12 @@ candidate_output_path: "api/_candidate/msp-138-native-runtime-exposure-v1.md"
 
 This successor contract defines the active direction for static and runtime
 eeBUS boundaries. It supersedes the runtime redaction requirements in the
-historical MSP-06, MSP-036, MSP-068, and related HA-wiring candidates without
+historical MSP-036, MSP-068, and related HA-wiring candidates without
 rewriting their frozen publication records.
 
 The following byte-frozen historical candidates remain available as records,
 but their runtime redaction rules are superseded by MSP-138:
 
-- `api/_candidate/msp-06-eebus-mcp-v1.md`
 - `api/_candidate/raw-snapshot-view-v1.md`
 - `api/_candidate/msp-068-raw-operator-redaction-amendment.md`
 - `architecture/_candidate/ha-addon-runtime-wiring.md`
@@ -98,11 +97,10 @@ Nothing but the eeBUS store may live in the state root, so the owner-only
 AF_UNIX operator MCP socket lives beside it at
 `<state-root>-operator/operator-mcp.sock` (`/data/eebus-operator/operator-mcp.sock`
 in the Home Assistant add-on), and the gateway removes once at start a stale
-`operator-mcp.sock` that an earlier build left in the state root. The frozen
-MSP-06 page, its raw schema `operator_socket` constant and the MSP-068 amendment
-describe the earlier location, `/data/eebus/operator-mcp.sock` inside the state
-root; the directory and socket modes and the peer-credential proof they describe
-are unchanged.
+`operator-mcp.sock` that an earlier build left in the state root. Records written
+before this move, such as the MSP-068 amendment, describe the earlier location,
+`/data/eebus/operator-mcp.sock` inside the state root; the directory and socket
+modes and the peer-credential proof they describe are unchanged.
 
 The gateway flag `-eebus-operator-socket-dir` selects an explicit directory,
 which must be absolute, outside the state root, and short enough that the full

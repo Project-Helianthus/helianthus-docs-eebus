@@ -41,8 +41,8 @@ publishable evidence entry exists.
 
 ## Runtime Evidence Boundary
 
-Shareable runtime evidence uses only the closed `eebus.v1` read-only contract
-and remains raw and redacted. It does not publish certificate SKIs, durable SHIP
+Shareable runtime evidence uses only the runtime reads of the eeBUS driver for
+an ordinary caller and remains raw and redacted. It does not publish certificate SKIs, durable SHIP
 IDs, `nodeToken` values, protected `StoreInstance` material, private network
 coordinates, or stable peer fingerprints. Exact
 identity comparisons are recorded as pass/fail against protected redacted

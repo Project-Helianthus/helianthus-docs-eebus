@@ -124,10 +124,9 @@ class Issue48ShipIdentityContractTests(unittest.TestCase):
         evidence = read("evidence/README.md")
         live_gate = read("evidence/ship-identity-live-validation.md")
 
-        self.assertIn("closed stable inventory", api)
-        self.assertIn("raw runtime observations only", api)
-        self.assertIn("adds no tool, field, semantic object", api)
-        self.assertIn("closed `eebus.v1` read-only contract", evidence)
+        self.assertIn("reports runtime observations only", compact(api))
+        self.assertIn("alone produces no service, session, pairing or topology row", compact(api))
+        self.assertIn("only the runtime reads of the eeBUS driver", evidence)
         self.assertIn("No evidence entry promotes SPINE payloads into device semantics", evidence)
         self.assertIn("an announcement without `type` is valid", live_gate)
         self.assertIn("renamed instance with the same SHIP id is valid", live_gate)
@@ -135,7 +134,7 @@ class Issue48ShipIdentityContractTests(unittest.TestCase):
         self.assertIn("`register=false` with auto accept inactive is conformant", live_gate)
         self.assertIn("`<redacted-lab-address>:4712`", live_gate)
         self.assertIn("Before the first observed TCP SYN", live_gate)
-        self.assertIn("closed stable `eebus.v1` read-only tools", live_gate)
+        self.assertIn("only the runtime reads of the eeBUS driver", live_gate)
 
     def test_normative_corpus_has_no_forced_endpoint_or_compatibility_path(self) -> None:
         policy = load_policy_module()

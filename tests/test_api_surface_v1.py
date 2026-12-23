@@ -2242,11 +2242,6 @@ class APISurfaceV1ContractTests(unittest.TestCase):
             Path("api/eebusruntime-v1/verification.json"),
             Path("api/schema/helianthus.docs.eebus.msp-055-api-freeze.v1.schema.json"),
         }
-        msp_06_candidate_artifacts = {
-            Path("api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json"),
-            Path("api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json"),
-            Path("api/_candidate/msp-06/jcs-hash-vectors-v1.json"),
-        }
         msp_0625_candidate_artifacts = {
             Path(
                 "api/_candidate/msp-0625/"
@@ -2264,7 +2259,6 @@ class APISurfaceV1ContractTests(unittest.TestCase):
             publication_outputs
             | msp_055_candidate_artifacts
             | msp_055_active_artifacts
-            | msp_06_candidate_artifacts
             | msp_0625_candidate_artifacts
         )
         actual = {

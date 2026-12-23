@@ -3,11 +3,11 @@ canonical_source: "Project-Helianthus/helianthus-docs-eebus:api/_candidate/msp-0
 owner_domain: "api"
 license: "AGPL-3.0-only"
 publication_status: "candidate"
-claim_status: "no-protocol-claims"
+claim_status: "evidence-backed"
 source_class: "derived_inference"
+evidence_ids: "EV-20260711-001"
 hypothesis_status: "draft"
-falsifier: "The gateway implementation or contract tests require a different closed wire shape, binding, authorization policy, or deterministic hash view."
-source_commit: "7a5852e009bbdcba47f0a34ba866070a4ab35ef8"
+falsifier: "The driver registers a different member set, or accepts an argument, returns a result or reports an error code that this page does not state."
 candidate_output: "true"
 stable_navigation: "false"
 search: "false"
@@ -17,441 +17,470 @@ release_bundle: "false"
 candidate_output_path: "api/_candidate/msp-06-eebus-mcp-v1.md"
 ---
 
-# Candidate MSP-06 Read-Only eeBUS MCP v1
+# Candidate eeBUS Driver Methods
 
 ## Candidate Boundary
 
-This candidate is tracked by [issue 43](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/43).
-Its source is
-`Project-Helianthus/helianthus-eebusreg@7a5852e009bbdcba47f0a34ba866070a4ab35ef8:eebusruntime`.
-This candidate must not ingest restricted material and uses no vendor-restricted source.
+This page describes the members that the eeBUS driver of
+[`helianthus-eebusreg`](https://github.com/Project-Helianthus/helianthus-eebusreg/tree/main/driver)
+registers in its native namespace `eebusreg`: 26 methods and three read
+attributes. The member list is the one in
+[`driver/testdata/operator_namespace.json`](https://github.com/Project-Helianthus/helianthus-eebusreg/blob/main/driver/testdata/operator_namespace.json).
+It is tracked by
+[issue 174](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/174).
 
-This document freezes a proposed MCP wire contract only. It makes no eeBUS
-protocol claim, no runtime deployment claim, and no supported API claim. It
-does not establish consumer availability or authorize any protocol, trust,
-pairing, semantic, or write behavior. All publication channels remain disabled
-until a later promotion gate replaces this candidate.
+It is a candidate contract. It makes no eeBUS protocol claim and no runtime
+deployment claim, and all publication channels are disabled.
 
-Issue 68 corrects the initial unpublished contract in place through the
-[raw operator and shareable redaction amendment](msp-068-raw-operator-redaction-amendment.md).
-It retains one MCP `eebus.v1.*` namespace and does not add a v2, alias, legacy
-surface, or second MCP API family.
+## Member Key
 
-## Stable Tool Inventory
+A member is addressed by four strings:
 
-| Tool | Scope | Required input | Optional input | Data |
-| --- | --- | --- | --- | --- |
-| `eebus.v1.runtime.status.get` | `runtime-status` | `none` | `evidence_ref` | `RuntimeStatusDataV1` |
-| `eebus.v1.services.list` | `services` | `none` | `evidence_ref` | `ServicesListDataV1` |
-| `eebus.v1.services.get` | `service` | `id_digest` | `evidence_ref` | `ServiceDataV1` |
-| `eebus.v1.sessions.list` | `sessions` | `none` | `evidence_ref` | `SessionsListDataV1` |
-| `eebus.v1.sessions.get` | `session` | `id_digest` | `evidence_ref` | `SessionDataV1` |
-| `eebus.v1.topology.get` | `topology` | `none` | `evidence_ref` | `TopologyDataV1` |
-| `eebus.v1.snapshot.capture` | `whole-root` | `none` | `none` | `CapturedRootV1` |
-| `eebus.v1.snapshot.drop` | `whole-root` | `snapshot_ref` | `none` | `DropResultV1` |
-| `eebus.v1.pairing.status.get` | `pairing-status` | `none` | `evidence_ref` | `PairingStatusDataV1` |
-
-The table is the closed stable inventory. No pairing mutation, trust mutation,
-raw write, command, or administrative tool is part of this contract.
-
-## Observation Source Boundary
-
-The `eebus.v1` family projects raw runtime observations only. The provider must
-not synthesize a service, session, pairing row, topology row, or evidence
-reference from an allowlist, protected identity, durable
-SHIP ID, or open local registration window.
-
-An mDNS observation may populate the service tools without populating the
-session tools. A connection callback may then populate the session tools. A
-transport-backed pairing callback may populate pairing status. Each stage is
-independent, and an earlier stage cannot imply a later one.
-
-This identity/discovery contract adds no tool, field, semantic object, GraphQL field,
-Portal model, Home Assistant entity, or write path. The authorized local
-operator boundary defaults to `mask_tier=raw` and preserves the raw fields
-defined by the issue-68 amendment. A public/shareable export is explicitly
-`mask_tier=redacted` and uses the redacted profile below. Neither tier permits
-raw write, command, trust mutation, or pairing mutation.
-
-`id_digest` is a redacted SHA-256 selector represented by the runtime-scoped
-pseudonym defined below. It selects an already redacted ID and never accepts a
-raw identity. An unrecognized argument, including an
-authorization, mask, or principal selector, is rejected before provider access.
-
-## Wire Object Schemas
-
-| Object | Required fields | Optional fields | Additional properties |
-| --- | --- | --- | --- |
-| `EnvelopeV1` | `meta,data,error` | `none` | `false` |
-| `MetaV1` | `contract,tool,scope,mask_tier,auth_scope,mode,data_timestamp,data_hash,runtime` | `none` | `false` |
-| `ContractV1` | `name,major,minor` | `none` | `false` |
-| `RuntimeMetaV1` | `state` | `degradation` | `false` |
-| `ErrorV1` | `code,message,retriable,source_layer` | `none` | `false` |
-| `IdentityDigestV1` | `kind,digest` | `none` | `false` |
-| `EvidenceDescriptorV1` | `kind,digest,size,data_timestamp` | `none` | `false` |
-| `DegradationDataV1` | `reason,since` | `none` | `false` |
-| `RuntimeStatusDataV1` | `state` | `degradation` | `false` |
-| `ServiceDataV1` | `id,kind,visible,paired` | `evidence` | `false` |
-| `ServicesListDataV1` | `services` | `none` | `false` |
-| `SessionDataV1` | `id,remote,state` | `since,evidence` | `false` |
-| `SessionsListDataV1` | `sessions` | `none` | `false` |
-| `PairingDataV1` | `remote,state` | `since,evidence` | `false` |
-| `PairingStatusDataV1` | `pairing` | `none` | `false` |
-| `FeatureDataV1` | `id,role` | `evidence` | `false` |
-| `EntityDataV1` | `id,features` | `evidence` | `false` |
-| `UseCaseClaimDataV1` | `id` | `evidence` | `false` |
-| `DeviceDataV1` | `id,entities,usecase_claims` | `evidence` | `false` |
-| `TopologyDataV1` | `devices` | `none` | `false` |
-| `SnapshotMetaDataV1` | `contract,runtime,mask_tier,captured_at,data_timestamp,data_hash` | `none` | `false` |
-| `SnapshotDataV1` | `meta,status,pairing,services,sessions,topology` | `evidence` | `false` |
-| `EvidenceRefsV1` | `runtime_status_ref,services_list_ref,services_get_ref,sessions_list_ref,sessions_get_ref,topology_ref,pairing_status_ref` | `none` | `false` |
-| `CapturedRootV1` | `snapshot_ref,expires_at,snapshot_content_hash,evidence_refs,snapshot` | `none` | `false` |
-| `DropResultV1` | `status` | `none` | `false` |
-
-Every response is one `EnvelopeV1` containing `meta`, `data`, and `error`.
-Success requires non-null `data` and null `error`; failure requires null `data`
-and non-null `error`. An omitted optional field is not serialized as null.
-Unknown values are never copied into the redacted wire DTOs. The raw operator
-profile instead carries them as bounded opaque objects with exactly
-`path`, `source`, and `value`. Public error messages are fixed by error code;
-backend error text is never copied into `message`.
-
-The normative candidate schema for the explicit redacted shareable export is
-[`api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json`](msp-06/helianthus.eebus.mcp.v1.schema.json).
-It uses JSON Schema Draft 2020-12 and closes every object with
-`additionalProperties=false`. Timestamps are UTC RFC 3339 strings with a
-literal `Z`; hashes match `sha256:<64-lowercase-hex>`; reference tokens and
-identity pseudonyms are 43-character unpadded base64url strings. Integers on
-the wire are restricted to the portable JSON safe-integer range. The schema's
-closed enum values are normative. In particular, runtime, session, pairing,
-and feature-role `unknown` values are rejected instead of serialized.
-
-The exact raw operator machine profile is
-[`api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json`](msp-06/helianthus.eebus.mcp.v1.raw.schema.json).
-It is a second profile of the same contract and the same nine MCP names, not a
-second namespace or API version. It defines only Helianthus first-party wire
-types and imports no upstream implementation type. Its service fields are SKI,
-optional SHIP ID, kind, visible, paired, name, identifier, brand, type, and
-model. SKI, kind, and the observable visible/paired state are required; the
-remaining service identity metadata is optional when discovery has not exposed
-it. Its device
-fields are SKI, optional SHIP ID, address, type, optional description, and
-optional metadata. Entity fields are device address, entity address, type, and
-optional description. Feature fields are device address, entity address,
-feature address, type, role, and optional description. Required use-case fields
-are context address, name, and actor; resolved role, scenarios, version,
-availability, and document subrevision are optional when unavailable. A
-secondary digest is optional and cannot replace a raw first-party field.
-
-Optional properties are omitted only when unavailable. A present empty string,
-array, or object and a present false boolean remain observed values distinct
-from absence; null is accepted only where the schema explicitly allows it.
-
-Raw opaque observations are bounded arrays of objects containing exactly
-`path`, `source`, and `value`. Each value may be a scalar or a bounded nested
-JSON array/object. Maximum container depth is 3, maximum array length and
-object property count are 32, maximum string size is 4096 UTF-8 bytes, maximum
-canonical JCS size per value is 16384 bytes, maximum observations are 256, and
-maximum aggregate canonical opaque size is 262144 bytes.
-
-The recursive secret denylist is exactly `private_key`, `private_pem`,
-`trust_store_bytes`, `credential_token`, `bearer_token`, `session_token`,
-`authentication_token`, and `cryptographic_secret`. Matching structured keys
-or classified values fail closed before hashing or projection. Raw and
-redacted profiles both use RFC 8785/JCS, reject duplicate collection
-identities, apply the schema-declared `x-order-by` rules, and hash the exact
-boundary-selected projection. The raw hash therefore covers raw first-party
-and opaque fields, including service kind, visible, and paired state; the
-redacted hash covers only the irreversible public projection.
-
-## Collection Ordering
-
-| Collection | Unique identity | Ascending order |
-| --- | --- | --- |
-| `services` | `id.digest,kind` | `id.digest,kind` |
-| `sessions` | `id.digest` | `id.digest` |
-| `pairing` | `remote.digest` | `remote.digest` |
-| `devices` | `id.digest` | `id.digest` |
-| `entities` | `id.digest` | `id.digest` |
-| `features` | `id.digest` | `id.digest` |
-| `usecase_claims` | `id.digest` | `id.digest` |
-| `evidence` | `kind,digest,size,data_timestamp` | `kind,digest,size,data_timestamp` |
-
-All comparisons are bytewise ascending over their serialized UTF-8 scalar
-values. Providers must reject duplicate unique identities as
-`contract_violation`; they must not silently retain one duplicate. These rules
-apply recursively to live and captured responses before hashing.
-
-The raw operator profile orders services by
-`ski,ship_id,identifier,kind,visible,paired`. Kind and observable state are
-therefore deterministic tie breakers and remain part of the raw hash input.
-
-The contract identity is `helianthus-eebus-mcp`, with major `1` and minor `0`.
-The mode is `live` or `evidence`. A valid degraded snapshot is an explained
-success: runtime state and degradation reason are carried in the closed wire
-fields. In particular, no visible services is never represented as an
-unexplained empty success.
-
-## Opaque Reference Binding
-
-| Reference | Tool binding | Scope binding | Consumer |
-| --- | --- | --- | --- |
-| `snapshot_ref` | `eebus.v1.snapshot.capture` | `whole-root` | `eebus.v1.snapshot.drop` |
-| `runtime_status_ref` | `eebus.v1.runtime.status.get` | `runtime-status` | `eebus.v1.runtime.status.get` |
-| `services_list_ref` | `eebus.v1.services.list` | `services` | `eebus.v1.services.list` |
-| `services_get_ref` | `eebus.v1.services.get` | `service` | `eebus.v1.services.get` |
-| `sessions_list_ref` | `eebus.v1.sessions.list` | `sessions` | `eebus.v1.sessions.list` |
-| `sessions_get_ref` | `eebus.v1.sessions.get` | `session` | `eebus.v1.sessions.get` |
-| `topology_ref` | `eebus.v1.topology.get` | `topology` | `eebus.v1.topology.get` |
-| `pairing_status_ref` | `eebus.v1.pairing.status.get` | `pairing-status` | `eebus.v1.pairing.status.get` |
-
-Each reference is bound when minted to runtime identity, MCP contract identity,
-tool identity, scope, the effective `raw` or `redacted` mask tier, the
-effective authorization scope, and the exact HTTP-public or AF_UNIX-operator
-authorization boundary. Callers supply only the opaque token; they cannot
-supply, override, or request any binding component. A dereference under a
-mismatched authorization scope, mask tier, or authorization boundary fails
-closed as `permission_denied`; no reference converts between raw and redacted
-tiers.
-Each token has 32 cryptographically random bytes encoded as unpadded base64url.
-Its canonical wire syntax is exactly 43 ASCII characters matching
-`[A-Za-z0-9_-]{43}` and it decodes to exactly 32 bytes; decoders reject
-non-canonical re-encodings.
-
-Evidence references resolve only through the exact tool and scope in the
-table. The internal drop operation is part of the MCP server implementation
-and does not require a public `ToolDrop` declaration.
-
-## Snapshot Lifecycle Constants
-
-| Constant | Value |
+| Key | Value |
 | --- | --- |
-| `active_ttl` | `5m` |
-| `max_active` | `32` |
-| `tombstone_ttl` | `5m` |
-| `max_tombstones` | `256` |
-| `token_entropy` | `256-bit` |
+| `namespace` | `eebusreg` |
+| `instance` | the eeBUS driver instance, for example `eebus.primary` |
+| `node` | the instance node, for example `installations/lab/instances/eebusreg/eebus.primary` |
+| `local` | the method or attribute name from the tables below |
 
-The store permits 32 active root captures and seven descendant evidence
-references per root. Live reads allocate no store entry. A root and all of its
-descendants expire when `now >= expires_at`. Capture first builds and validates
-the detached root, then concurrent captures reserve quota atomically. Capture
-failure consumes no active slot. A full active store returns `quota_exceeded`.
+All members have the scope `instance`. The installation part of `node` differs
+per host; `driver_namespaces_list` returns it as `root`.
 
-Quota and tombstone bounds count one root group regardless of its eight tokens.
-All capture, lookup, drop, expiry, purge, and eviction transitions execute under
-one store mutex. Each operation captures `now` once; after deterministic expiry
-purge, the mutation or lookup is its linearization point. Capture builds its
-detached snapshot before taking the mutex, then purges, checks quota, mints all
-eight tokens, and inserts the complete root group atomically.
+## Calling A Method
 
-Drop or expiry moves the root and descendants to terminal tombstones and
-invalidates every descendant evidence reference. Tombstone TTL starts at the
-terminal transition. When the tombstone bound is reached, the oldest terminal
-tombstone is evicted first, with the total tie break
-`terminal_at then root token bytes`. While a descendant tombstone exists, it resolves as
-`snapshot_gone`; after eviction, the same well-formed reference is unknown.
+### MCP
 
-Every reference retains the policy version that minted it. Later policy changes
-cannot reinterpret its binding, extend its lifetime, or alter its terminal
-result.
+A method is called with the tool `driver_method_call`. It takes `key` (the
+member key) and `input`, which is the base64 encoding of the JSON argument
+document. A method without required arguments accepts an omitted or empty
+`input`.
 
-An unknown well-formed evidence reference returns `not_found`.
-`snapshot.drop` returns exactly `dropped` or `already_gone`, never returns
-`not_found`, and is idempotent for expired, dropped, evicted, or unknown roots.
+```json
+{
+  "key": {
+    "namespace": "eebusreg",
+    "instance": "eebus.primary",
+    "node": "installations/lab/instances/eebusreg/eebus.primary",
+    "local": "partners"
+  },
+  "input": "eyJ2aWV3IjoidHJ1c3RlZCJ9"
+}
+```
 
-## Reference Resolution Matrix
+The `input` above is `{"view":"trusted"}`. The result has two optional fields:
+`native`, the base64 encoding of the method's JSON reply, and `error`, the
+error code or text. A failed call can carry both.
+
+### GraphQL
+
+The driver namespace field is `eebusreg_call`. It takes `key`
+(`member_key_input`) and `input`, again the base64 encoding of the JSON
+argument document, and returns a `tree_method_result` whose `native` and
+`error` fields have the meaning given above.
+
+```graphql
+mutation {
+  eebusreg_call(
+    key: {
+      namespace: "eebusreg"
+      instance: "eebus.primary"
+      node: "installations/lab/instances/eebusreg/eebus.primary"
+      local: "partners"
+    }
+    input: "eyJ2aWV3IjoidHJ1c3RlZCJ9"
+  ) {
+    native
+    error
+  }
+}
+```
+
+### Read Attributes
+
+The three attributes are read, not called: `driver_member_get` with the member
+key in MCP, `eebusreg_read` with the member key in GraphQL.
+
+## Caller Boundary
+
+The driver distinguishes two callers. The **owner** is a request that arrives on
+the owner-only operator socket that the driver factory serves
+(`Factory.ServeOperator`): the socket is mode `0600` in a mode `0700`
+directory, and the peer must have the same effective user. Every other caller is
+**ordinary**. No argument, header or principal selects the boundary. The field
+profiles of the two callers are set by the
+[raw operator and redaction amendment](msp-068-raw-operator-redaction-amendment.md).
+
+| Members | Ordinary caller | Owner |
+| --- | --- | --- |
+| Three read attributes | served | served |
+| `status`, `partners`, `spine` | served | served |
+| The nine pairing methods | served | served |
+| The nine runtime reads | redacted rows, `mask_tier=redacted`, `auth_scope=eebus.public.read` | raw rows, `mask_tier=raw`, `auth_scope=eebus.raw.read` |
+| The five raw feature methods | `permission_denied` | served |
+
+`driver_method_call` and `eebusreg_call` carry no owner mark of their own, so
+this page treats a call through them as ordinary. That a host forwards them to
+the owner socket is not established here.
+
+## Member Inventory
+
+| Member | Kind | Arguments | Group |
+| --- | --- | --- | --- |
+| `remotes` | attribute | none | read attribute |
+| `sources` | attribute | none | read attribute |
+| `pairing_status` | attribute | none | read attribute |
+| `status` | method | none | administration read |
+| `partners` | method | `view` | administration read |
+| `spine` | method | `partner_id`, `request` and paging fields | administration read |
+| `open_pairing_window` | method | `duration_ns` | pairing |
+| `close_pairing_window` | method | none | pairing |
+| `select` | method | `ski` | pairing |
+| `connect` | method | `selection_id` or `ski` | pairing |
+| `connect_with_pin` | method | `selection_id` or `ski`, and `pin` | pairing |
+| `confirm` | method | `ski` | pairing |
+| `cancel` | method | `ski` | pairing |
+| `retry_trusted` | method | `partner_id` or `ski` | pairing |
+| `untrust` | method | `partner_id` or `ski` | pairing |
+| `runtime_status_get` | method | optional `evidence_ref` | runtime read |
+| `services_list` | method | optional `evidence_ref` | runtime read |
+| `services_get` | method | `id_digest`, optional `evidence_ref` | runtime read |
+| `sessions_list` | method | optional `evidence_ref` | runtime read |
+| `sessions_get` | method | `id_digest`, optional `evidence_ref` | runtime read |
+| `topology_get` | method | optional `evidence_ref` | runtime read |
+| `pairing_status_get` | method | optional `evidence_ref` | runtime read |
+| `snapshot_capture` | method | none | runtime read |
+| `snapshot_drop` | method | `snapshot_ref` | runtime read |
+| `features_get` | method | `target` | raw feature |
+| `features_data_get` | method | `targets`, optional `timeout_ms` | raw feature |
+| `features_data_set` | method | write request | raw feature |
+| `mutations_get` | method | `mutation_ref` | raw feature |
+| `mutations_rollback` | method | `mutation_ref`, `idempotency_key` | raw feature |
+
+## Read Attributes
+
+| Attribute | Value |
+| --- | --- |
+| `remotes` | array of `{ski, ship_state, pairing_state}` |
+| `sources` | array of `{ski, path, priority, generation, value, observed_at, availability, stopped, declared, authoritative}` |
+| `pairing_status` | `{status, reason, backoffs}` |
+
+`ship_state` is `unknown` when the runtime reports none. In `sources`, `value`
+is a string, `observed_at` is omitted when unknown, and `availability` is
+`available`, `stale` or `withdrawn`. In `pairing_status`, `reason` is an
+[administration error code](#administration-error-codes) and `backoffs` is an
+array of `{ski, deadline}`; both are omitted when there is nothing to report.
+An attribute read that fails reports the failure of the read itself.
+
+## Administration Reads
+
+`status`, `partners` and `spine` reply with one envelope:
+
+| Field | Value |
+| --- | --- |
+| `contract` | `helianthus.eebus.operator-admin.v1` |
+| `request_id` | random request identifier |
+| `state_revision` | administration state revision, `0` on a failed request |
+| `data` | the method result |
+| `error` | `null` or `{code}` |
+
+The method error equals `error.code`. Input is at most 4096 bytes; unknown
+fields and trailing data are refused with `invalid_request`.
+
+### `status`
+
+No arguments. `data` holds `readiness`, `status`, `pairing_window`,
+`pairing_window_deadline`, `register`, `listener`, `discovery`,
+`trusted_count`, `connected_count`, `discovered_count`, `candidate_count`,
+optional `degraded_code` and optional `active_action`
+(`action_id`, `kind`, `state`, `outcome`, `retryable`, `expiry`). A terminal
+`active_action` is reported once.
+
+| Field | Values |
+| --- | --- |
+| `status` | `DISABLED`, `PAIRING_CLOSED`, `OPEN_EMPTY`, `CANDIDATE_PENDING`, `TRANSIENT_TRUSTED`, `COMMITTING` |
+| `pairing_window` | `open`, `closed` |
+| `register` | `enabled`, `disabled`, `fault`, `unknown` |
+| `listener` | `ready`, `unavailable`, `unknown` |
+| `discovery` | `empty`, `valid`, `invalid`, `terminal` |
+
+`readiness` holds `process_readiness`, `eebus_readiness` (`READY`, `DISABLED`,
+`STARTING` or `DEGRADED`) and, when degraded, `eebus_degraded_reason`:
+`CONFIGURATION_INVALID`, `LOCAL_IDENTITY_UNAVAILABLE`, `LISTENER_UNAVAILABLE`,
+`RUNTIME_FACTORY_UNAVAILABLE`, `ADMIN_BOUNDARY_UNAVAILABLE`,
+`RESOURCE_IDENTITY_UNAVAILABLE` or `UNKNOWN_STARTUP_FAILURE`.
+
+A terminal action outcome is `connection_completed`, `attempt_timeout`,
+`disconnected`, `trust_denied`, `unknown_state`, `pin_required`,
+`pin_optional`, `pin_busy`, `pin_rejected`, `pin_unavailable` or
+`pin_protocol_error`.
+
+Errors: `invalid_request`; `admin_boundary_unavailable`, with `readiness` still
+in `data`, when the instance is not administered; an
+[administration error code](#administration-error-codes) from the runtime.
+
+### `partners`
+
+`view` is `trusted`, `connected`, `discovered` or `candidate`. `data` is
+`{partners}`. A row holds `view`, `remote_ski` and `last_seen`, and per view:
+
+| View | Further fields |
+| --- | --- |
+| `trusted` | `partner_id`, `remote_ship_id`, `trust_state` |
+| `connected` | `partner_id`, `remote_ship_id`, `endpoint`, `trust_state`, `connection_state` |
+| `discovered` | `observation_id`, `brand`, `device_type`, `model`, `endpoint`, `observation_revision` |
+| `candidate` | `candidate_state`, `candidate_expires_at` |
+
+Empty text fields are omitted; time fields are written even when they hold the
+zero time. `partner_id` and `observation_id` are random capability identifiers.
+They are valid for two minutes and only within the state revision that issued
+them. At most 128 of one kind and 512 in total are held.
+
+Errors: `invalid_request` for another `view`; `admin_boundary_unavailable` when
+not administered, when more than one candidate exists or when an identifier
+limit is reached; an administration error code from the runtime.
+
+### `spine`
+
+`partner_id` comes from the `connected` view. `request` selects the page:
+
+| `request` | Required | Refused |
+| --- | --- | --- |
+| `root` | `partner_id` | `snapshot_id`, `parent_node_id`, `cursor` |
+| `children` | `partner_id`, `snapshot_id`, `parent_node_id` | `cursor` |
+| `continue` | `partner_id`, `snapshot_id`, `cursor` | none; a `parent_node_id` must match the cursor |
+
+An empty string is not a value. `data` is `{snapshot_id, snapshot_hash,
+parent_node_id, nodes, next_cursor}`, and a node is `{node_id, parent_node_id,
+kind, sort_key, payload}` with `kind` one of `device`, `entity`, `feature`,
+`use_case_claim` or `opaque`. A page holds at most eight nodes. A snapshot
+lives two minutes; at most 32 snapshots and 256 cursors are held, and a cursor
+is used once.
+
+Errors: `invalid_request`, `admin_boundary_unavailable`, `snapshot_expired`,
+`disconnected`, `spine_topology_unavailable`.
+
+## Pairing Methods
+
+The arguments come from one closed object. An unknown field or malformed JSON
+fails with the error text `pairing request is invalid` and no reply body.
+
+| Method | Required | Optional |
+| --- | --- | --- |
+| `open_pairing_window` | `duration_ns`, greater than zero and at most five minutes | `idempotency_key`, `expected_state_revision` |
+| `close_pairing_window` | none | `idempotency_key`, `expected_state_revision` |
+| `select` | `ski` | `observation_id`, `idempotency_key`, `expected_state_revision` |
+| `connect` | `selection_id` or `ski` | `idempotency_key`, `expected_state_revision` |
+| `connect_with_pin` | `selection_id` or `ski`; `pin` | `idempotency_key`, `expected_state_revision` |
+| `confirm` | `ski` | `idempotency_key`, `expected_state_revision` |
+| `cancel` | `ski` | `idempotency_key`, `expected_state_revision` |
+| `retry_trusted` | `partner_id` or `ski` | `idempotency_key`, `expected_state_revision` |
+| `untrust` | `partner_id` or `ski` | `idempotency_key`, `expected_state_revision` |
+
+A call that names a capability identifier (`observation_id`, `selection_id` or
+`partner_id`) must also carry `idempotency_key` and a nonzero
+`expected_state_revision`, else it fails with `invalid_request`. An absent or
+zero revision otherwise means the current one.
+
+An `idempotency_key` has 1 to 128 bytes, no leading or trailing space and no
+line break or NUL. A repeated key with the same request returns the earlier
+result with `replayed: true` for two minutes; with another request it fails
+with `idempotency_conflict`. At most 128 replays are held.
+
+`select` with an `observation_id` requires `ski` as 40 lowercase hexadecimal
+characters; without it, `ski` is looked up in the discovered view. `connect`
+and `connect_with_pin` without a `selection_id` use the selection remembered
+for `ski` by an earlier `select`. A `ski` sent beside a capability identifier
+must match it, else `identity_mismatch`.
+
+`pin` is a JSON string of 8 to 16 hexadecimal characters. It is never returned.
+`untrust` also withdraws the remote's sources and monitoring.
+
+### Results
+
+A successful reply holds the fields that apply among `state_revision`,
+`outcome`, `replayed`, `action_id` (the two connect methods) and `selection_id`
+(`select`). A failure with an administration code replies `{code}` and reports
+the same code as the method error.
+
+### Errors
+
+Every pairing method can report an
+[administration error code](#administration-error-codes);
+`admin_boundary_unavailable` when the instance is not administered. The
+following failures are error texts without a reply body:
+
+| Error text | Methods |
+| --- | --- |
+| `pairing request is invalid` | all |
+| `discovered partner is absent` | `select` |
+| `selection is absent` | `connect`, `connect_with_pin` |
+| `pin is required` | `connect_with_pin` |
+| `candidate is absent` | `confirm`, `cancel` |
+| `trusted partner is absent` | `retry_trusted`, `untrust` |
+
+A stale identifier is reported as `observation_stale` (`observation_id`,
+`selection_id`) or `snapshot_expired` (`partner_id`). A repeated connect key
+whose first call is still running waits for it, and reports `attempt_timeout`
+if the caller's context ends first.
+
+## Administration Error Codes
+
+`admin_boundary_unavailable`, `unauthenticated`, `forbidden`, `csrf_rejected`,
+`invalid_request`, `state_conflict`, `snapshot_expired`,
+`idempotency_conflict`, `pairing_closed`, `observation_stale`,
+`identity_mismatch`, `association_incomplete`, `candidate_expired`,
+`candidate_busy`, `trust_denied`, `listener_unavailable`,
+`discovery_unavailable`, `attempt_timeout`, `disconnected`, `backoff_active`,
+`terminal_quarantine`, `persistence_failure`, `pin_required`, `pin_optional`,
+`pin_busy`, `pin_rejected`, `pin_unavailable`, `pin_protocol_error` and
+`unknown_state`. `spine` also reports `spine_topology_unavailable`.
+
+## Runtime Reads
+
+The nine runtime reads take a JSON object whose values are all strings. Empty
+input is allowed where nothing is required. A duplicate or unknown argument
+fails with `invalid_argument`.
+
+| Method | Arguments | `data` |
+| --- | --- | --- |
+| `runtime_status_get` | optional `evidence_ref` | `{state, degradation}` |
+| `services_list` | optional `evidence_ref` | `{services}` |
+| `services_get` | `id_digest`; optional `evidence_ref` | one service row |
+| `sessions_list` | optional `evidence_ref` | `{sessions}` |
+| `sessions_get` | `id_digest`; optional `evidence_ref` | one session row |
+| `topology_get` | optional `evidence_ref` | topology |
+| `pairing_status_get` | optional `evidence_ref` | `{pairing}` |
+| `snapshot_capture` | none | `{snapshot_ref, expires_at, snapshot_content_hash, evidence_refs, snapshot}` |
+| `snapshot_drop` | `snapshot_ref` | `{status}`: `dropped` or `already_gone` |
+
+`id_digest` is a 43-character base64url token or `sha256:` followed by 64
+lowercase hexadecimal characters. `snapshot_ref` and `evidence_ref` are
+43-character base64url tokens.
+
+Each live read takes one runtime snapshot and reports runtime observations
+only. An allowlist, a protected identity, a durable SHIP ID or an open
+registration window alone produces no service, session, pairing or topology
+row.
+
+### Reply Envelope
+
+| Field | Value |
+| --- | --- |
+| `meta.contract` | `{name: "helianthus-eebus-mcp", major: 1, minor: 0}` |
+| `meta.tool` | operation identifier: `eebus_v1_` followed by the method name |
+| `meta.scope` | the read's scope |
+| `meta.mask_tier`, `meta.auth_scope` | set by the [caller boundary](#caller-boundary) |
+| `meta.mode` | `live` or `evidence` |
+| `meta.data_timestamp` | observation time |
+| `meta.data_hash` | `sha256:` and 64 lowercase hexadecimal characters |
+| `meta.runtime` | `{state, degradation: {reason, since}}` |
+| `data` | the result, `null` on failure |
+| `error` | `null` or `{code, message, retriable, source_layer}` |
+
+`meta.tool` identifies the operation inside the contract. It is not the name of
+a callable tool. The method error equals `error.code`, and the reply body is
+still returned.
+
+### Rows
+
+| Row | Ordinary caller | Owner |
+| --- | --- | --- |
+| Service | `id`, `kind`, `visible`, `paired` | `id_digest`, `ski`, `ship_id`, `kind`, `visible`, `paired`, `name`, `identifier`, `brand`, `type`, `model`, `secondary_digest`, `opaque` |
+| Session | `id`, `remote`, `state`, `since` | `id_digest`, `id`, `remote_ski`, `state`, `since`, `opaque` |
+| Pairing | redacted pairing state | `remote_ski`, `state`, `since` |
+| Topology | `devices` with `entities`, `features` and `usecase_claims` | `devices`, `entities`, `features`, `use_cases`, `opaque` |
+
+Fields that are unavailable are omitted. Ordinary identities are pseudonyms:
+HMAC-SHA-256 values under a key that lives only as long as the process.
+
+### Captures And References
+
+`snapshot_capture` fixes one snapshot and returns `evidence_refs`:
+`runtime_status_ref`, `services_list_ref`, `services_get_ref`,
+`sessions_list_ref`, `sessions_get_ref`, `topology_ref` and
+`pairing_status_ref`. A read that receives its own reference as `evidence_ref`
+answers from the capture in `evidence` mode.
 
 | Condition | Result |
 | --- | --- |
-| `malformed-token` | `invalid_argument` |
-| `unknown-evidence-token` | `not_found` |
-| `known-wrong-binding` | `permission_denied` |
-| `root-used-as-evidence` | `permission_denied` |
-| `evidence-used-as-root` | `already_gone` |
-| `expired-or-dropped-descendant` | `snapshot_gone` |
-| `evicted-descendant-tombstone` | `not_found` |
-| `active-root-drop` | `dropped` |
-| `terminal-root-drop` | `already_gone` |
-| `unknown-well-formed-root-drop` | `already_gone` |
+| Reference used with another method or caller boundary | `permission_denied` |
+| `snapshot_ref` used as `evidence_ref` | `permission_denied` |
+| Unknown reference | `not_found` |
+| Reference of a dropped or expired capture | `snapshot_gone` |
+| `snapshot_drop` of an unknown root or of an evidence reference | `already_gone` |
+| `snapshot_drop` across the caller boundary | `permission_denied` |
 
-## Authorization Policy
+### Limits
 
-The authorization boundary selects the effective v1 policy after shape and
-syntax and before reference lifecycle. The existing LAN HTTP `/mcp` endpoint
-is always explicit `mask_tier=redacted` with
-`auth_scope=eebus.public.read`. The same nine tool names on owner-only AF_UNIX
-`/data/eebus/operator-mcp.sock` default to `mask_tier=raw` with
-`auth_scope=eebus.raw.read`.
-
-The AF_UNIX parent directory is `0700` and the socket is `0600`. On platforms
-with peer credentials, the listener requires a same-effective-UID peer proof.
-Startup fails closed when the operator socket, required modes, or required peer
-credential proof cannot be established. SSH or root administration accesses a
-bind-mounted socket. Authorization, mask, tier, or principal selectors are
-never accepted from tool arguments, request bodies, headers, or query
-parameters; such selectors return `invalid_argument`. A client-supplied
-principal cannot alter either boundary.
-
-The boundary fails closed before provider access. A future authenticated policy
-may replace the boundary grant, but it cannot reinterpret an already minted
-reference. A binding mismatch remains fail-closed under the policy that minted
-the reference and cannot cross from raw to redacted or from redacted to raw.
-
-## Exhaustive Error Inventory
-
-| Code | Meaning |
+| Limit | Value |
 | --- | --- |
-| `invalid_argument` | malformed tool input, token, or forbidden policy selector |
-| `not_found` | unknown well-formed evidence reference or redacted selector |
-| `permission_denied` | known reference used under the wrong binding |
-| `admin_required` | a future authenticated policy requires stronger authority |
-| `backend_unavailable` | the registered live provider is disconnected or unavailable |
-| `timeout` | the live provider exceeded its bounded deadline |
-| `snapshot_gone` | a known descendant belongs to an expired or dropped root |
-| `quota_exceeded` | no active root slot is available |
-| `contract_violation` | an impossible provider or wire invariant was detected |
+| Live read timeout | 3 seconds |
+| Concurrent live reads per caller boundary | 8 |
+| Rows per collection | 16384 |
+| Capture lifetime | 5 minutes |
+| Dropped-capture tombstone lifetime | 5 minutes |
+| Active captures per caller boundary | 32 |
+| Dropped captures remembered per caller boundary | 256 |
 
-Error messages are stable, redacted contract strings. The server never exposes
-backend text, reference material, identity material, or stack details through
-an error.
-
-## Exact Error Mapping
+### Errors
 
 | Code | Message | Retriable | Source layer |
 | --- | --- | --- | --- |
 | `invalid_argument` | `invalid argument` | `false` | `mcp` |
 | `not_found` | `not found` | `false` | `mcp` |
 | `permission_denied` | `permission denied` | `false` | `policy` |
-| `admin_required` | `administrator authorization required` | `false` | `policy` |
 | `backend_unavailable` | `eeBUS runtime unavailable` | `true` | `eebusruntime` |
 | `timeout` | `eeBUS runtime request timed out` | `true` | `eebusruntime` |
 | `snapshot_gone` | `snapshot no longer available` | `false` | `snapshot-store` |
 | `quota_exceeded` | `snapshot quota exceeded` | `true` | `snapshot-store` |
 | `contract_violation` | `eeBUS MCP contract violation` | `false` | `mcp` |
 
-This table is exhaustive and normative. Implementations must emit the exact
-message, retry flag, and source layer for the selected code.
+### Hash View
 
-## Error Precedence
+`meta.data_hash` is SHA-256 over the RFC 8785/JCS serialization of `contract`,
+`tool`, `scope`, `mask_tier`, `auth_scope`, `mode`, `data_timestamp`,
+`runtime_state`, `degradation`, `data` and `error`. For `snapshot_capture` it
+leaves out `data.snapshot_ref`, `data.expires_at`, `data.evidence_refs` and
+`data.snapshot.meta.captured_at`.
 
-| Stage | Rule |
-| --- | --- |
-| `shape-and-syntax` | validate tool shape, arguments, selectors, and token syntax |
-| `authorization` | apply the fixed policy and exact binding requirement |
-| `reference-lifecycle` | resolve active, terminal, evicted, or unknown state |
-| `backend` | call the live provider subject to the bounded deadline |
-| `invariant` | reject an impossible internal state as a contract violation |
+## Raw Feature Methods
 
-Only the first failing stage is reported. Later stages are not evaluated and
-cannot change the earlier error.
+`features_get`, `features_data_get`, `features_data_set`, `mutations_get` and
+`mutations_rollback` are served to the owner only. Their request, data and error
+shapes, CAS rules and rollback rules are the
+[raw feature contract](msp-0625-raw-feature-acquisition.md).
 
-## Hash View
+| Method | Request | Auth scope |
+| --- | --- | --- |
+| `features_get` | `{target}` | `eebus.raw.read` |
+| `features_data_get` | `{targets, timeout_ms}`: 1 to 16 targets, timeout at most 30000 | `eebus.raw.read` |
+| `features_data_set` | `{target, value, read_token, expected_current, idempotency_key, mode, probe_ttl_seconds, constraints_override}` | `eebus.raw.write` |
+| `mutations_get` | `{mutation_ref}` | `eebus.raw.read` |
+| `mutations_rollback` | `{mutation_ref, idempotency_key}` | `eebus.raw.write` |
 
-| Field | Hash source |
-| --- | --- |
-| `contract` | contract name and version |
-| `tool` | exact stable tool name |
-| `scope` | exact scope binding |
-| `mask_tier` | boundary-selected raw or explicit redacted tier |
-| `auth_scope` | fixed effective read scope |
-| `mode` | live or evidence |
-| `data_timestamp` | observation timestamp |
-| `runtime_state` | closed runtime state |
-| `degradation` | closed degradation value or null |
-| `data` | success data or null |
-| `error` | stable public error or null |
+The reply is `{meta, request, data, error}` with `meta.contract` equal to
+`helianthus.eebus.raw-feature-runtime.v1`, `meta.mask_tier` equal to `raw`, and
+`meta.tool` holding the contract's operation identifier. `error` is
+`{code, message, retriable, source_layer, details}`, and the method error
+equals `error.code`. A request outside the closed shape fails with
+`invalid_argument` for every caller; a well-formed request from an ordinary
+caller fails with `permission_denied`.
 
-`meta.data_hash` has the form `sha256:<64-lowercase-hex>` and is SHA-256 over
-the RFC 8785/JCS serialization of exactly the table fields. Object keys are
-ordered recursively by UTF-16 code units as required by JCS. The numeric rule
-is: non-finite numbers and negative zero are rejected. Integers or exact decimals outside the
-portable JSON safe-integer range are strings. The hash view distinguishes an
-explicit null from an omitted field.
+Error codes: `permission_denied`, `invalid_argument`, `unsupported_operation`,
+`partial_operation_forbidden`, `constraints_unknown`, `constraint_failure`,
+`stale_read_token`, `cas_mismatch`, `runtime_epoch_mismatch`,
+`connection_generation_mismatch`, `idempotency_conflict`, `writer_busy`,
+`disconnected`, `timeout`, `cancelled`, `remote_error`, `typed_empty`,
+`decode_error`, `partial_result`, `outcome_unknown`, `conflict`,
+`rollback_failed`, `no_effect`, `not_found`, `secret_detected` and `internal`.
+Only `features_data_get` with `partial_result` carries both `data` and `error`.
 
-The excluded fields are: opaque reference tokens, capture time, expiry time,
-and backend error text. They are excluded from hash material. Token
-substitution therefore cannot change the
-hash of otherwise identical captured content, while payload mutation must
-change it. Stable public error normalization makes the hash independent of
-backend message text.
+## Not Established
 
-For a capture, `snapshot_content_hash equals snapshot.meta.data_hash`. That
-snapshot-content projection `excludes SnapshotMetaDataV1.data_hash` to avoid a
-self-reference and excludes the opaque tokens, capture time, and expiry time
-listed above. The `capture envelope meta.data_hash is a separate envelope hash`
-over the capture response's own hash view and therefore generally differs from
-the snapshot-content hash. The runtime's internal source hash is not copied to
-the stable wire as a correlator. The executable candidate vectors live at
-`api/_candidate/msp-06/jcs-hash-vectors-v1.json`.
-
-## Runtime Registration And Replay
-
-The tools are absent from `tools/list` until an enabled eeBUS runtime provider
-is registered. The ordering invariant is: registration completes before the
-MCP handler is mounted.
-Registration happens once and is never removed during a transient disconnect;
-a second registration is rejected.
-
-There is exactly one `Snapshot()` call for each live read or capture. The
-eebusreg-owned `SnapshotV1` is the secret-free raw source and retains the
-existing `PairingState` API. The eebusreg-owned public-view builder constructs
-a structurally separate `RedactedSnapshotV1` as the irreversible shareable
-projection. There is no `RawSnapshotV1`, v2, alias, compatibility surface, or
-stale-live fallback.
-On disconnect, a live call returns `backend_unavailable`, previously captured
-roots remain readable, and later live calls recover without re-registering
-tools. There are zero provider calls for evidence reads and drop. Captured envelopes are
-byte-identical after provider mutation, disconnect, and provider error.
-
-This contract does not modify `ebus.v1.*`, does not modify GraphQL, does not
-modify Portal, and does not modify Home Assistant. It does not register
-semantic facts, does not expose a write or pairing mutation, and grants no
-consumer authority.
-
-## eeBUS Transport Gate v0 Mapping
-
-| Case | Behavior |
-| --- | --- |
-| `EEBUS-G12` | `whole-root-capture` |
-| `EEBUS-G13` | `byte-stable-tool-bound-replay` |
-| `EEBUS-G14` | `exact-binding-and-fixed-policy` |
-| `EEBUS-G15` | `drop-expiry-and-tombstones` |
-| `EEBUS-G16` | `wire-log-error-artifact-redaction` |
-
-G12 proves one immutable whole-root capture. G13 proves exact replay after live
-mutation and disconnect. G14 proves reference binding and the boundary policy.
-G15 proves quota, drop, expiry, tombstone, and eviction behavior. G16 proves
-that PEM, credential/bearer/session/authentication tokens, full fingerprint,
-IP, MAC, serial, local identity, stable peer id, and pairing history never
-enter shareable output.
-
-Every `IdentityDigestV1.digest` is produced with a process-ephemeral
-HMAC-SHA-256 key and encoded as an unpadded 43-character base64url
-runtime-scoped pseudonym. The HMAC input is domain-separated by contract,
-identity kind, runtime instance, and the raw identity bytes. A provider must
-re-pseudonymize every raw SKI, raw SHIP ID, full fingerprint, or source-side
-redacted identifier; it must never forward a stable source digest. The key is
-never persisted, logged, returned, or reused after process restart.
-
-The redacted export allowlist consists only of fields declared in the closed
-candidate JSON schema. The authorized raw profile is defined by the issue-68
-amendment and its machine schema and remains bound to the owner-only AF_UNIX
-authorization boundary. Certificate or authentication material, private keys,
-private PEM material, credential tokens, bearer tokens, session tokens,
-authentication tokens, trust-store bytes, and cryptographic secrets have no
-wire field in either tier and must fail closed as `contract_violation` if
-encountered during DTO construction. A local boundary does not establish a
-trusted network boundary; raw visibility is limited to the authorized operator
-and never becomes a shareable export.
-
-Reference tokens are permitted only in designated direct MCP response fields.
-The artifact rule is: logs, errors, and publishable gate artifacts contain no
-reference token. The public API manifest contains no `ToolDrop` declaration.
-
-## Rollback
-
-Rollback is entirely in-memory and registration-scoped. Remove the eeBUS
-provider registration and delete only the in-memory snapshot store. No
-trust-store migration, no eBUS rollback, and no consumer rollback is required.
-The candidate adds no persistent format, protocol behavior, or consumer state.
+- Whether a host connects `driver_method_call` or `eebusreg_call` to the owner
+  boundary. Without that connection the owner rows and the five raw feature
+  methods are reachable only through the driver's owner socket.
+- This page does not list the value sets of `trust_state`, `connection_state`
+  and `candidate_state`.
+- An MCP tool named `eebusreg_call` is not established. In MCP the call is the
+  generic `driver_method_call`; `eebusreg_call` is the GraphQL field.

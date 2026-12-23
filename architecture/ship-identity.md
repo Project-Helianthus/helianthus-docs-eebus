@@ -96,6 +96,6 @@ registration signal and starts no remote queue or dial.
 
 The canonical discovery fields and callback ordering are defined by the
 [discovery contract for SHIP](../protocols/ship-spine-overview.md). Shareable
-output uses the closed `eebus.v1` read-only surface and remains raw and
+output uses the runtime reads of the eeBUS driver and remains raw and
 redacted, with no semantic promotion. The design is normative and derived;
 live validation remains pending.

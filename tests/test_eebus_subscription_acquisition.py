@@ -45,7 +45,7 @@ class SubscriptionAcquisitionTest(unittest.TestCase):
         text = " ".join(section(API, "Notified data read").split())
         for phrase in (
             "`FeatureNotifiedDataGet`",
-            "It is not a sixth tool.",
+            "It is not a sixth method.",
             "time of the message that brought the value",
             "classifier `NOTIFY`",
             "no `raw_request` and no `read_token`",

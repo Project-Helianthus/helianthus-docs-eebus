@@ -19,33 +19,35 @@ candidate_output_path: "api/_candidate/msp-068-raw-operator-redaction-amendment.
 
 # Candidate Issue 68 Raw Operator And Shareable Redaction Amendment
 
-This forward amendment corrects the unpublished initial MCP contract described
-by [MSP-06](msp-06-eebus-mcp-v1.md) and the candidate raw snapshot view in this
-repository. It defines a candidate contract only; it makes no deployed-runtime,
+This forward amendment sets the raw and redacted boundary of the eeBUS runtime
+reads on the [eeBUS driver methods page](msp-06-eebus-mcp-v1.md) and of the
+candidate raw snapshot view in this repository. It defines a candidate contract only; it makes no deployed-runtime,
 protocol, pairing, trust, or consumer-availability claim.
 
 ## Namespace And Boundary
 
-There is one initial MCP `eebus.v1.*` namespace. This amendment corrects that
-unpublished MCP namespace in place: it creates no second namespace, alias,
-legacy surface, or separate API version.
+The runtime reads are methods of the one driver namespace `eebusreg`. This
+amendment creates no second namespace, alias, legacy surface, or separate API
+version.
 
 An authorized local/operator default is `mask_tier=raw`. It is selected by the
 authorization boundary, never by a tool argument, header, query parameter, or
 client-supplied principal. A public/shareable export is explicit
 `mask_tier=redacted`; it is a separate boundary-selected export of the same
-`eebus.v1.*` contract, not a new tool family.
+read contract, not a second method family.
 
-Authorization is enforced fail-closed at the boundary. The existing LAN HTTP
-`/mcp` listener is always the explicit redacted boundary. The same nine MCP
-tool names are also mounted on the owner-only AF_UNIX socket
-`/data/eebus/operator-mcp.sock`, where the default is raw.
+Authorization is enforced fail-closed at the boundary. An ordinary caller is
+always the explicit redacted boundary. A request that arrives on the driver's
+owner-only AF_UNIX operator socket, `operator-mcp.sock`, is the owner boundary,
+where the default is raw. This record was written for the location
+`/data/eebus/operator-mcp.sock`; [MSP-138](msp-138-native-runtime-exposure-v1.md)
+places the socket beside the state root.
 
 The AF_UNIX parent directory is mode `0700` and the socket is mode `0600`.
 Where peer credentials are supported, the server proves a same-effective-UID
-peer with the platform credential API before provider access. Startup fails
-closed if the operator listener, file-mode proof, or required peer-credential
-proof is unavailable. SSH or root administration reaches the operator
+peer with the platform credential API before provider access. There is no
+owner boundary when the operator listener, file-mode proof, or required
+peer-credential proof is unavailable. SSH or root administration reaches the operator
 endpoint only through a bind-mounted socket. No header, query parameter, tool
 argument, body field, client principal, or other caller input selects a tier.
 
@@ -100,17 +102,11 @@ Raw services order by SKI, optional SHIP ID, identifier, kind, visible, and
 paired. All three service-state fields remain in the boundary-selected canonical
 hash projection.
 
-The two connected machine profiles are the
-[`helianthus.eebus.mcp.v1.raw.schema.json`](msp-06/helianthus.eebus.mcp.v1.raw.schema.json)
-raw operator profile and the existing
-[`helianthus.eebus.mcp.v1.schema.json`](msp-06/helianthus.eebus.mcp.v1.schema.json)
-redacted public profile.
-
 ## Reference And Tier Binding
 
 Reference binding includes runtime, contract, tool, scope, mask_tier, auth_scope,
 and authorization boundary. A shared server and store may serve both
-transports, but a reference is minted only after the transport boundary selects
+boundaries, but a reference is minted only after the caller boundary selects
 its effective authorization and tier. Dereference rejects a mismatched
 mask_tier, auth_scope, or authorization boundary with `permission_denied`; a
 raw reference cannot be used for a redacted export, and a redacted reference
@@ -140,7 +136,7 @@ policy permits it, but cannot become part of a stable public contract.
 
 This is forward-only. It does not modify the historical M2 public API artifacts
 or the historical G16 public-artifact contract. It also leaves
-`protocols/ship-spine-overview.md` byte-identical. The candidate redacted export
-schema remains the profile for explicit public/shareable output; this amendment
-defines the additional authorized-local raw boundary of the same initial
-`eebus.v1.*` namespace.
+`protocols/ship-spine-overview.md` byte-identical. The redacted rows on the
+driver methods page are the profile for explicit public/shareable output; this
+amendment defines the additional authorized-local raw boundary of the same
+reads.
