@@ -2,9 +2,6 @@
 
 Canonical source: this page.
 
-Plan provenance:
-`helianthus-execution-plans/multi-runtime-semantic-platform.draft`.
-
 ## Scope
 
 eeBUS enters Helianthus as raw SHIP/SPINE runtime visibility first. The first

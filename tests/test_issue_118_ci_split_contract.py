@@ -1,7 +1,14 @@
 from __future__ import annotations
 
+import os
 import re
+import shlex
+import signal
 import stat
+import subprocess
+import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -208,6 +215,54 @@ class Issue118CISplitContractTests(unittest.TestCase):
                 f"{filename} must use the minimal imported policy fixture",
             )
             self.assertIn("materialize_policy_fixture", source)
+
+    def test_local_ci_last_stage_limits_processor_time_and_wall_clock_time(self) -> None:
+        script = LOCAL_CI.read_text(encoding="utf-8")
+        program = script.split("exec python3 -c '\n")[1].rsplit("'", 1)[0]
+        checks = "python3 -m unittest tests.test_naming_contract && bash scripts/ci_docs_fast.sh"
+
+        def run(command: str, processor: float, clock: float) -> subprocess.CompletedProcess[str]:
+            shortened = program
+            for original, replacement in (
+                (f'"{checks}"', repr(command)),
+                ("used > 60:", f"used > {processor}:"),
+                ("timeout=15 * 60)", f"timeout={clock})"),
+            ):
+                self.assertEqual(shortened.count(original), 1, original)
+                shortened = shortened.replace(original, replacement)
+            return subprocess.run(
+                [sys.executable, "-c", shortened], capture_output=True, text=True, timeout=120
+            )
+
+        with self.subTest("processor time over the budget"):
+            busy = f'{shlex.quote(sys.executable)} -c "import time; sum(iter(lambda: time.process_time() < 1.5, False))"'
+            completed = run(busy, processor=1, clock=60)
+            self.assertEqual(completed.returncode, 124, completed.stderr)
+            self.assertIn("processor-time budget", completed.stderr)
+        with self.subTest("waiting without processor time"):
+            completed = run("sleep 1.5", processor=1, clock=60)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+        with self.subTest("failing check"):
+            completed = run("exit 3", processor=1, clock=60)
+            self.assertEqual(completed.returncode, 3, completed.stderr)
+        with self.subTest("clock limit"), tempfile.TemporaryDirectory() as directory:
+            pid_file = Path(directory) / "child.pid"
+            # The child keeps no captured pipe open, so a survivor cannot delay the run.
+            command = f"sleep 30 >/dev/null 2>&1 & echo $! > {shlex.quote(str(pid_file))}; wait"
+            completed = run(command, processor=60, clock=2)
+            self.assertEqual(completed.returncode, 124, completed.stderr)
+            self.assertIn("wall-clock limit", completed.stderr)
+            child = int(pid_file.read_text(encoding="utf-8"))
+            deadline = time.monotonic() + 5
+            while True:
+                try:
+                    os.kill(child, 0)
+                except ProcessLookupError:
+                    break
+                if time.monotonic() > deadline:
+                    os.kill(child, signal.SIGKILL)
+                    self.fail("a child of the checks outlived the clock limit")
+                time.sleep(0.05)
 
 
 if __name__ == "__main__":

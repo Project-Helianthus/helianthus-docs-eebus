@@ -2,9 +2,6 @@
 
 Canonical source: this page.
 
-Plan provenance:
-`helianthus-execution-plans/multi-runtime-semantic-platform.draft`.
-
 Implementation companion:
 [Project-Helianthus/helianthus-eebusreg#17](https://github.com/Project-Helianthus/helianthus-eebusreg/pull/17).
 

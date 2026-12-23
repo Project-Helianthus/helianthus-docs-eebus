@@ -23,9 +23,6 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--eebusreg-ref", required=True)
     result.add_argument("--prior-manifest", type=pathlib.Path, required=True)
     result.add_argument("--m625-docs-eebus-root", type=pathlib.Path, required=True)
-    result.add_argument(
-        "--m625-execution-plans-root", type=pathlib.Path, required=True
-    )
     result.add_argument("--enforce-through", choices=contracts.MILESTONES, required=True)
     result.add_argument(
         "--docs-repository",
@@ -56,7 +53,6 @@ def main() -> int:
         toolchain_mode=args.toolchain_mode,
         prior_manifest=args.prior_manifest,
         m625_docs_eebus_root=args.m625_docs_eebus_root,
-        m625_execution_plans_root=args.m625_execution_plans_root,
         owner_manifest_root=args.owner_manifest_root,
     )
     for diagnostic in diagnostics:

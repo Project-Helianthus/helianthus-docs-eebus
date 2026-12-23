@@ -14,7 +14,6 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST_PATH = REPO_ROOT / "docs/platform/manifests/eebus-doc-ownership.yaml"
 INPUTS_PATH = REPO_ROOT / "docs/platform/manifests/msp-0625-public-inputs.yaml"
 M625_SOURCE_REF = "cedf238e" + "34f879815ba773e9cd76b2b31c2822a3"
-M625_PLAN_REF = "fb384ab5" + "7d79f0020c54d2c66416e8a7666f0ceb"
 TRUSTED_BASE_REF = "8215201a" + "4274db5310ee672619ba2f1d27b99bec"
 COMBINED_DOCS_EEBUS_REF = "b9413bda" + "992b99e4f719ad2e26e1937ff11a5b4a"
 M625_PROVENANCE_URL = (
@@ -113,18 +112,6 @@ def test_m625_cross_seed_machine_binds_exact_external_inputs() -> None:
 
     assert binding["sources"] == [
         {
-            "repository": "Project-Helianthus/helianthus-execution-plans",
-            "ref": M625_PLAN_REF,
-            "path": (
-                "multi-runtime-semantic-platform.locked/"
-                "118-w30-26-m625-raw-spine-feature-acquisition.md"
-            ),
-            "content_sha256": (
-                "21c4e525a39090a1c4f4ca6efdedb05978bc9f7588f9acbcaa6039fc21fa4536"
-            ),
-            "url": validator.M625_PLAN_URL,
-        },
-        {
             "repository": "Project-Helianthus/helianthus-docs-eebus",
             "ref": M625_SOURCE_REF,
             "path": "development/msp-0625-provenance-policy.md",
@@ -148,12 +135,69 @@ def test_m625_cross_seed_machine_binds_exact_external_inputs() -> None:
     ]
     text = cross_seed_text()
     parsed_links = set(validator._markdown_links(text, include_rendered=False))
-    assert validator.M625_PLAN_URL in parsed_links
-    assert M625_PROVENANCE_URL in parsed_links
-    assert M625_ARCHITECTURE_URL in parsed_links
+    assert parsed_links == {M625_PROVENANCE_URL, M625_ARCHITECTURE_URL}
     assert f"`{M625_PROVENANCE_URL}`" not in text
     assert f"`{M625_ARCHITECTURE_URL}`" not in text
     assert validator._m625_cross_seed_categories(REPO_ROOT, manifest) == set()
+
+
+def binding_categories(
+    validator, root: pathlib.Path, binding: dict
+) -> set[str]:
+    target = root / validator.M625_INPUTS_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(yaml.safe_dump(binding), encoding="utf-8")
+    return validator._m625_external_input_categories(root)
+
+
+@pytest.mark.parametrize("index", (0, 1), ids=("policy", "command-path"))
+@pytest.mark.parametrize(
+    "field", ("repository", "ref", "path", "content_sha256", "url")
+)
+def test_m625_binding_rejects_a_change_to_any_source_field(
+    tmp_path: pathlib.Path, index: int, field: str
+) -> None:
+    validator = load_validator()
+    binding = yaml.safe_load(INPUTS_PATH.read_text(encoding="utf-8"))
+    assert binding_categories(validator, tmp_path, binding) == set()
+
+    binding["sources"][index][field] += "0"
+
+    assert binding_categories(validator, tmp_path, binding) == {
+        "m625.cross-seed-input-binding"
+    }
+
+
+@pytest.mark.parametrize("change", ("drop-policy", "drop-command-path", "add-third"))
+def test_m625_binding_requires_exactly_the_two_sources(
+    tmp_path: pathlib.Path, change: str
+) -> None:
+    validator = load_validator()
+    binding = yaml.safe_load(INPUTS_PATH.read_text(encoding="utf-8"))
+    if change == "add-third":
+        binding["sources"].append(dict(binding["sources"][0]))
+    else:
+        del binding["sources"][0 if change == "drop-policy" else 1]
+
+    assert binding_categories(validator, tmp_path, binding) == {
+        "m625.cross-seed-input-binding"
+    }
+
+
+def test_m625_page_rejects_an_unbound_source_link() -> None:
+    validator = load_validator()
+    anchor = "- [canonical provenance policy]"
+    text = cross_seed_text()
+    assert anchor in text
+
+    changed = text.replace(
+        anchor,
+        "- [unbound source](https://example.invalid/unbound);\n" + anchor,
+    )
+
+    assert validator._m625_structure_categories(changed) == {
+        "m625.cross-seed-contract"
+    }
 
 
 def test_m625_source_links_coexist_with_the_exact_trusted_base_validator(
@@ -353,10 +397,6 @@ def test_m625_focused_contract_is_in_local_and_github_docs_ci() -> None:
         local_ci = local_ci_path.read_text(encoding="utf-8")
         assert "python3 -m pytest -q tests/test_m625_cross_seed_contract.py" in local_ci
         assert "--m625-docs-eebus-root \"${PLATFORM_M625_DOCS_EEBUS_ROOT}\"" in local_ci
-        assert (
-            "--m625-execution-plans-root \"${PLATFORM_M625_EXECUTION_PLANS_ROOT}\""
-            in local_ci
-        )
     for docs_ci_path in docs_ci_paths:
         docs_ci = docs_ci_path.read_text(encoding="utf-8")
         assert "M625_TRUSTED_BASE_ROOT" in docs_ci
@@ -376,9 +416,78 @@ def test_m625_focused_contract_is_in_local_and_github_docs_ci() -> None:
         )
         == 3
     )
-    assert (
-        combined_ref.count(
-            "--m625-execution-plans-root checkouts/m625-execution-plans"
-        )
-        == 3
+
+
+def combined_ref_steps() -> dict[str, dict]:
+    workflow = yaml.safe_load(
+        (
+            REPO_ROOT / ".github/workflows/platform-contracts-combined-ref.yml"
+        ).read_text(encoding="utf-8")
     )
+    return {
+        step["name"]: step for step in workflow["jobs"]["validate"]["steps"]
+    }
+
+
+def test_combined_ref_gives_the_plan_source_only_to_a_base_validator() -> None:
+    steps = combined_ref_steps()
+    option = "--m625-execution-plans-root checkouts/m625-execution-plans"
+    condition = "steps.base_validator.outputs.plan_option == 'true'"
+
+    assert condition in steps["Checkout plan source for the base validator"]["if"]
+    takers = {
+        name for name, step in steps.items() if option in step.get("run", "")
+    }
+    assert takers == {"Validate combined refs", "Enforce trusted manifest expiry"}
+    for name in takers:
+        assert "checkouts/docs-validator/scripts/" in steps[name]["run"]
+        assert steps[name]["env"]["BASE_PLAN_OPTION"] == (
+            "${{ steps.base_validator.outputs.plan_option }}"
+        )
+        assert '"${plan_args[@]}"' in steps[name]["run"]
+
+
+@pytest.mark.parametrize(
+    ("source", "returncode", "output"),
+    (
+        (
+            'parser.add_argument("--m625-execution-plans-root")\n',
+            0,
+            "plan_option=true\n",
+        ),
+        (
+            'parser.add_argument("--m625-docs-eebus-root")\n',
+            0,
+            "plan_option=false\n",
+        ),
+        (None, 1, ""),
+    ),
+    ids=("base-has-option", "base-lacks-option", "base-unreadable"),
+)
+def test_combined_ref_detects_the_base_validator_plan_option(
+    tmp_path: pathlib.Path, source: str | None, returncode: int, output: str
+) -> None:
+    if source is not None:
+        validator = (
+            tmp_path / "checkouts/docs-validator/scripts/validate_platform_contracts.py"
+        )
+        validator.parent.mkdir(parents=True)
+        validator.write_text(source, encoding="utf-8")
+    github_output = tmp_path / "github-output.txt"
+    github_output.touch()
+
+    result = subprocess.run(
+        [
+            "bash",
+            "-c",
+            combined_ref_steps()["Detect the base validator plan option"]["run"],
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "GITHUB_OUTPUT": os.fspath(github_output)},
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == returncode
+    assert github_output.read_text(encoding="utf-8") == output

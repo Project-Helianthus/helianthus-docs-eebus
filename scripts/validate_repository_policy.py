@@ -1434,7 +1434,7 @@ EVIDENCE_SOURCE_CLASSES = {
 }
 HYPOTHESIS_STATUSES = {"draft", "publishable", "blocked", "withdrawn"}
 EVIDENCE_ID_PATTERN = re.compile(r"EV-\d{8}-\d{3}")
-CI_LOCAL_SHA256 = "3a5b5d59551844489b0eb4149268b3ed" "bee388f0f4d92a22a168d63b4627b208"
+CI_LOCAL_SHA256 = "f922d26723128ddd57893f9571fa3911" "f1773f13659b92e1e3418fef3ab5aebc"
 LICENSE_SHA256 = "a16cda9cb4b92973b563238dc27e133c3" "d34e1b774a6530b5276862c75d2c721"
 LICENSE_TEXT_SHA256 = {
     "LICENSES/CC0-1.0.txt": (
@@ -6812,11 +6812,6 @@ def issue_76_m625_raw_feature_errors(root: Path) -> list[str]:
             errors.append(
                 f"{ISSUE76_PROTOCOL_REL}: issue-76 publishable source pin is missing"
             )
-    architecture = document_texts.get(ISSUE76_ARCHITECTURE_REL, "")
-    if "fb384ab57d79f0020c54" "d2c66416e8a7666f0ceb" not in architecture:
-        errors.append(
-            f"{ISSUE76_ARCHITECTURE_REL}: issue-76 locked plan source pin is missing"
-        )
     api = document_texts.get(ISSUE76_API_REL, "")
     if ISSUE76_SCHEMA_REL.name not in api:
         errors.append(f"{ISSUE76_API_REL}: issue-76 machine schema binding is missing")

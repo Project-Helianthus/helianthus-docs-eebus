@@ -24,9 +24,7 @@ This candidate implements the docs gate for
 as corrected before release by
 [issue 78](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/78),
 with additive SPINE transport-handoff evidence tracked by
-[issue 80](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/80),
-and the locked
-[M6.25 plan](https://github.com/Project-Helianthus/helianthus-execution-plans/blob/fb384ab57d79f0020c54d2c66416e8a7666f0ceb/multi-runtime-semantic-platform.locked/118-w30-26-m625-raw-spine-feature-acquisition.md).
+[issue 80](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/80).
 It is forward-only. M6 topology, snapshots, local/raw access, public/redacted
 access, and reconnect completion remain accepted and unchanged. M6.5 live
 evidence remains partial, M7 remains candidate-only, and no later consumer

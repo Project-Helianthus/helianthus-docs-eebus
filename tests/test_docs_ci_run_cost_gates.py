@@ -96,8 +96,14 @@ def test_combined_ref_job_always_runs_and_gates_every_step_after_classification(
         assert "if" not in step, step.get("name")
     later = combined_ref_steps()[index + 1:]
     assert later, "no validation steps follow the classification"
+    narrower = {
+        "Checkout plan source for the base validator": (
+            f"{GATE_CONDITION} && steps.base_validator.outputs.plan_option == 'true'"
+        ),
+    }
     for step in later:
-        assert step.get("if") == GATE_CONDITION, step.get("name")
+        name = step.get("name")
+        assert step.get("if") == narrower.get(name, GATE_CONDITION), name
     assert classify_step()["env"] == {
         "EVENT_NAME": "${{ github.event_name }}",
         "SAME_REPOSITORY": "${{ inputs.docs_eebus_repository == github.repository }}",

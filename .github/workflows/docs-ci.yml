@@ -174,7 +174,6 @@ jobs:
       docs_eebus_repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
       docs_eebus_ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
       eebusreg_ref: 7c00bacbba34b796b79e64d7460cbeeb2f306553
-      execution_plans_ref: fb384ab57d79f0020c54d2c66416e8a7666f0ceb
       enforce_through: MSP-DOCS-CLEAN
 
   markdown-checks:
@@ -231,14 +230,6 @@ jobs:
           repository: Project-Helianthus/helianthus-docs-eebus
           ref: cedf238e34f879815ba773e9cd76b2b31c2822a3
           path: checkouts/m625-docs-eebus
-          persist-credentials: false
-      - name: Checkout M6.25 execution plans
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          clean: true
-          repository: Project-Helianthus/helianthus-execution-plans
-          ref: fb384ab57d79f0020c54d2c66416e8a7666f0ceb
-          path: checkouts/m625-execution-plans
           persist-credentials: false
       - name: Checkout donor manifest
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
