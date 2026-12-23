@@ -426,9 +426,13 @@ class Issue108VR940MultiLeafSourceInventoryTests(unittest.TestCase):
             "recorded verification level",
             "hot-water mode",
             "zone names",
+            "`thermal.mode.dhw`",
+            "`mode_changeable`",
         ):
             self.assertIn(phrase, heating)
             self.assertIn(phrase, inventory)
+        for text in (heating, inventory):
+            self.assertNotIn("Values with no SemReg element yet stay native", text)
         self.assertNotIn("LOCKED_" + "NOT_EXPOSED", inventory)
         self.assertNotIn("No promoted semantic fields", heating)
 

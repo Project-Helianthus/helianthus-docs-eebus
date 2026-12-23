@@ -52,9 +52,14 @@ are not that ordering.
 | room setpoint, zone n | Setpoint, scope `roomAirTemperature` (Configuration of Room Heating Temperature 1.0.0 scenario 1; read and write) | `thermal.setpoint.temperature_setpoint` | `resource.zone` | Celsius plus 273.15 is kelvin | `ZoneConfig.targetTempC` |
 | room mode, zone n | HVAC `currentOperationModeId` of the heating system function (Configuration of Room Heating System Function 1.0.0 scenario 1; read, and write when the device allows the change) | `thermal.mode.zone` | `resource.zone` | symbol | `ZoneConfig.operatingMode` |
 
-Values with no SemReg element yet stay native in the eebusreg namespace until
-QQ11 and QQ14 add their elements: hot-water mode, mode-changeable flags,
-gateway brand and vendor, and zone names.
+The hot-water mode has the SemReg element `thermal.mode.dhw` on
+`resource.domestic_hot_water`, and the driver publishes it from the current
+operation mode of the DHW system function (Monitoring of DHW System Function
+1.0.0 scenario 1): `auto`, `eco`, `manual`, `off`, `on`, `timed` or
+`vacation`. The mode-changeable flag is published as the read member
+`mode_changeable` of the `eebusreg` namespace, on the node of the entity that
+serves it. Gateway brand and vendor and zone names are read members of the same
+namespace.
 
 ## Native Selector Boundary
 

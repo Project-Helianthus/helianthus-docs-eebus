@@ -58,29 +58,33 @@ MARKERS = (
     "A consumption-limit write is active power.",
     "The only admitted charger write is allocated current.",
     "A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.",
-    "Amperes = the limit in watts / (active phases × measured phase voltage), rounded down to a whole ampere and clamped to the station's range.",
-    "A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts. The measured voltage is the mean of the active phases' measured voltages.",
+    "Amperes = the limit in watts / the sum of the phase voltages of the counted phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.",
+    "A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts.",
+    "The conversion takes the measured voltage that the charging station publishes for each counted phase.",
+    "A counted phase without a measured voltage takes 230 V, marked as declared (IEC 60038).",
+    "A nominal voltage is not a measured phase voltage.",
     "While a charging session is paused by the limit, the conversion uses the number of phases that carried current when that pause began.",
     "The remembered phase count holds only for the same charging session; a new session, or an EV seen drawing on more phases, goes back to the phases that carry current and, with none yet, to every phase with a measured voltage, so a restart above the limit lasts at most one conversion cycle.",
     "Example: a single-phase EV on a station that measures 230 V on three phases is paused by a 1000 W limit; a limit raised to 3000 W in the same session gives 3000 / (1 × 230), rounded down to 13 A.",
     "While a consumption limit is effective, the allocated current is recomputed from each new measurement of phase current, measured voltage or configured current.",
     "While any phase carries current, every phase that has carried current since the EV connected also counts as active, so a phase that stops and later resumes is counted before it resumes.",
     "Where the charging station publishes no connection state, those phases are counted from the moment the consumption limit became effective.",
-    "The measured phase voltage is the phase voltage the charging station publishes, when that resource publishes one.",
-    "When the charging station publishes no phase voltage, the measured phase voltage is the measured AC phase voltage of another promoted resource of the same installation, an inverter AC side or a meter.",
-    "Site and electrical relations select that resource when they exist.",
-    "When the installation has exactly one other promoted source of AC phase voltage, that source is used.",
-    "When more than one other promoted source publishes an AC phase voltage and no site or electrical relation selects one, the write is answered with a negative acknowledgement that names the missing measured voltage.",
-    "From that other source, the measured voltage is the mean of the voltages it publishes on the charger's active phases, matched by phase.",
-    "When the voltage source publishes no voltage on one of the charger's active phases, the write is answered with a negative acknowledgement that names the missing measured voltage.",
-    "A nominal voltage is not a measured phase voltage.",
-    "The station's range runs from 6 A to the station's configured current. A result below 6 A pauses charging: allocated current 0 A.",
-    "A limit whose inputs are not published (measured voltage, phase current or configured current) is answered with a negative acknowledgement that names the missing input.",
-    "When neither source publishes a phase voltage, the write is answered with a negative acknowledgement that names the missing measured voltage.",
+    "The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the counted phases, otherwise 6 A (IEC 61851-1 Annex A).",
+    "A result below the lowest current pauses charging: allocated current 0 A.",
+    "A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when no phase can be counted.",
     "Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.",
-    "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current. The failsafe values are pre-configured to 4200 W and 2 hours, stored, and may be changed by the Energy Guard.",
+    "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current.",
     "Unit conversion is display-only. The watt-to-ampere computation of a consumption limit is a control rule, not a unit conversion.",
-    "A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0; the failsafe production limit is pre-configured to the upper bound of `pv.limit.active_power` in the PV pack, which restricts nothing, and the failsafe duration minimum to 2 hours.",
+    "A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0.",
+    "Both limitation use cases of a charger or an inverter also need a failsafe limit from one of the sources under [Failsafe values](#failsafe-values).",
+    "It comes from the first of these sources that the resource has: 1. the failsafe limit that the device publishes; 2. the nominal maximum that the device publishes; 3. for a charger, its configured current on its connector phases at the declared 230 V (IEC 60038); 4. the flag `-eebus-power-limit-fallbacks`, with entries of the form `direction:watts:resource`.",
+    "Without any of these sources the resource does not announce the limitation use case, and the loss names the missing value and the flag.",
+    "A failsafe value that the Energy Guard writes is stored and takes the place of the source.",
+    "A stored value does not stand in for a missing source.",
+    "The failsafe duration minimum starts at 2 hours; a duration that the device publishes within 2 to 24 hours takes its place.",
+    "The driver serves a vehicle as an EV entity nested under its EVSE, with the actor EV.",
+    "The communication standard is published as `iec61851` for IEC 61851, `iso15118-2ed1` for ISO 15118-2 and `iso15118-2ed2` for ISO 15118-20.",
+    "A vehicle that communicates by ISO 15118-2 or ISO 15118-20 stays announced.",
     "An EV actor is announced when the SemReg elements its use case requires are present.",
     "The node presents the EV actor of each charging use case wherever SemReg has its elements.",
     "Overload protection, self-consumption during charging, and charging electricity measurement name the actor EV.",
@@ -95,12 +99,12 @@ MARKERS = (
     "Inverter apparent power, inverter reactive power and line-to-line voltage are admitted.",
     "The admitted charger operation is `evse.operation.set_allocated_current`.",
     "Canonical units are SI.",
-    "or applies a watt limit without the measured voltage and active phases,",
+    "or applies a watt limit without the measured or declared phase voltages and the counted phases,",
     "No semantic element is added.",
     "No contract version is raised.",
     "Proven. Discovery follows SHIP 1.0.1 §7, and the SPINE device type follows SPINE Resource Specification 1.3.0 Table 353 or SPINE Protocol Specification 1.3.0 §7.1.1.1.",
     "Hypothesis. The actor selection and the announcement rule are this candidate.",
-    "Unknown. The mandatory elements of each use case are not enumerated on this page.",
+    "Unknown. The mandatory elements of the use cases other than the vehicle use cases are not enumerated on this page.",
     "None of these classes is a device qualification.",
 )
 STALE = (
@@ -128,6 +132,10 @@ STALE = (
     "The mean of that other source is the mean of the phases it publishes.",
     "so the watt limit holds when the other phases resume.",
     "when no phase carries current, every phase with a measured voltage counts.",
+    "4200 W",
+    "another promoted resource",
+    "the upper bound of `pv.limit.active_power`",
+    "A limit whose inputs are not published",
 )
 VECTOR_ROWS = (
     ("heating_resource", "published"),
@@ -159,9 +167,16 @@ VECTOR_ROWS = (
     ("evse_monitored_unit", "taken"),
     ("watt_limit_as_current", "converted"),
     ("watt_limit_below_minimum", "paused"),
-    ("watt_limit_without_voltage", "refused"),
+    ("watt_limit_without_voltage", "converted"),
+    ("watt_limit_without_countable_phase", "refused"),
     ("watt_limit_paused_single_phase", "converted"),
     ("production_limit_write", "applied"),
+    ("failsafe_from_device", "device"),
+    ("failsafe_from_nominal_maximum", "nominal_maximum"),
+    ("failsafe_from_configured_current", "configured_current"),
+    ("failsafe_from_fallback_flag", "fallback_flag"),
+    ("failsafe_without_source", "not_announced"),
+    ("production_failsafe_without_source", "not_announced"),
 )
 RESOURCE_FIELDS = (
     "family",
@@ -197,11 +212,26 @@ WRITE_FIELDS = (
     "unit",
     "admitted",
     "converted",
-    "voltage_source",
-    "active_phase_voltages_published",
-    "phase_current_published",
-    "configured_current_published",
+    "single_connector",
+    "countable_phase",
     "below_minimum",
+)
+CONVERSION_FIELDS = (
+    "limit_w",
+    "phase_currents",
+    "phase_voltages",
+    "configured_current",
+    "minimum_current",
+    "paused_phases",
+    "same_session",
+)
+FAILSAFE_FIELDS = (
+    "direction",
+    "device_failsafe_w",
+    "nominal_maximum_w",
+    "configured_current_a",
+    "connector_phases",
+    "fallback_w",
 )
 ANNOUNCEMENT_FIELDS = (
     "use_case",
@@ -282,10 +312,8 @@ def write_record(**overrides: object) -> dict[str, object]:
         "unit": "W",
         "admitted": True,
         "converted": False,
-        "voltage_source": "station",
-        "active_phase_voltages_published": True,
-        "phase_current_published": True,
-        "configured_current_published": True,
+        "single_connector": True,
+        "countable_phase": True,
         "below_minimum": False,
     }
     record.update(overrides)
@@ -348,6 +376,8 @@ class OutputPublicationTest(unittest.TestCase):
         self.assertEqual(repository_policy.ISSUE186_SHIP_KEY_FIELDS, SHIP_FIELDS)
         self.assertEqual(repository_policy.ISSUE186_ACTOR_KEY_FIELDS, ACTOR_FIELDS)
         self.assertEqual(repository_policy.ISSUE186_WRITE_KEY_FIELDS, WRITE_FIELDS)
+        self.assertEqual(repository_policy.ISSUE186_CONVERSION_KEY_FIELDS, CONVERSION_FIELDS)
+        self.assertEqual(repository_policy.ISSUE186_FAILSAFE_KEY_FIELDS, FAILSAFE_FIELDS)
         self.assertEqual(
             repository_policy.ISSUE186_ANNOUNCEMENT_KEY_FIELDS,
             ANNOUNCEMENT_FIELDS,
@@ -584,20 +614,19 @@ class OutputPublicationTest(unittest.TestCase):
         )
 
     def test_write_identity_varies_each_field(self) -> None:
-        """Write fields: limit_kind, operation, unit, admitted, converted, voltage_source, active_phase_voltages_published, phase_current_published, configured_current_published, below_minimum.
+        """Write fields: limit_kind, operation, unit, admitted, converted, single_connector, countable_phase, below_minimum.
 
         limit_kind: a consumption write through the production operation is rejected.
-        operation: a system-export write is rejected; allocated current converts a watt limit.
+        operation: a system-export write is rejected.
         unit: amperes are rejected.
         admitted: false is not applied.
         converted: a display unit conversion is rejected.
-        voltage_source: an empty source refuses the watt limit; the installation source converts it.
-        active_phase_voltages_published: false refuses the watt limit and names measured voltage.
-        phase_current_published: false refuses the watt limit and names phase current.
-        configured_current_published: false refuses the watt limit and names configured current.
-        below_minimum: true pauses a complete watt limit at allocated current 0 A.
+        single_connector: false refuses the watt limit and names the connector relation.
+        countable_phase: false refuses the watt limit and names the active phases.
+        below_minimum: true pauses a watt limit at allocated current 0 A.
         """
         outcome = repository_policy.write_mapping_outcome
+        missing = repository_policy.consumption_missing_input
         base = write_record()
         self.assertEqual(outcome(base), "applied")
         assert_key_changes(
@@ -610,10 +639,8 @@ class OutputPublicationTest(unittest.TestCase):
                 "unit": "A",
                 "admitted": False,
                 "converted": True,
-                "voltage_source": "",
-                "active_phase_voltages_published": False,
-                "phase_current_published": False,
-                "configured_current_published": False,
+                "single_connector": False,
+                "countable_phase": False,
                 "below_minimum": True,
             },
         )
@@ -622,12 +649,24 @@ class OutputPublicationTest(unittest.TestCase):
         self.assertEqual(outcome(write_record(unit="A")), "rejected")
         self.assertEqual(outcome(write_record(admitted=False)), "not_applied")
         self.assertEqual(outcome(write_record(converted=True)), "rejected")
-        self.assertEqual(outcome(write_record(voltage_source="")), "applied")
-        self.assertEqual(outcome(write_record(active_phase_voltages_published=False)), "applied")
-        self.assertEqual(outcome(write_record(phase_current_published=False)), "applied")
-        self.assertEqual(outcome(write_record(configured_current_published=False)), "applied")
+        self.assertEqual(outcome(write_record(single_connector=False)), "applied")
+        self.assertEqual(outcome(write_record(countable_phase=False)), "applied")
         self.assertEqual(outcome(write_record(below_minimum=True)), "applied")
-        self.assertEqual(outcome(self._consumption()), "converted")
+
+        station = self._consumption()
+        self.assertEqual(outcome(station), "converted")
+        self.assertEqual(missing(station), "")
+        no_connector = self._consumption(single_connector=False)
+        self.assertEqual(outcome(no_connector), "refused")
+        self.assertEqual(missing(no_connector), "evse.relation.evse_connector")
+        no_phase = self._consumption(countable_phase=False, below_minimum=True)
+        self.assertEqual(outcome(no_phase), "refused")
+        self.assertEqual(missing(no_phase), "active_phases")
+        self.assertEqual(outcome(self._consumption(below_minimum=True)), "paused")
+        self.assertEqual(outcome(self._consumption(operation="active power")), "rejected")
+        self.assertEqual(outcome(self._consumption(unit="A")), "rejected")
+        self.assertEqual(outcome(self._consumption(admitted=False)), "not_applied")
+        self.assertEqual(outcome(self._consumption(converted=True)), "rejected")
 
     def _consumption(self, **overrides: object) -> dict[str, object]:
         record = write_record(
@@ -637,69 +676,130 @@ class OutputPublicationTest(unittest.TestCase):
         record.update(overrides)
         return record
 
-    def test_consumption_limit_varies_voltage_phases_and_range(self) -> None:
-        """Consumption inputs: voltage_source, phase_current_published, configured_current_published, below_minimum.
-
-        voltage_source station: the charging station's phase voltage converts the limit.
-        voltage_source installation: the one other promoted AC source converts the limit.
-        voltage_source empty, nominal, or several: the write is refused and names measured voltage.
-        active_phase_voltages_published false: a source without a voltage on one of the charger's active phases refuses and names measured voltage.
-        phase_current_published false: the write is refused and names phase current.
-        configured_current_published false: the write is refused and names configured current.
-        below_minimum true: a complete limit pauses; a missing voltage still refuses.
-        """
-        outcome = repository_policy.write_mapping_outcome
-        missing = repository_policy.consumption_missing_input
-        station = self._consumption()
-        installation = self._consumption(voltage_source="installation")
-        self.assertEqual(outcome(station), "converted")
-        self.assertEqual(missing(station), "")
-        self.assertEqual(outcome(installation), "converted")
-        self.assertEqual(missing(installation), "")
-        self.assertEqual(outcome(self._consumption(below_minimum=True, voltage_source="installation")), "paused")
-        absent = self._consumption(voltage_source="")
-        nominal = self._consumption(voltage_source="nominal")
-        self.assertEqual(outcome(absent), "refused")
-        self.assertEqual(missing(absent), "measured_voltage")
-        self.assertEqual(outcome(nominal), "refused")
-        self.assertEqual(missing(nominal), "measured_voltage")
-        unmatched = self._consumption(voltage_source="installation", active_phase_voltages_published=False)
-        self.assertEqual(outcome(unmatched), "refused")
-        self.assertEqual(missing(unmatched), "measured_voltage")
-        unmatched_station = self._consumption(active_phase_voltages_published=False)
-        self.assertEqual(outcome(unmatched_station), "refused")
-        self.assertEqual(missing(unmatched_station), "measured_voltage")
-        several = self._consumption(voltage_source="several")
-        self.assertEqual(outcome(several), "refused")
-        self.assertEqual(missing(several), "measured_voltage")
-        no_phase = self._consumption(phase_current_published=False, voltage_source="installation")
-        self.assertEqual(outcome(no_phase), "refused")
-        self.assertEqual(missing(no_phase), "phase_current")
-        no_configured = self._consumption(configured_current_published=False)
-        self.assertEqual(outcome(no_configured), "refused")
-        self.assertEqual(missing(no_configured), "configured_current")
-        self.assertEqual(outcome(self._consumption(below_minimum=True)), "paused")
-        self.assertEqual(missing(self._consumption(below_minimum=True)), "")
-        self.assertEqual(outcome(self._consumption(below_minimum=True, voltage_source="")), "refused")
-        self.assertEqual(outcome(self._consumption(operation="active power")), "rejected")
-        self.assertEqual(outcome(self._consumption(unit="A")), "rejected")
-        self.assertEqual(outcome(self._consumption(admitted=False)), "not_applied")
-        self.assertEqual(outcome(self._consumption(converted=True)), "rejected")
-        both_missing = self._consumption(voltage_source="", phase_current_published=False)
-        self.assertEqual(missing(both_missing), "measured_voltage")
-
-    def _paused(self, **overrides: object) -> dict[str, object]:
+    def _conversion(self, **overrides: object) -> dict[str, object]:
         record: dict[str, object] = {
             "limit_w": 3000,
             "phase_currents": (0, 0, 0),
             "phase_voltages": (230, 230, 230),
-            "measured_voltage": 230,
             "configured_current": 16,
-            "paused_phase_count": 1,
+            "minimum_current": None,
+            "paused_phases": (),
             "same_session": True,
         }
         record.update(overrides)
         return record
+
+    def test_conversion_identity_varies_each_field(self) -> None:
+        """Conversion fields: limit_w, phase_currents, phase_voltages, configured_current, minimum_current, paused_phases, same_session.
+
+        limit_w: a conversion that ignores the limit keeps 13 A at 6000 W.
+        phase_currents: one that ignores carrying phases keeps the remembered phase.
+        phase_voltages: one that always declares 230 V keeps 13 A at 200 V.
+        configured_current: one without the cap returns 26 A instead of 10 A.
+        minimum_current: one with a fixed 6 A floor keeps 13 A above a 14 A minimum.
+        paused_phases: one that forgets the pause counts three phases.
+        same_session: one that keeps the memory across sessions counts one phase.
+        """
+        amperes = repository_policy.consumption_allocated_current
+        base = self._conversion(paused_phases=(0,))
+        self.assertEqual(amperes(base), 13)
+        assert_key_changes(
+            self,
+            repository_policy.consumption_conversion_key,
+            base,
+            {
+                "limit_w": 6000,
+                "phase_currents": (10, 10, 10),
+                "phase_voltages": (200, 230, 230),
+                "configured_current": 10,
+                "minimum_current": 14,
+                "paused_phases": (),
+                "same_session": False,
+            },
+        )
+        for field, value, expected in (
+            ("limit_w", 6000, 16),
+            ("phase_currents", (10, 10, 10), 0),
+            ("phase_voltages", (200, 230, 230), 15),
+            ("configured_current", 10, 10),
+            ("minimum_current", 14, 0),
+            ("paused_phases", (), 0),
+            ("same_session", False, 0),
+        ):
+            with self.subTest(field=field):
+                self.assertEqual(amperes({**base, field: value}), expected)
+        uncapped = self._conversion(limit_w=6000, paused_phases=(0,), configured_current=None)
+        self.assertEqual(amperes(uncapped), 26)
+
+    def test_limit_without_measured_voltage_takes_declared_230_volts(self) -> None:
+        amperes = repository_policy.consumption_allocated_current
+        outcome = repository_policy.consumption_conversion_outcome
+        provenance = repository_policy.consumption_voltage_provenance
+        measured = self._conversion(phase_currents=(10, 0, 0), phase_voltages=(240, 240, 240))
+        self.assertEqual((amperes(measured), provenance(measured)), (12, "measured"))
+        for reading in (None, 0):
+            with self.subTest(reading=reading):
+                record = self._conversion(phase_currents=(10, 0, 0), phase_voltages=(reading,) * 3)
+                self.assertEqual(outcome(record), "converted")
+                self.assertEqual((amperes(record), provenance(record)), (13, "declared"))
+        mixed = self._conversion(limit_w=6000, phase_currents=(10, 10, 0), phase_voltages=(200, None, None))
+        self.assertEqual((amperes(mixed), provenance(mixed)), (13, "declared"))
+        nothing = self._conversion(phase_voltages=(None, None, None))
+        self.assertEqual(outcome(nothing), "refused")
+        self.assertEqual(provenance(nothing), "")
+
+    def test_failsafe_source_identity_varies_each_field(self) -> None:
+        """Failsafe fields: direction, device_failsafe_w, nominal_maximum_w, configured_current_a, connector_phases, fallback_w.
+
+        direction: an order that gives an inverter the configured current is caught.
+        device_failsafe_w: an order that skips the device value is caught.
+        nominal_maximum_w: an order that skips the nominal maximum is caught.
+        configured_current_a: an order that skips the configured current is caught.
+        connector_phases: a configured current counted without phases is caught.
+        fallback_w: an order that skips the flag, or invents a value, is caught.
+        """
+        outcome = repository_policy.failsafe_source_outcome
+        watts = repository_policy.failsafe_source_watts
+        full: dict[str, object] = {
+            "direction": "consumption",
+            "device_failsafe_w": 5000,
+            "nominal_maximum_w": 11000,
+            "configured_current_a": 16,
+            "connector_phases": 3,
+            "fallback_w": 3000,
+        }
+        assert_key_changes(
+            self,
+            repository_policy.failsafe_source_key,
+            full,
+            {
+                "direction": "production",
+                "device_failsafe_w": None,
+                "nominal_maximum_w": None,
+                "configured_current_a": None,
+                "connector_phases": 0,
+                "fallback_w": None,
+            },
+        )
+        record = dict(full)
+        for removed, origin, value in (
+            (None, "device", 5000),
+            ("device_failsafe_w", "nominal_maximum", 11000),
+            ("nominal_maximum_w", "configured_current", 11040),
+            ("configured_current_a", "fallback_flag", 3000),
+            ("fallback_w", "not_announced", None),
+        ):
+            if removed:
+                record[removed] = None
+            with self.subTest(origin=origin):
+                self.assertEqual((outcome(record), watts(record)), (origin, value))
+        charger = {**full, "device_failsafe_w": None, "nominal_maximum_w": None}
+        self.assertEqual(outcome({**charger, "direction": "production"}), "fallback_flag")
+        self.assertEqual(outcome({**charger, "connector_phases": 0}), "fallback_flag")
+        self.assertEqual(watts({**charger, "connector_phases": 1}), 3680)
+
+    def _paused(self, **overrides: object) -> dict[str, object]:
+        return self._conversion(**{"paused_phases": (0,), **overrides})
 
     def test_paused_single_phase_session_keeps_its_phase_count(self) -> None:
         """A single-phase EV paused by a 1000 W limit restarts when the limit allows it.
@@ -713,7 +813,7 @@ class OutputPublicationTest(unittest.TestCase):
         phases = repository_policy.consumption_active_phase_count
         amperes = repository_policy.consumption_allocated_current
         outcome = repository_policy.consumption_conversion_outcome
-        pause = self._paused(limit_w=1000, phase_currents=(10, 0, 0), paused_phase_count=0)
+        pause = self._paused(limit_w=1000, phase_currents=(10, 0, 0), paused_phases=())
         self.assertEqual(phases(pause), 1)
         self.assertEqual(amperes(pause), 0)
         self.assertEqual(outcome(pause), "paused")
@@ -725,7 +825,7 @@ class OutputPublicationTest(unittest.TestCase):
         self.assertEqual(phases(new_session), 3)
         self.assertEqual(amperes(new_session), 0)
         self.assertEqual(outcome(new_session), "paused")
-        nothing_remembered = self._paused(paused_phase_count=0)
+        nothing_remembered = self._paused(paused_phases=())
         self.assertEqual(phases(nothing_remembered), 3)
         self.assertEqual(outcome(nothing_remembered), "paused")
         more_phases = self._paused(phase_currents=(13, 13, 13))
@@ -733,6 +833,24 @@ class OutputPublicationTest(unittest.TestCase):
         self.assertEqual(amperes(more_phases), 0)
         clamped = self._paused(limit_w=7000)
         self.assertEqual(amperes(clamped), 16)
+
+    def test_vehicle_section_lists_the_served_use_cases_and_standards(self) -> None:
+        section = PAGE.read_text(encoding="utf-8").split("## Vehicle\n", 1)[1].split("\n## ", 1)[0]
+        for use_case, version in (
+            ("EV Commissioning and Configuration", "1.0.1"),
+            ("EV Charging Electricity Measurement", "1.0.1"),
+            ("EV State of Charge", "1.0.0 RC1"),
+            ("Overload Protection by EV Charging Current Curtailment", "1.0.1"),
+            ("Optimization of Self-Consumption During EV Charging", "1.0.1"),
+            ("Coordinated EV Charging", "1.0.1"),
+        ):
+            self.assertIn(f"| {use_case} | {version} | 1 ", section)
+        for standard, wire in (
+            ("IEC 61851", "iec61851"),
+            ("ISO 15118-2", "iso15118-2ed1"),
+            ("ISO 15118-20", "iso15118-2ed2"),
+        ):
+            self.assertIn(f"`{wire}` for {standard}", section)
 
     def test_announcement_identity_varies_each_field(self) -> None:
         """Announcement fields: use_case, device_type_permitted, device_type, missing_elements, device_actor, allocated_current_admitted, host_accepts_limits, overlapping.

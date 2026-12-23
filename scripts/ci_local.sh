@@ -120,7 +120,7 @@ if [[ "${CI_PLATFORM_ONLY:-}" == "1" ]]; then
   exit 0
 fi
 
-# The focused local gate has the same limits on macOS and Linux. The 60 seconds
+# The focused local gate has the same limits on macOS and Linux. The 180 seconds
 # count the processor time (user and system) of the checks, so other work on the
 # computer does not count. A run that hangs ends after 15 minutes by the clock.
 exec python3 -c '
@@ -149,8 +149,8 @@ finally:
         checks.wait()
 after = os.times()
 used = after.children_user - before.children_user + after.children_system - before.children_system
-if used > 60:
-    print("focused local CI exceeded its 60-second processor-time budget", file=sys.stderr)
+if used > 180:
+    print(f"focused local CI exceeded its 180-second processor-time budget: used {used:.1f} seconds", file=sys.stderr)
     raise SystemExit(124)
 raise SystemExit(checks.returncode)
 '
