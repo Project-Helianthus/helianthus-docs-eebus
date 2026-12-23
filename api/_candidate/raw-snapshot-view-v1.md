@@ -24,9 +24,10 @@ reference and does not assert deployed runtime behavior. A later normalized API
 manifest must either match this candidate or falsify it before publication.
 
 The issue-68 [raw operator and shareable redaction amendment](msp-068-raw-operator-redaction-amendment.md)
-corrects the authorized local MCP boundary without changing this candidate's
-historical public Go API inventory. The amendment retains the one initial MCP
-`eebus.v1.*` namespace and introduces neither a v2 nor an alias.
+sets the authorized local boundary without changing this candidate's
+historical public Go API inventory. The amendment applies to the runtime reads
+of the one driver namespace `eebusreg` and introduces neither a v2 nor an
+alias.
 
 ## Boundary
 

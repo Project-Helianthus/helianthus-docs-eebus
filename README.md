@@ -79,9 +79,9 @@ repository policy validator.
 
 ## Gateway integration
 
-The gateway's eeBUS runtime integration exists. Its MCP contract page remains
-published as a candidate until [follow-up #174](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/174)
-promotes it. See the [API landing page](api/README.md) for publication status.
+The gateway's eeBUS runtime integration exists. The page that describes the
+eeBUS driver methods remains published as a candidate. See the
+[API landing page](api/README.md) for publication status.
 These navigation notes make no native protocol qualification or stable pre-1.0
 compatibility claim; other candidate amendments retain their existing status.
 

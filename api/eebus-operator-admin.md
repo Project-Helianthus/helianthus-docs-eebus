@@ -21,10 +21,12 @@ see [eeBUS Northbound External-Integrator Boundary](./eebus-northbound-integrato
 It does not promote the protocol repository's candidate documents or define
 pairing actions.
 
-`eebus_v1_*` remains the only eeBUS MCP namespace. It stays read-only. There is
-no v2 namespace, compatibility alias, public pairing tool, GraphQL mutation, or
-Portal-private copy of raw protocol truth. Operator mutations use the
-gateway-owned typed API defined by the canonical protocol contract.
+`eebusreg` is the only eeBUS driver namespace. eeBUS has no MCP tool family of
+its own: MCP and GraphQL reach the driver members through the generic driver
+call, as the [eeBUS driver methods page](./_candidate/msp-06-eebus-mcp-v1.md)
+describes. There is no v2 namespace, compatibility alias, or Portal-private copy
+of raw protocol truth. Operator mutations use the gateway-owned typed API
+defined by the canonical protocol contract.
 
 ## Shared Ownership Boundary
 

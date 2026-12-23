@@ -227,18 +227,6 @@
     },
     {
       "path": "scripts/validate_repository_policy.py",
-      "symbol": "_issue_68_machine_contract_errors",
-      "rule": "C901",
-      "count": 36
-    },
-    {
-      "path": "scripts/validate_repository_policy.py",
-      "symbol": "_issue_68_machine_contract_errors",
-      "rule": "PLR0915",
-      "count": 108
-    },
-    {
-      "path": "scripts/validate_repository_policy.py",
       "symbol": "_issue_98_json_schema_errors",
       "rule": "C901",
       "count": 47
@@ -494,12 +482,6 @@
       "symbol": "FakeRunner.__call__",
       "rule": "C901",
       "count": 20
-    },
-    {
-      "path": "tests/test_msp_06_mcp_wire_contract.py",
-      "symbol": "canonicalize_jcs_subset",
-      "rule": "C901",
-      "count": 11
     },
     {
       "path": "tests/test_msp_docs_e2_red.py",

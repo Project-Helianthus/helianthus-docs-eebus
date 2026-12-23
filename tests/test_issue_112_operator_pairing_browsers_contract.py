@@ -54,10 +54,10 @@ class PostM9OperatorContractTest(unittest.TestCase):
         _, body = read_markdown(ARCH)
         normalized = " ".join(body.split())
         required = (
-            "stable raw MCP namespace remains exactly `eebus.v1.*`",
+            "eeBUS driver namespace is exactly `eebusreg`",
             "No `eebus.v2.*`",
-            "Stable raw MCP stays read-only",
-            "`eebus.v1.*` is a host operator inspection surface",
+            "they never substitute a driver method call",
+            "The driver namespace is a host operator surface",
             "not an anonymous, semantic, or public Internet API",
             "Gateway typed operator boundary",
             "Direct trust-store access",

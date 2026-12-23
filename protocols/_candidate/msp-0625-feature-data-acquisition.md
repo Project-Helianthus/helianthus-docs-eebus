@@ -128,7 +128,7 @@ cannot satisfy it or mint a current read token.
 ## Full READ
 
 A READ request contains exactly one function and no selector or filter. A
-bounded `features.data.get` call may contain 1 through 16 exact targets. Each
+bounded `features_data_get` call may contain 1 through 16 exact targets. Each
 target gets an independent correlated round trip and result. Ordering in the
 response equals request order. The machine contract binds every request,
 successful observation, and per-target failure to `ReadFeatureTargetV1`, whose
@@ -452,7 +452,7 @@ time of the message that brought it. Without a stored value it answers a
 retriable `not_found`. A notification that could not be read as typed data
 answers `decode_error`.
 
-This route is separate from the explicit raw `features.data.get` operation,
+This route is separate from the explicit raw `features_data_get` operation,
 which keeps performing full READs. A notification neither satisfies nor
 suppresses a raw READ. A notification mints and publishes no read token. A
 feature-data READ requested through the raw operation remains a live

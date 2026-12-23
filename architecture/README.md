@@ -96,8 +96,8 @@ Unimplemented reference material is candidate-only; stable navigation, search,
 sitemap, versioned bundles, and release bundles omit it.
 
 Identity and discovery changes do not add a semantic projection. Shareable
-runtime evidence remains raw, redacted, and available through the `eebus.v1`
-closed read-only tool family. Policy configuration has no representation as
+runtime evidence remains raw, redacted, and available through the runtime reads
+of the eeBUS driver namespace `eebusreg`. Policy configuration has no representation as
 observed service, session, topology, pairing, or semantic state.
 
 ## M4.5 Roadmap

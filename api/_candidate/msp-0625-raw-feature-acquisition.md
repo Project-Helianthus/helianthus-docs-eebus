@@ -7,7 +7,7 @@ claim_status: "evidence-backed"
 source_class: "derived_inference"
 evidence_ids: "EV-20260711-001,EV-20260726-001"
 hypothesis_status: "draft"
-falsifier: "Contract, fake-peer, race, crash-injection, authorization, or live tests require a different five-tool shape, scope split, durable mutation state, or zero-contact public denial."
+falsifier: "Contract, fake-peer, race, crash-injection, authorization, or live tests require a different five-method shape, scope split, durable mutation state, or zero-contact public denial."
 candidate_output: "true"
 stable_navigation: "false"
 search: "false"
@@ -17,7 +17,7 @@ release_bundle: "false"
 candidate_output_path: "api/_candidate/msp-0625-raw-feature-acquisition.md"
 ---
 
-# Candidate M6.25 Raw Feature MCP Contract
+# Candidate M6.25 Raw Feature Method Contract
 
 ## Additive API Boundary
 
@@ -33,9 +33,10 @@ is corrected for native targets and final runtime admission by
 [issue 84](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/84),
 then corrected for canonical full-READ request payload admission by
 [issue 86](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/86).
-It adds raw typed feature-data acquisition to the unreleased `eebus.v1`
-namespace. It does not modify or reclassify the nine M6 read-only tools or
-their raw/redacted profiles.
+It adds raw typed feature-data acquisition as five methods of the eeBUS driver
+namespace `eebusreg`. How they are called is on the
+[eeBUS driver methods page](msp-06-eebus-mcp-v1.md#calling-a-method). It does not
+modify or reclassify the nine runtime reads or their raw/redacted profiles.
 
 The owning protocol, architecture, and provenance pages are
 [msp-0625-feature-data-acquisition.md](../../protocols/_candidate/msp-0625-feature-data-acquisition.md),
@@ -45,41 +46,42 @@ and
 The closed machine contract is
 [helianthus.eebus.mcp.v1.raw-feature.schema.json](msp-0625/helianthus.eebus.mcp.v1.raw-feature.schema.json).
 
-This page is candidate-only. It asserts no deployed tool, successful live
+This page is candidate-only. It asserts no deployed method, successful live
 READ/WRITE, semantic fact, or consumer availability.
 
-## Exact Tool Inventory
+## Exact Method Inventory
 
-The new suffix set is exactly:
+The method set is exactly:
 
 ```json
-["features.get","features.data.get","features.data.set","mutations.get","mutations.rollback"]
+["features_get","features_data_get","features_data_set","mutations_get","mutations_rollback"]
 ```
 
-| Tool | Required scope | Remote contact | Request | Data |
+| Method | Required scope | Remote contact | Request | Data |
 | --- | --- | --- | --- | --- |
-| `eebus.v1.features.get` | `eebus.raw.read` | no; topology/runtime view only | `FeaturesGetRequestV1` | `FeaturesGetDataV1` |
-| `eebus.v1.features.data.get` | `eebus.raw.read` | yes; full READ | `FeatureDataGetRequestV1` | `FeatureDataGetDataV1` |
-| `eebus.v1.features.data.set` | `eebus.raw.write` | yes; guarded full WRITE | `FeatureDataSetRequestV1` | `MutationV1` |
-| `eebus.v1.mutations.get` | `eebus.raw.read` | no; durable coordinator view | `MutationGetRequestV1` | `MutationV1` |
-| `eebus.v1.mutations.rollback` | `eebus.raw.write` | conditional; guarded rollback path | `MutationRollbackRequestV1` | `MutationV1` |
+| `features_get` | `eebus.raw.read` | no; topology/runtime view only | `FeaturesGetRequestV1` | `FeaturesGetDataV1` |
+| `features_data_get` | `eebus.raw.read` | yes; full READ | `FeatureDataGetRequestV1` | `FeatureDataGetDataV1` |
+| `features_data_set` | `eebus.raw.write` | yes; guarded full WRITE | `FeatureDataSetRequestV1` | `MutationV1` |
+| `mutations_get` | `eebus.raw.read` | no; durable coordinator view | `MutationGetRequestV1` | `MutationV1` |
+| `mutations_rollback` | `eebus.raw.write` | conditional; guarded rollback path | `MutationRollbackRequestV1` | `MutationV1` |
 
 There is no v2, alias, legacy name, generic command endpoint, or second
-namespace. `candidate_ref`, partial operations, selectors, `filterDelete`,
+namespace. The `meta.tool` field of the envelope holds an operation identifier of
+this contract, not the name of a callable tool.
+`candidate_ref`, partial operations, selectors, `filterDelete`,
 invoke, GraphQL, Portal, Home Assistant, semantic promotion, v2, aliases, and
 legacy compatibility are out of scope.
 
 ## Boundary And Authorization
 
-All five tools exist only on the owner-authorized `AF_UNIX` raw surface with
-`mask_tier=raw`. Tool scope is fixed by the table and cannot be selected by a
+All five methods are served only to the owner-authorized `AF_UNIX` raw boundary
+with `mask_tier=raw`. Method scope is fixed by the table and cannot be selected by a
 request field, header, query parameter, reference, principal label, or
 payload.
 
-The public/LAN MCP boundary exposes none of the five tools. A public call using
-one of the names fails as `permission_denied` after JSON-RPC/tool shape and
-boundary/scope checks but before provider lookup, `EEBusCommandRouter`,
-the selected raw runtime interface, the internal durable coordinator,
+An ordinary caller is served none of the five methods. Its well-formed call
+fails as `permission_denied` after the request shape and boundary checks but
+before provider lookup, the selected raw runtime interface, the internal durable coordinator,
 connection lookup, or remote contact. Contract tests require zero calls at
 each downstream boundary and zero frames.
 
@@ -179,7 +181,7 @@ designated fields.
 | `feature_type` | native SPINE feature type | Exact value copied unchanged from current topology, including casing. `Measurement` remains `Measurement`; lowercase `measurement` is invalid and is not an alias. |
 | `feature_role` | `client`, `server`, or `special` | Native role; no lossy substitution. |
 | `function` | non-empty string | Exact typed function name. |
-| `operation` | `READ` or `WRITE` | Must match the tool and possible-operation gate. |
+| `operation` | `READ` or `WRITE` | Must match the method and possible-operation gate. |
 
 `RuntimeBindingV1` requires positive `runtime_epoch` and
 `connection_generation`. The server supplies this binding in results and
@@ -237,16 +239,15 @@ to issue the exact remote feature operations admitted above.
 Provisioning this source creates no second entity, no use case, and no public
 method. The local source is not a remote target and must not enter raw remote
 topology, semantic projection, GraphQL, or public/redacted evidence. It changes
-no candidate tool inventory or envelope field.
+no candidate method inventory or envelope field.
 
 ## Public-Redacted M6.25 Evidence Source
 
 The source-owned
 [public-redacted M6.25 evidence source](msp-0625/helianthus.eebus.m625.public-redacted-evidence.v1.schema.json)
 is a closed `normalized_evidence` payload for the later MSP-065 synchronized
-recorder. It is not a sixth MCP tool, a public transport, or a replacement for
-the owner-authorized raw envelope. The historical MSP-06 authority remains immutable
-and continues to validate historical service-only evidence.
+recorder. It is not a sixth method, a public transport, or a replacement for
+the owner-authorized raw envelope.
 
 The owner-local raw response is not the public source payload. A bounded
 redaction adapter selects only comparison-safe scalar observations and emits:
@@ -294,7 +295,7 @@ client, credential, refresh, or retry. It also introduces no GraphQL, Portal,
 Home Assistant, semantic-registry, command-routing, write, v2, alias, or
 consumer surface.
 
-## `features.get`
+## `features_get`
 
 The closed request is `FeaturesGetRequestV1 { target: FeatureLocatorV1 }`.
 The locator carries the operational identity and complete SPINE feature
@@ -304,10 +305,10 @@ identity or address value.
 The response returns `FeatureFunctionV1` with the exact target, optional
 description, full READ/WRITE possible operations, changeability, constraints,
 topology source, data timestamp, runtime binding, and deterministic hash.
-`features.get` may report topology/cache data; it does not perform a function
+`features_get` may report topology/cache data; it does not perform a function
 READ and does not mint a read token.
 
-## `features.data.get`
+## `features_data_get`
 
 The closed request is
 `FeatureDataGetRequestV1 { targets: ReadFeatureTargetV1[1..16], timeout_ms? }`.
@@ -357,8 +358,8 @@ substitution.
 ## Notified data read
 
 The runtime method `FeatureNotifiedDataGet` reads the last value that a
-subscribed partner notified. It is not a sixth tool. It takes the
-`features.data.get` read authorization and one `READ` target, and returns a
+subscribed partner notified. It is not a sixth method. It takes the
+`features_data_get` read authorization and one `READ` target, and returns a
 `ReadObservationV1` with:
 
 - source `live`;
@@ -372,7 +373,7 @@ Without a stored value the method answers a retriable `not_found`. The
 subscribed features and what clears a stored value are listed under
 [Inbound Subscription-Fed Values](../../protocols/_candidate/msp-0625-feature-data-acquisition.md#inbound-subscription-fed-values).
 
-## `features.data.set`
+## `features_data_set`
 
 Request shape, with the exact target intentionally represented by its type
 rather than a populated public example:
@@ -401,7 +402,7 @@ rollback shape, and maximum TTL; request data cannot create or widen a profile.
 
 ## `MutationLabProfileV1`
 
-`MutationLabProfileV1` is raw runtime configuration, not an MCP request or
+`MutationLabProfileV1` is raw runtime configuration, not a method request or
 response type:
 
 ```json
@@ -440,13 +441,13 @@ cannot widen them.
 The runtime accepts exactly one already-loaded profile matching `profile_id`,
 target, requested-value hash, rollback-value hash, safety evidence, and TTL.
 Zero or multiple matches fail closed. Disabled by absence is the production
-default. The profile does not add an MCP tool, public method on the read-only
+default. The profile does not add an MCP tool, driver method, public method on the read-only
 `Runtime`, GraphQL field, Portal model, Home Assistant entity, alias, or second
 namespace.
 
 The storage and loader contract is owned by the
 [architecture boundary](../../architecture/_candidate/msp-0625-raw-feature-command-path.md#owner-controlled-lab-profile-boundary).
-This API only receives one already-loaded immutable typed profile. MCP carries
+This API only receives one already-loaded immutable typed profile. A request carries
 only `constraints_override`; it cannot supply `MutationLabProfileV1`, change
 its hashes, choose a storage path, or persist it. Expiry blocks new forward
 writes but does not revoke an already-durable recovery or rollback obligation.
@@ -503,10 +504,10 @@ The coordinator may use `NoTransportHandoff` as zero-contact evidence only for
 that exact original or rollback dispatch. An untyped error, a missing typed
 error, or an unknown disposition is always classified conservatively as
 `TransportHandoffPossible`. This dependency evidence is internal input to the
-existing mutation FSM; it adds no field, enum, tool, or envelope variant to the
-candidate MCP machine contract.
+existing mutation FSM; it adds no field, enum, method, or envelope variant to the
+candidate machine contract.
 
-## `mutations.get`
+## `mutations_get`
 
 Request:
 
@@ -606,7 +607,7 @@ failed_no_contact
 rejected
 ```
 
-## `mutations.rollback`
+## `mutations_rollback`
 
 Request:
 
@@ -670,7 +671,7 @@ probe-expiry rollback, and recovery. A different writer receives
 type for that tool. A success has non-null typed `data` and `error=null`; a
 failure has `data=null` and non-null `ErrorV1`. Both-null and ordinary
 data-plus-error envelopes are invalid. The sole data-plus-error variant is
-`eebus.v1.features.data.get` with code `partial_result`, whose data retains
+`features_data_get` with code `partial_result`, whose data retains
 completed target results and per-target failures.
 
 The envelope echoes the typed closed request after successful decoding. If

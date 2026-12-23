@@ -30,7 +30,6 @@ class NamingContractTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         for name in (
             'architecture/naming-contract.json',
-            'api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json',
             'api/_candidate/raw-snapshot-view-v1.md',
         ):
             target = self.root / name
@@ -42,12 +41,9 @@ class NamingContractTests(unittest.TestCase):
     def test_contract(self):
         self.checker.validate()
 
-    def test_schema_rejects_old_key(self):
-        schema = self.root / 'api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json'
-        data = json.loads(schema.read_text())
-        properties = data['$defs']['OperatorSnapshotProfileV1']['properties']
-        properties['usecases'] = properties['use_cases']
-        schema.write_text(json.dumps(data))
+    def test_snapshot_view_rejects_old_key(self):
+        view = self.root / 'api/_candidate/raw-snapshot-view-v1.md'
+        view.write_text(view.read_text().replace('`use_cases`', '`usecases`'))
         with self.assertRaises(AssertionError):
             self.checker.validate(self.root)
 
@@ -158,12 +154,12 @@ class NamingContractTests(unittest.TestCase):
                 self.assertIn(missing, result.stderr)
 
     def test_missing_candidate_file_has_contract_diagnostic(self):
-        schema = self.root / 'api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json'
-        schema.rename(self.root / 'saved-schema.json')
+        view = self.root / 'api/_candidate/raw-snapshot-view-v1.md'
+        view.rename(self.root / 'saved-view.md')
         errors = self.checker.naming_contract_errors(self.root)
         self.assertEqual(errors, [
             'architecture/naming-contract.json: invalid naming contract: missing referenced file: '
-            'api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json'])
+            'api/_candidate/raw-snapshot-view-v1.md'])
 
     def test_missing_api_preserves_owner_domain_diagnostic(self):
         from tests.policy_test_support import materialize_policy_fixture, check_repository_result
@@ -179,12 +175,12 @@ class NamingContractTests(unittest.TestCase):
         from tests.policy_test_support import materialize_policy_fixture, check_repository_result
 
         root = materialize_policy_fixture(self.root / 'missing-candidate-fixture')
-        schema = root / 'api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json'
-        schema.rename(self.root / 'saved-schema.json')
+        view = root / 'api/_candidate/raw-snapshot-view-v1.md'
+        view.rename(self.root / 'saved-view.md')
         result = check_repository_result(root)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('invalid naming contract: missing referenced file', result.stderr)
-        self.assertIn('candidate machine artifact is missing', result.stderr)
+        self.assertIn('missing historical contract: api/_candidate/raw-snapshot-view-v1.md', result.stderr)
 
     def test_contract_errors_preserve_prior_early_return_decision(self):
         from tests import policy_test_support

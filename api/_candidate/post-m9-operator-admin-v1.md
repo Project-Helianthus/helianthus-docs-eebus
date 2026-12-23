@@ -25,8 +25,9 @@ Contract identity: `helianthus.eebus.operator-admin.v1`.
 
 This is the initial gateway-owned typed operator HTTP contract for Portal and
 Home Assistant. It is not MCP, GraphQL, a public Internet API, an eeBUS
-protocol claim, or a direct wrapper around the owner Unix socket. Stable MCP
-remains the single read-only `eebus.v1.*` namespace; no v2 or legacy alias is
+protocol claim, or a direct wrapper around the owner Unix socket. MCP and
+GraphQL reach the eeBUS driver namespace `eebusreg` through the generic driver
+call ([driver methods](msp-06-eebus-mcp-v1.md)); no v2 or legacy alias is
 defined here.
 
 The in-process adapter contract is additive and separate from the public
@@ -60,10 +61,9 @@ initialize reports `serverInfo.version=release_version`, and
 `gateway_build=build_id`. A mismatch is a packaging/startup defect, not a value
 that a consumer may reconcile or rewrite.
 
-This requirement does not add a field to a frozen stable `eebus.v1.*` tool and
-does not change its schema. It freezes the one BuildIdentity source/mapping
+This requirement does not add a field to any eeBUS driver method reply. It freezes the one BuildIdentity source/mapping
 across Portal health, MCP initialize `serverInfo.version`, and
-`runtime_state.meta`; the existing raw eeBUS MCP contract remains unchanged.
+`runtime_state.meta`; the eeBUS driver method contract remains unchanged.
 
 Process readiness, eeBUS driver readiness, and partner/session readiness are
 three independent dimensions. An eeBUS `DEGRADED` state does not rewrite

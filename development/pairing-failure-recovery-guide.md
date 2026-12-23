@@ -151,9 +151,9 @@ panels, the volatile active-action card, retry admission/deadline display,
 quarantine repair guidance, and connected-only lazy SPINE browsing. The
 participation source documents a hook without an implementation; do not claim
 its Portal apply controls work from this guide. Portal and HA remain clients of
-one typed operator boundary, without a second pairing state machine. Raw
-`eebus.v1.*` inspection stays read-only; no mutation namespace, GraphQL pairing
-field or generic HA PIN service is added. Keep transient PIN input only in the
+one typed operator boundary, without a second pairing state machine. The
+runtime reads of the eeBUS driver stay read-only; no separate mutation
+namespace, GraphQL pairing field or generic HA PIN service is added. Keep transient PIN input only in the
 active supported form and clear it on submit; never include it in diagnostics.
 
 For a support handoff, share only the sanitized category and permitted request

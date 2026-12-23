@@ -71,9 +71,6 @@ API_MACHINE_ARTIFACTS = {
     "api/_candidate/msp-055/helianthus-eebusreg-api-surface-v1-predicate.json",
     "api/_candidate/msp-055/helianthus-eebusreg-api-surface-v1.json",
     "api/_candidate/msp-055/verification.json",
-    "api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json",
-    "api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json",
-    "api/_candidate/msp-06/jcs-hash-vectors-v1.json",
     "api/_candidate/msp-0625/helianthus.eebus.mcp.v1.raw-feature.schema.json",
     "api/_candidate/msp-0625/helianthus.eebus.m625.public-redacted-evidence.v1.schema.json",
     "api/eebusruntime-v1/attestation.json",
@@ -96,11 +93,6 @@ API_MACHINE_ARTIFACTS = {
     "api/fixtures/v1/negative/unexported-declaration.json",
     "api/fixtures/v1/negative/unexported-receiver.json",
     "api/fixtures/v1/negative/unknown-field.json",
-}
-CANDIDATE_API_MACHINE_ARTIFACTS = {
-    "api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json",
-    "api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json",
-    "api/_candidate/msp-06/jcs-hash-vectors-v1.json",
 }
 MSP055_RETIRED_MANIFEST_SHA256 = (
     "c93492bd275b5e14d3c9e05da701730d" "6d34a197e0653e6b169d103418bfcc8c"
@@ -146,20 +138,6 @@ MSP055_ACTIVE_DIGESTS = {
     MSP055_ACTIVE_ATTESTATION_SHA256,
     MSP055_ACTIVE_VERIFICATION_SHA256,
 }
-MSP06_PROVENANCE_MACHINE_FINGERPRINTS = {
-    "api/_candidate/msp-06/jcs-hash-vectors-v1.json": {
-        "a" * 64,
-        "b55af27c4bd5f02ebeca8f901b84d2940b22e7bea7230e4d06f275d903bfdd72",
-        "fd16c106364021a01f7a014dbf9f6a2871051afc5eb7d313a5967f5346eb48f9",
-        "d091f9c83c091f79652fe8786375b3fe4ce0861a56f5bfbafedbe431877ff0e8",
-        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-        "bb80eb37329e0a7e980fe3638c9722c44ac3184f7488f20c28cf67ae0b5f4f96",
-        "1dd1b393e6cd221850141f0fb4aa66e050abab7cd8fd32abffc8c3e8135b9555",
-        "c88088abcd03a63a675b1b6886b67c9f44c4eff3e081fad3a7315dc8c4928ae9",
-        "8ddc952deff2bd36eade164c45b2799d0b46851086f40a0acb0116f985c33395",
-        "4ab875e3987cc60dd0fdc382a3d0063b86742bc2349be5831d96e3bf05b7918e",
-    },
-}
 ISSUE68_AMENDMENT_REL = Path(
     "api/_candidate/msp-068-raw-operator-redaction-amendment.md"
 )
@@ -188,12 +166,6 @@ ISSUE68_STABLE_PROTOCOL = Path("tests/fixtures/history/ship-spine-overview.txt")
 ISSUE68_STABLE_PROTOCOL_SHA256 = (
     "734c5668cd1937b088cbb12c7c4dd6b7"
     "8c0fc76cc76873dc2d49092aded65b3b"
-)
-ISSUE68_REDACTED_SCHEMA_REL = Path(
-    "api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json"
-)
-ISSUE68_RAW_SCHEMA_REL = Path(
-    "api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json"
 )
 ISSUE68_RAW_SNAPSHOT_REL = Path("api/_candidate/raw-snapshot-view-v1.md")
 ISSUE138_SUCCESSOR_REL = Path("api/_candidate/msp-138-native-runtime-exposure-v1.md")
@@ -564,7 +536,6 @@ ISSUE186_STALE_MARKERS = (
     "A limit whose inputs are not published",
 )
 ISSUE138_HISTORICAL_RELS = (
-    Path("api/_candidate/msp-06-eebus-mcp-v1.md"),
     Path("api/_candidate/raw-snapshot-view-v1.md"),
     Path("api/_candidate/msp-068-raw-operator-redaction-amendment.md"),
     Path("architecture/_candidate/ha-addon-runtime-wiring.md"),
@@ -573,31 +544,18 @@ ISSUE138_FROZEN_HISTORICAL_ARTIFACTS = {
     **ISSUE68_M2_LOCKED_ARTIFACTS,
     ISSUE68_G16_LOCKED_ARTIFACT: ISSUE68_G16_LOCKED_SHA256,
     ISSUE68_STABLE_PROTOCOL: ISSUE68_STABLE_PROTOCOL_SHA256,
-    Path("api/_candidate/msp-06-eebus-mcp-v1.md"): (
-        "6a0b9a2c012cca480586b622691ee2e02"
-        "3096e4aa2e23877f074a16311f4247c"
-    ),
     Path("api/_candidate/raw-snapshot-view-v1.md"): (
-        "a566799754c3c52ea7482071fbee6816"
-        "6841155eddf4fe31a13210e8637ae36f"
+        "26be060ca318e40715d3f8f50d835d72"
+        "de1c95d7b411c8f194815835dadbe564"
     ),
     Path("api/_candidate/msp-068-raw-operator-redaction-amendment.md"): (
-        "f1ae2a676ec688c44f330911682e12b7"
-        "08271ddf4022561ac8e7fd13d1b13a34"
+        "91601b7ad408d38b90a526717df0c294"
+        "2a7323d660dedfb5290d49b81ebb3f1b"
     ),
     Path("architecture/_candidate/ha-addon-runtime-wiring.md"): (
         "5f0ceb74ded96aaee446fc66c2a312bc"
         "5883b9bd0cafb59932dd8a0ddb31c1ab"
     ),
-}
-ISSUE68_OPAQUE_LIMITS = {
-    "maxDepth": 3,
-    "maxCanonicalBytesPerValue": 16384,
-    "maxAggregateCanonicalBytes": 262144,
-    "maxObservations": 256,
-    "maxArrayItems": 32,
-    "maxObjectProperties": 32,
-    "maxStringBytes": 4096,
 }
 ISSUE68_SECRET_DENYLIST = [
     "private_key",
@@ -609,73 +567,8 @@ ISSUE68_SECRET_DENYLIST = [
     "authentication_token",
     "cryptographic_secret",
 ]
-ISSUE68_TOOL_NAMES = {
-    "eebus.v1.runtime.status.get",
-    "eebus.v1.services.list",
-    "eebus.v1.services.get",
-    "eebus.v1.sessions.list",
-    "eebus.v1.sessions.get",
-    "eebus.v1.topology.get",
-    "eebus.v1.snapshot.capture",
-    "eebus.v1.snapshot.drop",
-    "eebus.v1.pairing.status.get",
-}
-ISSUE68_RAW_TYPE_FIELDS = {
-    "ServiceV1": {
-        "required": {
-            "ski",
-            "kind",
-            "visible",
-            "paired",
-        },
-        "optional": {
-            "ship_id",
-            "name",
-            "identifier",
-            "brand",
-            "type",
-            "model",
-            "secondary_digest",
-            "opaque",
-        },
-    },
-    "DeviceV1": {
-        "required": {"ski", "address", "type"},
-        "optional": {"ship_id", "description", "metadata", "secondary_digest", "opaque"},
-    },
-    "EntityV1": {
-        "required": {"device_address", "entity_address", "type"},
-        "optional": {"description", "secondary_digest", "opaque"},
-    },
-    "FeatureV1": {
-        "required": {
-            "device_address",
-            "entity_address",
-            "feature_address",
-            "type",
-            "role",
-        },
-        "optional": {"description", "secondary_digest", "opaque"},
-    },
-    "UseCaseV1": {
-        "required": {
-            "context_address",
-            "name",
-            "actor",
-        },
-        "optional": {
-            "resolved_role",
-            "scenarios",
-            "version",
-            "availability",
-            "document_subrevision",
-            "secondary_digest",
-            "opaque",
-        },
-    },
-}
 ISSUE68_REQUIRED_MARKERS = {
-    "single namespace": "one initial MCP `eebus.v1.*` namespace",
+    "single namespace": "methods of the one driver namespace `eebusreg`",
     "authorized raw default": "authorized local/operator default is `mask_tier=raw`",
     "shareable redacted tier": "public/shareable export is explicit `mask_tier=redacted`",
     "boundary authorization": "authorization is enforced fail-closed at the boundary",
@@ -734,7 +627,6 @@ ISSUE98_POLICY_REL = Path("development/msp-0625-provenance-policy.md")
 ISSUE98_DOCUMENT_MARKERS = {
     ISSUE98_API_REL: (
         "public-redacted M6.25 evidence source",
-        "historical MSP-06 authority remains immutable",
         "owner-local raw response is not the public source payload",
         "CLOUD_APP remains pre-captured",
         "normalized value, unit, and quality",
@@ -970,7 +862,7 @@ ISSUE82_CANONICAL_DTO_VALIDATOR_SIGNATURES = {
     "ValidateMutationV1": "func ValidateMutationV1(mutation MutationV1) *ErrorV1",
 }
 ISSUE84_LOCAL_SOURCE_HEADING = "## Local SPINE Protocol Source"
-ISSUE84_LOCAL_SOURCE_END_HEADING = "## `features.get`"
+ISSUE84_LOCAL_SOURCE_END_HEADING = "## `features_get`"
 ISSUE84_SOURCE_MULTIPLICITY_ACTIONS = frozenset(
     {"add", "advertise", "allow", "create", "permit", "provision", "register", "use"}
 )
@@ -1071,25 +963,13 @@ ISSUE76_PRIVATE_PEM_PATTERN = re.compile(
 )
 ISSUE76_BEARER_VALUE_PATTERN = re.compile(r"^bearer\s+\S", re.IGNORECASE)
 ISSUE76_M6_LOCKED_ARTIFACTS = {
-    Path("api/_candidate/msp-06-eebus-mcp-v1.md"): (
-        "6a0b9a2c012cca480586b622691ee2e02"
-        "3096e4aa2e23877f074a16311f4247c"
-    ),
-    Path("api/_candidate/msp-06/helianthus.eebus.mcp.v1.schema.json"): (
-        "a5f696d4c41cf78407bb13ac4a3e91cc"
-        "2eadbd785d64f9436f81419bd5bd4fbd"
-    ),
-    Path("api/_candidate/msp-06/helianthus.eebus.mcp.v1.raw.schema.json"): (
-        "e6172a878db167cb11c992b3015fa63c"
-        "c7fc2d73a2b853b69235416d053aa53f"
-    ),
     Path("api/_candidate/raw-snapshot-view-v1.md"): (
-        "a566799754c3c52ea7482071fbee6816"
-        "6841155eddf4fe31a13210e8637ae36f"
+        "26be060ca318e40715d3f8f50d835d72"
+        "de1c95d7b411c8f194815835dadbe564"
     ),
     Path("api/_candidate/msp-068-raw-operator-redaction-amendment.md"): (
-        "f1ae2a676ec688c44f330911682e12b70"
-        "8271ddf4022561ac8e7fd13d1b13a34"
+        "91601b7ad408d38b90a526717df0c294"
+        "2a7323d660dedfb5290d49b81ebb3f1b"
     ),
     Path("tests/fixtures/history/ship-spine-overview.txt"): (
         "734c5668cd1937b088cbb12c7c4dd6b7"
@@ -1193,8 +1073,8 @@ ISSUE76_REQUIRED_MARKERS = {
         "ship-go therefore remains unchanged",
     ),
     ISSUE76_API_REL: (
-        '["features.get","features.data.get","features.data.set","mutations.get","mutations.rollback"]',
-        "public/lan mcp boundary exposes none of the five tools",
+        '["features_get","features_data_get","features_data_set","mutations_get","mutations_rollback"]',
+        "an ordinary caller is served none of the five methods",
         "before provider lookup",
         "`read_token`",
         "`idempotency_key`",
@@ -1285,7 +1165,6 @@ MSP055_PROVENANCE_IDENTIFIER_ARTIFACTS = set(
 )
 PROVENANCE_MACHINE_FINGERPRINTS = {
     **MSP055_PROVENANCE_MACHINE_FINGERPRINTS,
-    **MSP06_PROVENANCE_MACHINE_FINGERPRINTS,
 }
 MSP055_PROVENANCE_TEXT_FINGERPRINTS = {
     ".github/workflows/docs-ci.yml": {
@@ -1295,9 +1174,6 @@ MSP055_PROVENANCE_TEXT_FINGERPRINTS = {
         MSP055_SOURCE_COMMIT,
         MSP055_SOURCE_TREE,
         MSP055_MANIFEST_SHA256,
-    },
-    "api/_candidate/msp-06-eebus-mcp-v1.md": {
-        MSP055_SOURCE_COMMIT,
     },
     "api/eebusruntime-v1/reference.md": {
         MSP055_SOURCE_COMMIT,
@@ -1420,14 +1296,15 @@ SCAFFOLD_PAGES = {
 
 SCAFFOLD_ARTIFACT_SHA256 = {
     # Owner pointer names the common semantic contract; issue #178.
-    "README.md": "83a446e032eb4396df545381a70ef0fd" "f07b49c5f9642d21552353fb3e62dd4d",
+    "README.md": "cc7af124f0debe5c27ec06073dba7240" "6233ebe789c14d2353945cf1a5fcf909",
     # Output-binding candidate named; issue #179.
     # Output publication rule named; issue #186.
     # Consumption limit applied as allocated current; issue #189.
     # Remote sources candidate named; issue #197.
-    "api/README.md": "bc729e72396cb96525fb9dd1a3965fff" "1c126209c1b9d822cbf74f4438522370",
+    # Driver methods named; issue #174.
+    "api/README.md": "45b9a0944be731b47ad5b047fcc90f0f" "edb9a1df437f03cb0313fb119bc09306",
     "api/api-surface-v1.md": "acb007a5a2366b63ed4a64fecfee5cad" "2109fcbd779c87c0281a37b9f44cbeca",
-    "evidence/README.md": "8028825bcfba106864bb2f44984b6bcc" "d1717a557ebf9e2c6d98b64f5367941d",
+    "evidence/README.md": "6ea058a20098f5b812b1b2c81c5cd327" "f6275c04429b3803fc68142d7564fef8",
     "evidence/evidence-template.md": (
         "02910e849eab14a43251f4d28f4cb1e" "115c0feb6f78a32b2b600c85830c150e5"
     ),
@@ -1809,7 +1686,7 @@ PRODUCTION_REVIEWED_ACTIVE_ARCHITECTURE = {
         "versioned_bundle": "true",
         "release_bundle": "true",
     },
-    "4da9360c4247c13533ca4c3d6992c7a7" "0a321322510e63c32caaabf760288c8a": {
+    "b27d465179f5bac417c7d7e85f7c1139" "39d7becd7541e4b2800bcadea6f5a4fe": {
         "canonical_source": (
             "Project-Helianthus/helianthus-docs-eebus:architecture/README.md"
         ),
@@ -4765,10 +4642,7 @@ def _machine_artifact_errors(text: str, rel: str) -> tuple[str, ...]:
     )
     expected_status = MALFORMED_SENTINEL if allow_sentinel else COMPLETE
     diagnostics = machine_publication_diagnostics(result)
-    if rel in {
-        ISSUE68_RAW_SCHEMA_REL.as_posix(),
-        ISSUE76_SCHEMA_REL.as_posix(),
-    }:
+    if rel == ISSUE76_SCHEMA_REL.as_posix():
         # The candidate schema names operational fields but contains no field
         # values. Preserve the global identifier scan for every value/example
         # while exempting only these structurally validated JSON property keys.
@@ -5163,31 +5037,6 @@ def _provenance_errors(
         artifact_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
         if artifact_hash != SCAFFOLD_ARTIFACT_SHA256[rel]:
             errors.append(f"{rel}: scaffold artifact differs from the reviewed no-claim content")
-        return errors
-
-    if (
-        rel == "api/_candidate/msp-06-eebus-mcp-v1.md"
-        and claim_status == "no-protocol-claims"
-    ):
-        source_commit = metadata.get("source_commit")
-        source_binding = (
-            "Project-Helianthus/helianthus-eebusreg@"
-            + MSP055_SOURCE_COMMIT
-            + ":eebusruntime"
-        )
-        if source_commit != MSP055_SOURCE_COMMIT:
-            errors.append(f"{rel}: source_commit must pin the reviewed runtime source")
-        if source_binding not in text:
-            errors.append(f"{rel}: source_commit body binding is missing or disagrees")
-        if metadata.get("source_class") != "derived_inference":
-            errors.append(
-                f"{rel}: no-protocol candidate source_class must be derived_inference"
-            )
-        if metadata.get("hypothesis_status") != "draft":
-            errors.append(f"{rel}: no-protocol candidate hypothesis_status must be draft")
-        falsifier = metadata.get("falsifier", "").strip()
-        if not falsifier or falsifier.lower() in {"none", "n/a", "unknown", "tbd"}:
-            errors.append(f"{rel}: no-protocol candidate falsifier must be explicit")
         return errors
 
     if claim_status != "evidence-backed":
@@ -6350,261 +6199,6 @@ def eebus_remote_sources_errors(root: Path) -> list[str]:
     return errors
 
 
-def _issue_68_machine_contract_errors(root: Path) -> list[str]:
-    """Validate both issue-68 MCP profiles as connected machine contracts."""
-    errors: list[str] = []
-    schemas: dict[Path, dict[str, object]] = {}
-    for rel in (ISSUE68_REDACTED_SCHEMA_REL, ISSUE68_RAW_SCHEMA_REL):
-        path = root / rel
-        if not path.is_file() or path.is_symlink():
-            errors.append(f"{rel}: issue-68 machine profile is missing")
-            continue
-        try:
-            value = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            errors.append(f"{rel}: issue-68 machine profile is not valid JSON")
-            continue
-        if not isinstance(value, dict):
-            errors.append(f"{rel}: issue-68 machine profile root must be an object")
-            continue
-        schemas[rel] = value
-
-    redacted = schemas.get(ISSUE68_REDACTED_SCHEMA_REL)
-    if redacted is not None:
-        definitions = redacted.get("$defs")
-        if not isinstance(definitions, dict):
-            errors.append(f"{ISSUE68_REDACTED_SCHEMA_REL}: missing closed definitions")
-        else:
-            mask = definitions.get("MaskTierV1")
-            auth = definitions.get("AuthScopeV1")
-            tools = definitions.get("ToolV1")
-            if not isinstance(mask, dict) or mask.get("const") != "redacted":
-                errors.append(f"{ISSUE68_REDACTED_SCHEMA_REL}: profile must be redacted-only")
-            if not isinstance(auth, dict) or auth.get("const") != "eebus.public.read":
-                errors.append(f"{ISSUE68_REDACTED_SCHEMA_REL}: public authorization scope is not exact")
-            if not isinstance(tools, dict) or set(tools.get("enum", [])) != ISSUE68_TOOL_NAMES:
-                errors.append(f"{ISSUE68_REDACTED_SCHEMA_REL}: MCP tool inventory is not the exact v1 set")
-
-    raw = schemas.get(ISSUE68_RAW_SCHEMA_REL)
-    if raw is not None:
-        expected_root = {
-            "contract": "helianthus-eebus-mcp",
-            "namespace": "eebus.v1",
-            "source_type": "SnapshotV1",
-            "redacted_projection_type": "RedactedSnapshotV1",
-            "pairing_api": "PairingState",
-            "mask_tier": "raw",
-            "auth_scope": "eebus.raw.read",
-            "transport": "owner-only-af-unix",
-            "operator_socket": "/data/eebus/operator-mcp.sock",
-            "parent_mode": "0700",
-            "socket_mode": "0600",
-            "peer_credentials": "same-euid-required-where-supported",
-            "public_http_path": "/mcp",
-            "public_http_tier": "redacted",
-            "tier_selector": "none",
-        }
-        properties = raw.get("properties")
-        if not isinstance(properties, dict):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: raw profile properties are missing")
-            properties = {}
-        for name, expected in expected_root.items():
-            definition = properties.get(name)
-            if not isinstance(definition, dict) or definition.get("const") != expected:
-                errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: raw profile {name} binding is not exact")
-        canonicalization = raw.get("x-canonicalization")
-        hash_rule = raw.get("x-hash")
-        optional_semantics = raw.get("x-optional-field-semantics")
-        opaque_limits = raw.get("x-opaque-limits")
-        secret_denylist = raw.get("x-secret-denylist")
-        if (
-            not isinstance(canonicalization, dict)
-            or canonicalization.get("standard") != "RFC 8785/JCS"
-            or canonicalization.get("objectKeyOrder") != "UTF-16-code-unit"
-            or canonicalization.get("rejectDuplicateIdentities") is not True
-            or canonicalization.get("rejectNegativeZero") is not True
-            or canonicalization.get("safeIntegerMaximum") != 9007199254740991
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: raw JCS contract is not exact")
-        if (
-            not isinstance(hash_rule, dict)
-            or hash_rule.get("algorithm") != "SHA-256"
-            or hash_rule.get("projection") != "boundary-selected-profile"
-            or hash_rule.get("encoding") != "sha256:lowercase-hex"
-            or hash_rule.get("serviceStateFields") != ["kind", "visible", "paired"]
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: raw hash projection is not exact")
-        if optional_semantics != {
-            "absent": "unavailable",
-            "presentEmpty": "observed-empty",
-            "presentFalse": "observed-false",
-            "null": "only-where-explicitly-allowed",
-        }:
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: absence-versus-empty contract is not exact")
-        if opaque_limits != ISSUE68_OPAQUE_LIMITS:
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: opaque limits are not exact")
-        if secret_denylist != ISSUE68_SECRET_DENYLIST:
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: structured secret denylist is not exact")
-
-        definitions = raw.get("$defs")
-        if not isinstance(definitions, dict):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: missing closed definitions")
-            definitions = {}
-        tools = definitions.get("ToolV1")
-        if not isinstance(tools, dict) or set(tools.get("enum", [])) != ISSUE68_TOOL_NAMES:
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: MCP tool inventory is not the exact v1 set")
-
-        for name, field_contract in ISSUE68_RAW_TYPE_FIELDS.items():
-            definition = definitions.get(name)
-            if not isinstance(definition, dict):
-                errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: missing first-party {name}")
-                continue
-            required = field_contract["required"]
-            optional = field_contract["optional"]
-            if (
-                definition.get("type") != "object"
-                or definition.get("additionalProperties") is not False
-                or set(definition.get("required", [])) != required
-                or set(definition.get("properties", {})) != required | optional
-            ):
-                errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: {name} field contract is not exact")
-
-        service_kind = definitions.get("ServiceKindV1")
-        service = definitions.get("ServiceV1")
-        service_properties = (
-            service.get("properties", {})
-            if isinstance(service, dict)
-            else {}
-        )
-        if (
-            not isinstance(service_kind, dict)
-            or service_kind.get("enum") != ["local", "remote"]
-            or service_properties.get("kind")
-            != {"$ref": "#/$defs/ServiceKindV1"}
-            or service_properties.get("visible") != {"type": "boolean"}
-            or service_properties.get("paired") != {"type": "boolean"}
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: ServiceV1 observable state contract is not exact")
-
-        opaque = definitions.get("OpaqueObservationV1")
-        opaque_value = definitions.get("OpaqueValueV1")
-        opaque_scalar = definitions.get("OpaqueScalarV1")
-        if (
-            not isinstance(opaque, dict)
-            or opaque.get("additionalProperties") is not False
-            or set(opaque.get("required", [])) != {"path", "source", "value"}
-            or set(opaque.get("properties", {})) != {"path", "source", "value"}
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: opaque path/source/value contract is not exact")
-        if (
-            not isinstance(opaque_value, dict)
-            or opaque_value.get("x-max-depth") != ISSUE68_OPAQUE_LIMITS["maxDepth"]
-            or opaque_value.get("x-max-jcs-bytes")
-            != ISSUE68_OPAQUE_LIMITS["maxCanonicalBytesPerValue"]
-            or len(opaque_value.get("oneOf", [])) != 3
-            or not isinstance(opaque_scalar, dict)
-            or len(opaque_scalar.get("oneOf", [])) != 4
-            or "OpaqueValueDepth2V1" not in definitions
-            or "OpaqueValueDepth3V1" not in definitions
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: bounded nested opaque value contract is not exact")
-        for name in ("OpaqueValueV1", "OpaqueValueDepth2V1", "OpaqueValueDepth3V1"):
-            definition = definitions.get(name)
-            variants = definition.get("oneOf", []) if isinstance(definition, dict) else []
-            arrays = [
-                variant for variant in variants
-                if isinstance(variant, dict) and variant.get("type") == "array"
-            ]
-            objects = [
-                variant for variant in variants
-                if isinstance(variant, dict) and variant.get("type") == "object"
-            ]
-            if (
-                len(arrays) != 1
-                or arrays[0].get("maxItems") != ISSUE68_OPAQUE_LIMITS["maxArrayItems"]
-                or len(objects) != 1
-                or objects[0].get("maxProperties")
-                != ISSUE68_OPAQUE_LIMITS["maxObjectProperties"]
-            ):
-                errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: {name} container limits are not exact")
-        opaque_list = definitions.get("OpaqueObservationsV1")
-        if (
-            not isinstance(opaque_list, dict)
-            or not isinstance(opaque_list.get("maxItems"), int)
-            or opaque_list.get("maxItems", 0) <= 0
-            or opaque_list.get("maxItems")
-            != ISSUE68_OPAQUE_LIMITS["maxObservations"]
-            or opaque_list.get("x-max-aggregate-jcs-bytes")
-            != ISSUE68_OPAQUE_LIMITS["maxAggregateCanonicalBytes"]
-            or opaque_list.get("x-order-by") != ["path", "source", "value"]
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: opaque observations are not bounded and ordered")
-
-        snapshot = definitions.get("OperatorSnapshotProfileV1")
-        collections = (
-            snapshot.get("properties", {})
-            if isinstance(snapshot, dict)
-            else {}
-        )
-        snapshot_meta = definitions.get("SnapshotMetaV1")
-        if (
-            not isinstance(snapshot_meta, dict)
-            or snapshot_meta.get("type") != "object"
-            or snapshot_meta.get("additionalProperties") is not False
-            or set(snapshot_meta.get("required", []))
-            != {
-                "contract",
-                "runtime",
-                "local_ski",
-                "mask_tier",
-                "captured_at",
-                "data_timestamp",
-            }
-            or set(snapshot_meta.get("properties", {}))
-            != {
-                "contract",
-                "runtime",
-                "local_ski",
-                "mask_tier",
-                "captured_at",
-                "data_timestamp",
-                "data_hash",
-            }
-            or snapshot_meta.get("properties", {}).get("local_ski")
-            != {"$ref": "#/$defs/LocalSKIV1"}
-            or collections.get("meta") != {"$ref": "#/$defs/SnapshotMetaV1"}
-            or "meta" not in snapshot.get("required", [])
-        ):
-            errors.append(
-                f"{ISSUE68_RAW_SCHEMA_REL}: raw SnapshotMetaV1 local_ski contract is not exact"
-            )
-        for collection in ("services", "devices", "entities", "features", "use_cases"):
-            schema = collections.get(collection)
-            if (
-                not isinstance(schema, dict)
-                or not isinstance(schema.get("maxItems"), int)
-                or schema.get("maxItems", 0) <= 0
-                or not schema.get("uniqueItems")
-                or not schema.get("x-order-by")
-            ):
-                errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: {collection} is not bounded and ordered")
-        service_collection = collections.get("services")
-        if (
-            not isinstance(service_collection, dict)
-            or service_collection.get("x-order-by")
-            != ["ski", "ship_id", "identifier", "kind", "visible", "paired"]
-        ):
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: services ordering is not exact")
-
-        serialized = json.dumps(raw, sort_keys=True).casefold()
-        if "rawsnapshotv1" in serialized:
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: RawSnapshotV1 compatibility type is forbidden")
-        if "enbility/eebus-go" in serialized or "github.com/enbility" in serialized:
-            errors.append(f"{ISSUE68_RAW_SCHEMA_REL}: upstream implementation types are forbidden")
-
-    return errors
-
-
 def issue_68_raw_operator_redaction_errors(root: Path) -> list[str]:
     """Enforce the forward-only raw-operator/redacted-public correction."""
     errors: list[str] = []
@@ -6642,24 +6236,16 @@ def issue_68_raw_operator_redaction_errors(root: Path) -> list[str]:
         if marker.casefold() not in normalized_amendment:
             errors.append(f"{ISSUE68_AMENDMENT_REL}: issue-68 missing {name} contract marker")
 
-    errors.extend(_issue_68_machine_contract_errors(root))
-
     msp06 = root / "api/_candidate/msp-06-eebus-mcp-v1.md"
     msp06_text = _read(msp06) if msp06.is_file() and not msp06.is_symlink() else ""
     normalized_msp06 = " ".join(msp06_text.split()).casefold()
     connected_requirements = {
-        "raw schema binding": ISSUE68_RAW_SCHEMA_REL.name.casefold(),
-        "redacted schema binding": ISSUE68_REDACTED_SCHEMA_REL.name.casefold(),
-        "raw source ownership": "eebusreg-owned `snapshotv1` is the secret-free raw source",
-        "redacted builder ownership": "eebusreg-owned public-view builder constructs a structurally separate `redactedsnapshotv1`",
-        "operator socket": "`/data/eebus/operator-mcp.sock`",
-        "operator directory mode": "parent directory is `0700`",
-        "operator socket mode": "socket is `0600`",
-        "same-euid proof": "same-effective-uid peer proof",
-        "http redacted boundary": "lan http `/mcp` endpoint is always explicit `mask_tier=redacted`",
-        "raw unknown preservation": "raw operator profile instead carries them as bounded opaque objects",
-        "pairing state retention": "retains the existing `pairingstate` api",
-        "raw service state": "including service kind, visible, and paired state",
+        "operator socket": "owner-only operator socket",
+        "operator modes": "the socket is mode `0600` in a mode `0700` directory",
+        "same-euid proof": "the peer must have the same effective user",
+        "no caller selector": "no argument, header or principal selects the boundary",
+        "redacted ordinary reads": "`mask_tier=redacted`, `auth_scope=eebus.public.read`",
+        "raw owner reads": "`mask_tier=raw`, `auth_scope=eebus.raw.read`",
     }
     for name, requirement in connected_requirements.items():
         if requirement not in normalized_msp06:
@@ -6702,17 +6288,15 @@ def issue_68_raw_operator_redaction_errors(root: Path) -> list[str]:
             errors.append(f"{ISSUE68_RAW_SNAPSHOT_REL}: stale redacted compatibility carveout")
 
     amendment_connections = (
-        ISSUE68_RAW_SCHEMA_REL.name.casefold(),
-        ISSUE68_REDACTED_SCHEMA_REL.name.casefold(),
         "`snapshotv1`",
         "`redactedsnapshotv1`",
     )
     for requirement in amendment_connections:
         if requirement not in normalized_amendment:
-            errors.append(f"{ISSUE68_AMENDMENT_REL}: issue-68 amendment is disconnected from machine/source contract")
+            errors.append(f"{ISSUE68_AMENDMENT_REL}: issue-68 amendment is disconnected from source contract")
 
     contradictory_phrases = (
-        "all `eebus.v1.*` output is redacted",
+        "all runtime reads are redacted",
         "mask tier is always redacted",
         "fixed-redacted policy",
         "header selects `mask_tier`",
@@ -7799,20 +7383,6 @@ def check_repository(root: Path, *, fixture_mode: bool = False) -> list[str]:
             channel_pages[channel].update(pages)
     publication_channels, publication_channel_errors = _load_publication_channels(root)
     errors.extend(publication_channel_errors)
-    if (root / "api").is_dir():
-        if not CANDIDATE_API_MACHINE_ARTIFACTS <= API_MACHINE_ARTIFACTS:
-            errors.append("api/_candidate/msp-06: candidate machine registry is not allowlisted")
-        for rel in sorted(CANDIDATE_API_MACHINE_ARTIFACTS):
-            if not _is_candidate_path(rel):
-                errors.append(f"{rel}: candidate machine artifact escaped candidate root")
-            artifact = root / rel
-            if not artifact.is_file() or artifact.is_symlink():
-                errors.append(f"{rel}: candidate machine artifact is missing")
-        if publication_channels is not None:
-            registered_outputs = set(publication_channels["registered"])
-            for rel in sorted(CANDIDATE_API_MACHINE_ARTIFACTS & registered_outputs):
-                errors.append(f"{rel}: candidate machine artifact registered as stable output")
-
     for path in sorted(regular_files, key=lambda value: os.fsencode(_rel(value, root))):
         if ".pytest_cache" in path.parts or "__pycache__" in path.parts:
             continue

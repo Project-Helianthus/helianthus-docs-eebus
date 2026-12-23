@@ -38,7 +38,7 @@ def test_shared_operator_boundary_has_no_eebus_specific_authentication() -> None
         "post-m9-operator-admin-v1.md",
         "follows the linked canonical docs-eebus contracts",
         "Those documents alone own protocol routes",
-        "`eebus_v1_*` remains the only eeBUS MCP namespace",
+        "`eebusreg` is the only eeBUS driver namespace",
         "introduces no eeBUS-specific login, session, cookie, CSRF token, owner credential, Home Assistant credential, or eeBUS reauthentication",
         "Generic Portal and Home Assistant authentication remain out of scope",
         "Pairing actions remain functional in both Portal and Home Assistant",

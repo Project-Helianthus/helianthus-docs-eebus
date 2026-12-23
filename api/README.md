@@ -42,15 +42,14 @@ runtime, protocol, consumer, or deployment claims.
 
 ## eeBUS MCP integration
 
-The gateway's eeBUS runtime integration exists. Its MCP contract page,
-`msp-06-eebus-mcp-v1.md`, remains published as a candidate. Candidate status is
-the maturity level of a page. Its text may still change before release. It is
-not a condition on implementing, declaring support for, or publishing what the
-page specifies. Follow-up
-[#174](https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/174)
-is a later documentation step. These navigation notes make no native protocol
-qualification or stable pre-1.0 compatibility claim. Other candidate amendments
-retain their existing status.
+The gateway's eeBUS runtime integration exists. The methods of the eeBUS driver
+namespace `eebusreg`, and how MCP and GraphQL call them, are on the page
+`msp-06-eebus-mcp-v1.md`, which remains published as a candidate. Candidate
+status is the maturity level of a page. Its text may still change before
+release. It is not a condition on implementing, declaring support for, or
+publishing what the page specifies. These navigation notes make no native
+protocol qualification or stable pre-1.0 compatibility claim. Other candidate
+amendments retain their existing status.
 
 ## eeBUS output binding
 

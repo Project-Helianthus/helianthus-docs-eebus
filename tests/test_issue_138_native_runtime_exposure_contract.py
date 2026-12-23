@@ -97,7 +97,6 @@ class NativeRuntimeExposureContractTest(unittest.TestCase):
         for relative in (
             "api/_candidate/msp-068-raw-operator-redaction-amendment.md",
             "api/_candidate/raw-snapshot-view-v1.md",
-            "api/_candidate/msp-06-eebus-mcp-v1.md",
             "architecture/_candidate/ha-addon-runtime-wiring.md",
         ):
             self.assertIn(relative, text)

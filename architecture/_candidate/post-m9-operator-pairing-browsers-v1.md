@@ -21,8 +21,8 @@ release_bundle: "false"
 
 This candidate defines the eeBUS-native operator boundary required after the
 read-only M9 consumer rollout. It builds on the existing first-trust
-coordinator, durable association store, SHIP runtime, raw `eebus.v1.*` MCP
-contract, and promoted semantic consumers. It does not reopen or replace any
+coordinator, durable association store, SHIP runtime, eeBUS driver methods,
+and promoted semantic consumers. It does not reopen or replace any
 completed milestone and does not claim that the Portal or Home Assistant flow
 is already deployed.
 
@@ -39,7 +39,7 @@ boundary.
 | Gateway typed operator boundary | Idempotency, revision checks, bounded opaque capabilities, audit outcomes, translation to coordinator commands, and sanitized operator views. | Trust-store parsing, private-key export, duplicate SHIP/SPINE state, or automatic trust policy. |
 | Portal | Full operator workflow, SHIP partner browser, lazy SPINE tree, explicit OOB comparison, and deterministic status presentation. | Direct trust-store access, the eeBUS operator socket, transport ownership, or hidden automatic retry/trust. |
 | Home Assistant integration | HA-native setup/options/repair UX, the same typed operator workflow, SHIP partner browser, and lazy SPINE tree. | Direct trust-store access, the eeBUS operator socket, transport state, or a second pairing FSM. |
-| Stable raw MCP | Existing read-only `eebus.v1.*` runtime, service, session, pairing-status, topology, and snapshot inspection for the host operator. | Pairing mutations, candidate selection, trust writes, or legacy/v2 aliases. |
+| eeBUS driver members (`eebusreg`) | Runtime, service, session, pairing-status, topology, and snapshot reads, administration reads, and pairing methods for the host operator. | A second pairing FSM, raw feature access for an ordinary caller, or legacy/v2 aliases. |
 | Semantic consumers | Promoted protocol-neutral facts only. | Raw SHIP/SPINE records, trust state, certificate or protocol-service identity, endpoints, or candidate state. |
 
 The Portal and Home Assistant are clients of one gateway-owned API. They never
@@ -49,17 +49,17 @@ its typed command boundary and does not reinterpret store bytes.
 
 ## Namespace And Surface Boundary
 
-The stable raw MCP namespace remains exactly `eebus.v1.*`. No `eebus.v2.*`,
-legacy alias, duplicate public mutation tool, or parallel Portal-only topology
-contract is introduced. `eebus.v1.*` is a host operator inspection surface, not
-an anonymous, semantic, or public Internet API. Pairing mutations live only on
-the typed operator boundary defined by the companion candidate operator API
-contract.
+The eeBUS driver namespace is exactly `eebusreg`, and MCP and GraphQL reach its
+members through the generic driver call, as the candidate eeBUS driver methods
+page describes. No `eebus.v2.*`, legacy alias, or parallel Portal-only topology
+contract is introduced. The driver namespace is a host operator surface, not an
+anonymous, semantic, or public Internet API. Portal and Home Assistant pair
+through the typed operator boundary defined by the companion candidate operator
+API contract.
 
 The operator boundary is not a public MCP graduation. Its version does not
-create a second eeBUS runtime namespace. Stable raw MCP stays read-only.
-Coordinator, revision, handle, and input failures fail closed; they never
-substitute an MCP mutation.
+create a second eeBUS runtime namespace. Coordinator, revision, handle, and
+input failures fail closed; they never substitute a driver method call.
 
 eeBUS-specific authentication is out of scope. This contract does not define a
 login, session, cookie, CSRF token, owner credential, HA credential, or
