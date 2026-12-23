@@ -407,14 +407,54 @@ implementation and live gate.
 ## Inbound Subscription-Fed Values
 
 This section applies only to the runtime's own acquisition of inbound values
-from a trusted, paired remote. The runtime subscribes to the server features
-it reads and serves the last notified data to the inbound mapping. When no
-notification is fresh, it performs an on-demand full read of that feature
-(SPINE 1.3.0; SHIP 1.0.1 section 13.4.4).
+from a trusted, paired remote (SPINE 1.3.0; SHIP 1.0.1 section 13.4.4). It
+adds no operation to the closed operation set above.
 
-This route is separate from the explicit raw `features.data.get` operation. A
-fresh notification neither satisfies nor suppresses a raw READ. Neither that
-notification nor this section's on-demand full read mints or publishes a read
-token. A feature-data READ requested through the raw operation remains a live
+The runtime subscribes to the server features of these types:
+
+| Subscribed server feature type |
+| --- |
+| `Measurement` |
+| `Setpoint` |
+| `HVAC` |
+| `DeviceClassification` |
+| `ElectricalConnection` |
+| `DeviceConfiguration` |
+| `DeviceDiagnosis` |
+| `LoadControl` |
+
+A feature is subscribed when the remote is trusted, detailed discovery lists it
+with the server role and a complete address, and at least one of its functions
+declares READ. The subscriber is the client feature of the same type on the
+local CEM entity. The runtime adds that client feature when it is missing and
+announces it through detailed discovery. It subscribes once for each pair of
+client and server features, and tries again at the next discovery. Once per
+connection it also asks the partner which subscriptions it still holds
+(`nodeManagementSubscriptionData`, SPINE 1.3.0 section 7.4.3), to find a lost
+pair.
+
+The runtime keeps the last value that a notification brought for each function
+of a subscribed feature, with the time of that message. A later notification
+replaces it. The value has no expiry of its own. It is held in memory, so a
+restarted runtime holds none until the next notification.
+
+A stored value is cleared by each of these:
+
+| Cause | Effect on the stored values of that partner |
+| --- | --- |
+| The partner disconnects. | Dropped. |
+| Trust in the partner is removed. | Dropped, and the subscription pairs are removed. |
+| The partner is no longer trusted for the current connection. | Dropped. |
+| Discovery no longer lists the feature, or the feature no longer qualifies above. | Dropped for that feature. |
+
+The runtime method `FeatureNotifiedDataGet` returns a stored value with the
+time of the message that brought it. Without a stored value it answers a
+retriable `not_found`. A notification that could not be read as typed data
+answers `decode_error`.
+
+This route is separate from the explicit raw `features.data.get` operation,
+which keeps performing full READs. A notification neither satisfies nor
+suppresses a raw READ. A notification mints and publishes no read token. A
+feature-data READ requested through the raw operation remains a live
 correlated round trip, and cached function data cannot satisfy it or mint a
 current read token.

@@ -328,11 +328,26 @@ ISSUE186_WRITE_KEY_FIELDS = (
     "unit",
     "admitted",
     "converted",
-    "voltage_source",
-    "active_phase_voltages_published",
-    "phase_current_published",
-    "configured_current_published",
+    "single_connector",
+    "countable_phase",
     "below_minimum",
+)
+ISSUE186_CONVERSION_KEY_FIELDS = (
+    "limit_w",
+    "phase_currents",
+    "phase_voltages",
+    "configured_current",
+    "minimum_current",
+    "paused_phases",
+    "same_session",
+)
+ISSUE186_FAILSAFE_KEY_FIELDS = (
+    "direction",
+    "device_failsafe_w",
+    "nominal_maximum_w",
+    "configured_current_a",
+    "connector_phases",
+    "fallback_w",
 )
 ISSUE186_ANNOUNCEMENT_KEY_FIELDS = (
     "use_case",
@@ -377,7 +392,7 @@ ISSUE186_STANDARD_DEVICE_TYPES = frozenset(
 )
 ISSUE186_PRODUCTION_LIMIT = "pv.operation.set_active_power_limit"
 ISSUE186_ALLOCATED_CURRENT = "evse.operation.set_allocated_current"
-ISSUE186_VOLTAGE_SOURCES = frozenset({"installation", "station"})
+ISSUE186_DECLARED_PHASE_VOLTAGE = 230
 ISSUE186_USE_CASES = frozenset(
     {
         "coordinated_ev_charging",
@@ -469,29 +484,33 @@ ISSUE186_REQUIRED_MARKERS = (
     "A consumption-limit write is active power.",
     "The only admitted charger write is allocated current.",
     "A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.",
-    "Amperes = the limit in watts / (active phases × measured phase voltage), rounded down to a whole ampere and clamped to the station's range.",
-    "A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts. The measured voltage is the mean of the active phases' measured voltages.",
+    "Amperes = the limit in watts / the sum of the phase voltages of the counted phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.",
+    "A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts.",
+    "The conversion takes the measured voltage that the charging station publishes for each counted phase.",
+    "A counted phase without a measured voltage takes 230 V, marked as declared (IEC 60038).",
+    "A nominal voltage is not a measured phase voltage.",
     "While a charging session is paused by the limit, the conversion uses the number of phases that carried current when that pause began.",
     "The remembered phase count holds only for the same charging session; a new session, or an EV seen drawing on more phases, goes back to the phases that carry current and, with none yet, to every phase with a measured voltage, so a restart above the limit lasts at most one conversion cycle.",
     "Example: a single-phase EV on a station that measures 230 V on three phases is paused by a 1000 W limit; a limit raised to 3000 W in the same session gives 3000 / (1 × 230), rounded down to 13 A.",
     "While a consumption limit is effective, the allocated current is recomputed from each new measurement of phase current, measured voltage or configured current.",
     "While any phase carries current, every phase that has carried current since the EV connected also counts as active, so a phase that stops and later resumes is counted before it resumes.",
     "Where the charging station publishes no connection state, those phases are counted from the moment the consumption limit became effective.",
-    "The measured phase voltage is the phase voltage the charging station publishes, when that resource publishes one.",
-    "When the charging station publishes no phase voltage, the measured phase voltage is the measured AC phase voltage of another promoted resource of the same installation, an inverter AC side or a meter.",
-    "Site and electrical relations select that resource when they exist.",
-    "When the installation has exactly one other promoted source of AC phase voltage, that source is used.",
-    "When more than one other promoted source publishes an AC phase voltage and no site or electrical relation selects one, the write is answered with a negative acknowledgement that names the missing measured voltage.",
-    "From that other source, the measured voltage is the mean of the voltages it publishes on the charger's active phases, matched by phase.",
-    "When the voltage source publishes no voltage on one of the charger's active phases, the write is answered with a negative acknowledgement that names the missing measured voltage.",
-    "A nominal voltage is not a measured phase voltage.",
-    "The station's range runs from 6 A to the station's configured current. A result below 6 A pauses charging: allocated current 0 A.",
-    "A limit whose inputs are not published (measured voltage, phase current or configured current) is answered with a negative acknowledgement that names the missing input.",
-    "When neither source publishes a phase voltage, the write is answered with a negative acknowledgement that names the missing measured voltage.",
+    "The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the counted phases, otherwise 6 A (IEC 61851-1 Annex A).",
+    "A result below the lowest current pauses charging: allocated current 0 A.",
+    "A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when no phase can be counted.",
     "Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.",
-    "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current. The failsafe values are pre-configured to 4200 W and 2 hours, stored, and may be changed by the Energy Guard.",
+    "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current.",
     "Unit conversion is display-only. The watt-to-ampere computation of a consumption limit is a control rule, not a unit conversion.",
-    "A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0; the failsafe production limit is pre-configured to the upper bound of `pv.limit.active_power` in the PV pack, which restricts nothing, and the failsafe duration minimum to 2 hours.",
+    "A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0.",
+    "Both limitation use cases of a charger or an inverter also need a failsafe limit from one of the sources under [Failsafe values](#failsafe-values).",
+    "It comes from the first of these sources that the resource has: 1. the failsafe limit that the device publishes; 2. the nominal maximum that the device publishes; 3. for a charger, its configured current on its connector phases at the declared 230 V (IEC 60038); 4. the flag `-eebus-power-limit-fallbacks`, with entries of the form `direction:watts:resource`.",
+    "Without any of these sources the resource does not announce the limitation use case, and the loss names the missing value and the flag.",
+    "A failsafe value that the Energy Guard writes is stored and takes the place of the source.",
+    "A stored value does not stand in for a missing source.",
+    "The failsafe duration minimum starts at 2 hours; a duration that the device publishes within 2 to 24 hours takes its place.",
+    "The driver serves a vehicle as an EV entity nested under its EVSE, with the actor EV.",
+    "The communication standard is published as `iec61851` for IEC 61851, `iso15118-2ed1` for ISO 15118-2 and `iso15118-2ed2` for ISO 15118-20.",
+    "A vehicle that communicates by ISO 15118-2 or ISO 15118-20 stays announced.",
     "An EV actor is announced when the SemReg elements its use case requires are present.",
     "The node presents the EV actor of each charging use case wherever SemReg has its elements.",
     "Overload protection, self-consumption during charging, and charging electricity measurement name the actor EV.",
@@ -506,12 +525,12 @@ ISSUE186_REQUIRED_MARKERS = (
     "Inverter apparent power, inverter reactive power and line-to-line voltage are admitted.",
     "The admitted charger operation is `evse.operation.set_allocated_current`.",
     "Canonical units are SI.",
-    "or applies a watt limit without the measured voltage and active phases,",
+    "or applies a watt limit without the measured or declared phase voltages and the counted phases,",
     "No semantic element is added.",
     "No contract version is raised.",
     "Proven. Discovery follows SHIP 1.0.1 §7, and the SPINE device type follows SPINE Resource Specification 1.3.0 Table 353 or SPINE Protocol Specification 1.3.0 §7.1.1.1.",
     "Hypothesis. The actor selection and the announcement rule are this candidate.",
-    "Unknown. The mandatory elements of each use case are not enumerated on this page.",
+    "Unknown. The mandatory elements of the use cases other than the vehicle use cases are not enumerated on this page.",
     "None of these classes is a device qualification.",
 )
 ISSUE186_STALE_MARKERS = (
@@ -539,6 +558,10 @@ ISSUE186_STALE_MARKERS = (
     "The mean of that other source is the mean of the phases it publishes.",
     "so the watt limit holds when the other phases resume.",
     "when no phase carries current, every phase with a measured voltage counts.",
+    "4200 W",
+    "another promoted resource",
+    "the upper bound of `pv.limit.active_power`",
+    "A limit whose inputs are not published",
 )
 ISSUE138_HISTORICAL_RELS = (
     Path("api/_candidate/msp-06-eebus-mcp-v1.md"),
@@ -1422,7 +1445,7 @@ PRODUCTION_REVIEWED_PROTOCOL_ARTIFACT_SHA256 = {
 
 PRODUCTION_REVIEWED_DEVICE_ARTIFACT_SHA256 = {
     "devices/vr940f.md": (
-        "0487f4c8e03b615068f52b7a90f104e1" "4d1aec6078e09b1ac4131651388d6de9"
+        "165c82c8b295dee1a70fd739b57f594c" "dac9cc6748a8499bef9069929e1038b0"
     ),
 }
 
@@ -2124,6 +2147,33 @@ PRODUCTION_REVIEWED_CROSS_SEED = {
         "cross_seed_snapshot": (
             "Project-Helianthus/helianthus-docs-ebus@"
             "9cede4c61a4f73019142b7418cf6f875" "37cf645c:"
+            "docs/platform/eebus-raw-first-contract.md"
+        ),
+        "live_validation_status": "pending",
+    },
+    "0b17c503e1168c8fe99609816a5db320" "524bc39ab38bb83f6b9920fbf3bb7c3f": {
+        "canonical_source": (
+            "Project-Helianthus/helianthus-docs-eebus:devices/vr940f.md"
+        ),
+        "owner_domain": "devices",
+        "license": "CC0-1.0",
+        "claim_status": "evidence-backed",
+        "publication_status": "planned-target",
+        "source_class": "derived_inference",
+        "evidence_ids": "EV-20260714-001,EV-20260720-001,EV-20260811-001",
+        "hypothesis_status": "publishable",
+        "falsifier": (
+            "A bounded redacted live run violates the canonical advertisement, "
+            "callback provenance, transport ordering, restart-persistence gate, "
+            "or the exact outdoor-temperature source binding recorded below."
+        ),
+        "cross_seed_target": (
+            "Project-Helianthus/helianthus-docs-eebus:"
+            "docs/platform/eebus-raw-first-contract.md"
+        ),
+        "cross_seed_mode": "summary-only",
+        "cross_seed_snapshot": (
+            f"{PLATFORM_SNAPSHOT_REPO}@{PLATFORM_SNAPSHOT_REF}:"
             "docs/platform/eebus-raw-first-contract.md"
         ),
         "live_validation_status": "pending",
@@ -5648,20 +5698,14 @@ def consumption_missing_input(record: dict[str, object]) -> str:
         _unit,
         _admitted,
         _converted,
-        voltage_source,
-        active_phase_voltages_published,
-        phase_current_published,
-        configured_current_published,
+        single_connector,
+        countable_phase,
         _below_minimum,
     ) = write_mapping_key(record)
-    if voltage_source not in ISSUE186_VOLTAGE_SOURCES:
-        return "measured_voltage"
-    if active_phase_voltages_published is not True:
-        return "measured_voltage"
-    if phase_current_published is not True:
-        return "phase_current"
-    if configured_current_published is not True:
-        return "configured_current"
+    if single_connector is not True:
+        return "evse.relation.evse_connector"
+    if countable_phase is not True:
+        return "active_phases"
     return ""
 
 
@@ -5690,10 +5734,8 @@ def write_mapping_outcome(record: dict[str, object]) -> str:
         unit,
         admitted,
         converted,
-        _voltage_source,
-        _active_phase_voltages_published,
-        _phase_current_published,
-        _configured_current_published,
+        _single_connector,
+        _countable_phase,
         below_minimum,
     ) = write_mapping_key(record)
     if converted is True:
@@ -5714,35 +5756,95 @@ def write_mapping_outcome(record: dict[str, object]) -> str:
 ISSUE186_MINIMUM_CURRENT_A = 6
 
 
-def consumption_active_phase_count(record: dict[str, object]) -> int:
-    """Phases the watt-to-ampere conversion counts for one measurement.
+def consumption_conversion_key(record: dict[str, object]) -> tuple[object, ...]:
+    return tuple(record[field] for field in ISSUE186_CONVERSION_KEY_FIELDS)
+
+
+def _counted_phases(record: dict[str, object]) -> tuple[int, ...]:
+    """Indices of the connector phases the conversion counts.
 
     Phases carrying current count. With none carrying current, a pause by the
-    limit in the same charging session keeps the phase count remembered when
-    that pause began; otherwise every phase with a measured voltage counts.
+    limit in the same charging session keeps the phases that carried current
+    when it began; otherwise every phase with a published voltage counts. In
+    phase_voltages, None is an unpublished reading and 0 an unusable one.
     """
-    carrying = sum(1 for current in record["phase_currents"] if current > 0)
-    if carrying > 0:
+    carrying = tuple(
+        index for index, current in enumerate(record["phase_currents"]) if current > 0
+    )
+    if carrying:
         return carrying
-    remembered = record["paused_phase_count"]
-    if record["same_session"] is True and isinstance(remembered, int) and remembered > 0:
-        return remembered
-    return sum(1 for voltage in record["phase_voltages"] if voltage > 0)
+    if record["same_session"] is True and record["paused_phases"]:
+        return tuple(record["paused_phases"])
+    return tuple(
+        index
+        for index, voltage in enumerate(record["phase_voltages"])
+        if voltage is not None
+    )
+
+
+def consumption_active_phase_count(record: dict[str, object]) -> int:
+    return len(_counted_phases(record))
+
+
+def consumption_voltage_provenance(record: dict[str, object]) -> str:
+    """"measured", or "declared" when a counted phase takes the declared voltage."""
+    counted = _counted_phases(record)
+    if not counted:
+        return ""
+    if all(record["phase_voltages"][index] for index in counted):
+        return "measured"
+    return "declared"
 
 
 def consumption_allocated_current(record: dict[str, object]) -> int:
     """Allocated amperes of a consumption limit; 0 pauses charging."""
-    phases = consumption_active_phase_count(record)
-    amperes = int(record["limit_w"] // (phases * record["measured_voltage"]))
-    if amperes < ISSUE186_MINIMUM_CURRENT_A:
+    total = sum(
+        record["phase_voltages"][index] or ISSUE186_DECLARED_PHASE_VOLTAGE
+        for index in _counted_phases(record)
+    )
+    if total == 0:
         return 0
-    return min(amperes, record["configured_current"])
+    amperes = int(record["limit_w"] // total)
+    configured = record["configured_current"]
+    if configured is not None:
+        amperes = min(amperes, configured)
+    minimum = record["minimum_current"]
+    if amperes < (ISSUE186_MINIMUM_CURRENT_A if minimum is None else minimum):
+        return 0
+    return amperes
 
 
 def consumption_conversion_outcome(record: dict[str, object]) -> str:
+    if not _counted_phases(record):
+        return "refused"
     if consumption_allocated_current(record) == 0:
         return "paused"
     return "converted"
+
+
+def failsafe_source_key(record: dict[str, object]) -> tuple[object, ...]:
+    return tuple(record[field] for field in ISSUE186_FAILSAFE_KEY_FIELDS)
+
+
+def _failsafe_source(record: dict[str, object]) -> tuple[str, int | None]:
+    direction, device, nominal, configured, phases, fallback = failsafe_source_key(record)
+    if device is not None:
+        return "device", device
+    if nominal is not None:
+        return "nominal_maximum", nominal
+    if direction == "consumption" and configured is not None and phases:
+        return "configured_current", configured * phases * ISSUE186_DECLARED_PHASE_VOLTAGE
+    if fallback is not None:
+        return "fallback_flag", fallback
+    return "not_announced", None
+
+
+def failsafe_source_outcome(record: dict[str, object]) -> str:
+    return _failsafe_source(record)[0]
+
+
+def failsafe_source_watts(record: dict[str, object]) -> int | None:
+    return _failsafe_source(record)[1]
 
 
 def _consumption_announcement_blocked(admitted: object, host_accepts: object) -> bool:
@@ -5878,13 +5980,38 @@ def _issue186_write(limit_kind: str, operation: str, **extra: object) -> dict[st
         "unit": "W",
         "admitted": True,
         "converted": False,
-        "voltage_source": "station",
-        "active_phase_voltages_published": True,
-        "phase_current_published": True,
-        "configured_current_published": True,
+        "single_connector": True,
+        "countable_phase": True,
         "below_minimum": False,
     }
     record.update(extra)
+    return record
+
+
+def _issue186_conversion(**overrides: object) -> dict[str, object]:
+    record: dict[str, object] = {
+        "limit_w": 3000,
+        "phase_currents": (0, 0, 0),
+        "phase_voltages": (230, 230, 230),
+        "configured_current": 16,
+        "minimum_current": None,
+        "paused_phases": (),
+        "same_session": True,
+    }
+    record.update(overrides)
+    return record
+
+
+def _issue186_failsafe(**overrides: object) -> dict[str, object]:
+    record: dict[str, object] = {
+        "direction": "consumption",
+        "device_failsafe_w": None,
+        "nominal_maximum_w": None,
+        "configured_current_a": None,
+        "connector_phases": 3,
+        "fallback_w": None,
+    }
+    record.update(overrides)
     return record
 
 
@@ -6098,26 +6225,27 @@ ISSUE186_VECTORS = (
     ),
     (
         "watt_limit_without_voltage",
+        consumption_conversion_outcome,
+        _issue186_conversion(
+            phase_currents=(10, 0, 0),
+            phase_voltages=(None, None, None),
+        ),
+        "converted",
+    ),
+    (
+        "watt_limit_without_countable_phase",
         write_mapping_outcome,
         _issue186_write(
             "consumption",
             ISSUE186_ALLOCATED_CURRENT,
-            voltage_source="",
+            countable_phase=False,
         ),
         "refused",
     ),
     (
         "watt_limit_paused_single_phase",
         consumption_conversion_outcome,
-        {
-            "limit_w": 3000,
-            "phase_currents": (0, 0, 0),
-            "phase_voltages": (230, 230, 230),
-            "measured_voltage": 230,
-            "configured_current": 16,
-            "paused_phase_count": 1,
-            "same_session": True,
-        },
+        _issue186_conversion(paused_phases=(0,)),
         "converted",
     ),
     (
@@ -6125,6 +6253,51 @@ ISSUE186_VECTORS = (
         write_mapping_outcome,
         _issue186_write("production", ISSUE186_PRODUCTION_LIMIT),
         "applied",
+    ),
+    (
+        "failsafe_from_device",
+        failsafe_source_outcome,
+        _issue186_failsafe(
+            device_failsafe_w=5000,
+            nominal_maximum_w=11000,
+            configured_current_a=16,
+            fallback_w=3000,
+        ),
+        "device",
+    ),
+    (
+        "failsafe_from_nominal_maximum",
+        failsafe_source_outcome,
+        _issue186_failsafe(
+            nominal_maximum_w=11000,
+            configured_current_a=16,
+            fallback_w=3000,
+        ),
+        "nominal_maximum",
+    ),
+    (
+        "failsafe_from_configured_current",
+        failsafe_source_outcome,
+        _issue186_failsafe(configured_current_a=16, fallback_w=3000),
+        "configured_current",
+    ),
+    (
+        "failsafe_from_fallback_flag",
+        failsafe_source_outcome,
+        _issue186_failsafe(fallback_w=3000),
+        "fallback_flag",
+    ),
+    (
+        "failsafe_without_source",
+        failsafe_source_outcome,
+        _issue186_failsafe(),
+        "not_announced",
+    ),
+    (
+        "production_failsafe_without_source",
+        failsafe_source_outcome,
+        _issue186_failsafe(direction="production", configured_current_a=16),
+        "not_announced",
     ),
 )
 

@@ -354,6 +354,24 @@ runtime epoch, connection generation, before-image hash, expiry, and a
 function profile that says one-use or reusable. It is rejected on any
 substitution.
 
+## Notified data read
+
+The runtime method `FeatureNotifiedDataGet` reads the last value that a
+subscribed partner notified. It is not a sixth tool. It takes the
+`features.data.get` read authorization and one `READ` target, and returns a
+`ReadObservationV1` with:
+
+- source `live`;
+- `requested_at`, `received_at` and `data_timestamp` all set to the time of the
+  message that brought the value;
+- a `raw_response` with classifier `NOTIFY`; and
+- no `raw_request` and no `read_token`, so a write still needs a full READ
+  first.
+
+Without a stored value the method answers a retriable `not_found`. The
+subscribed features and what clears a stored value are listed under
+[Inbound Subscription-Fed Values](../../protocols/_candidate/msp-0625-feature-data-acquisition.md#inbound-subscription-fed-values).
+
 ## `features.data.set`
 
 Request shape, with the exact target intentionally represented by its type

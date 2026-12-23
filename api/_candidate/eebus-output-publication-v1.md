@@ -7,7 +7,7 @@ claim_status: "evidence-backed"
 source_class: "derived_inference"
 evidence_ids: "EV-20260711-001"
 hypothesis_status: "draft"
-falsifier: "A reviewed eeBUS output withholds a lens-admitted heating, battery, grid-connection or meter resource, merges a meter into the grid connection, or applies a watt limit without the measured voltage and active phases, and the owning check accepts that output."
+falsifier: "A reviewed eeBUS output withholds a lens-admitted heating, battery, grid-connection or meter resource, merges a meter into the grid connection, or applies a watt limit without the measured or declared phase voltages and the counted phases, and the owning check accepts that output."
 stable_navigation: "false"
 search: "false"
 sitemap: "false"
@@ -73,7 +73,7 @@ repository.
 Hypothesis. The actor selection and the announcement rule are this candidate.
 No implementation in this repository has exercised them.
 
-Unknown. The mandatory elements of each use case are not enumerated on this page.
+Unknown. The mandatory elements of the use cases other than the vehicle use cases are not enumerated on this page.
 Whether a trusted remote already announces Energy Guard is not known here.
 
 None of these classes is a device qualification.
@@ -302,6 +302,7 @@ A use case is announced only when every mandatory scenario can be served from ad
 Otherwise the use case is not announced, and the loss names each missing element.
 Where a mandatory element is cited as absent, the loss names it (LRS-3, TGT-3).
 A partial resource stays partial. Missing elements are not invented.
+Both limitation use cases of a charger or an inverter also need a failsafe limit from one of the sources under [Failsafe values](#failsafe-values).
 
 Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.
 The heat-pump candidate uses the existing LPC facade for addressed peer writes.
@@ -330,28 +331,78 @@ The binding declines writes with a missing or elapsed approval deadline.
 
 The only admitted charger write is allocated current.
 A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.
-Amperes = the limit in watts / (active phases × measured phase voltage), rounded down to a whole ampere and clamped to the station's range.
-A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts. The measured voltage is the mean of the active phases' measured voltages.
+Amperes = the limit in watts / the sum of the phase voltages of the counted phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.
+A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts.
+The conversion takes the measured voltage that the charging station publishes for each counted phase.
+A counted phase without a measured voltage takes 230 V, marked as declared (IEC 60038).
+A nominal voltage is not a measured phase voltage.
 While a charging session is paused by the limit, the conversion uses the number of phases that carried current when that pause began.
 The remembered phase count holds only for the same charging session; a new session, or an EV seen drawing on more phases, goes back to the phases that carry current and, with none yet, to every phase with a measured voltage, so a restart above the limit lasts at most one conversion cycle.
 Example: a single-phase EV on a station that measures 230 V on three phases is paused by a 1000 W limit; a limit raised to 3000 W in the same session gives 3000 / (1 × 230), rounded down to 13 A.
 While a consumption limit is effective, the allocated current is recomputed from each new measurement of phase current, measured voltage or configured current.
 While any phase carries current, every phase that has carried current since the EV connected also counts as active, so a phase that stops and later resumes is counted before it resumes.
 Where the charging station publishes no connection state, those phases are counted from the moment the consumption limit became effective.
-The measured phase voltage is the phase voltage the charging station publishes, when that resource publishes one.
-When the charging station publishes no phase voltage, the measured phase voltage is the measured AC phase voltage of another promoted resource of the same installation, an inverter AC side or a meter.
-Site and electrical relations select that resource when they exist.
-When the installation has exactly one other promoted source of AC phase voltage, that source is used.
-When more than one other promoted source publishes an AC phase voltage and no site or electrical relation selects one, the write is answered with a negative acknowledgement that names the missing measured voltage.
-From that other source, the measured voltage is the mean of the voltages it publishes on the charger's active phases, matched by phase.
-When the voltage source publishes no voltage on one of the charger's active phases, the write is answered with a negative acknowledgement that names the missing measured voltage.
-A nominal voltage is not a measured phase voltage.
-The station's range runs from 6 A to the station's configured current. A result below 6 A pauses charging: allocated current 0 A.
-A limit whose inputs are not published (measured voltage, phase current or configured current) is answered with a negative acknowledgement that names the missing input.
-When neither source publishes a phase voltage, the write is answered with a negative acknowledgement that names the missing measured voltage.
-The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current. The failsafe values are pre-configured to 4200 W and 2 hours, stored, and may be changed by the Energy Guard.
+The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the counted phases, otherwise 6 A (IEC 61851-1 Annex A).
+A result below the lowest current pauses charging: allocated current 0 A.
+A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when no phase can be counted.
+The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current.
 Unit conversion is display-only. The watt-to-ampere computation of a consumption limit is a control rule, not a unit conversion.
-A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0; the failsafe production limit is pre-configured to the upper bound of `pv.limit.active_power` in the PV pack, which restricts nothing, and the failsafe duration minimum to 2 hours.
+A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0.
+
+### Failsafe values
+
+A charger and an inverter need a failsafe limit for their limitation use case.
+It comes from the first of these sources that the resource has:
+
+1. the failsafe limit that the device publishes;
+2. the nominal maximum that the device publishes;
+3. for a charger, its configured current on its connector phases at the declared 230 V (IEC 60038);
+4. the flag `-eebus-power-limit-fallbacks`, with entries of the form `direction:watts:resource`.
+
+Without any of these sources the resource does not announce the limitation use case, and the loss names the missing value and the flag.
+The monitoring use cases of that resource stay.
+A failsafe value that the Energy Guard writes is stored and takes the place of the source.
+A stored value does not stand in for a missing source.
+The failsafe duration minimum starts at 2 hours; a duration that the device publishes within 2 to 24 hours takes its place.
+
+## Vehicle
+
+The driver serves a vehicle as an EV entity nested under its EVSE, with the actor EV.
+It publishes these use cases.
+M, R and O are the mandatory, recommended and optional marking of a scenario.
+
+| use case | announced version | scenarios |
+| --- | --- | --- |
+| EV Commissioning and Configuration | 1.0.1 | 1 M connect, 2 M communication standard, 3 M asymmetric charging, 4 R identification, 5 R manufacturer data, 6 R charging power, 7 R sleep mode, 8 M disconnect |
+| EV Charging Electricity Measurement | 1.0.1 | 1 R current per phase, 2 O active power per phase, 3 O session energy |
+| EV State of Charge | 1.0.0 RC1 | 1 M state of charge, 2 O battery capacity, 3 O state of health, 4 O travel range |
+| Overload Protection by EV Charging Current Curtailment | 1.0.1 | 1 M allocated current per phase, 2 M Energy Guard heartbeat, 3 M Energy Guard diagnosis |
+| Optimization of Self-Consumption During EV Charging | 1.0.1 | 1 M recommended current per phase, 2 M CEM heartbeat, 3 M CEM diagnosis |
+| Coordinated EV Charging | 1.0.1 | 1 R energy demand, 2 M maximum-power curve, 3 M incentive table, 4 M charging plan, 5 M Energy Guard heartbeat, 6 M Energy Broker heartbeat, 7 M Energy Guard diagnosis, 8 M Energy Broker diagnosis |
+
+A vehicle use case is announced when every mandatory scenario can be served.
+EV Charging Electricity Measurement has no mandatory scenario and is announced when at least one scenario can be served.
+Electricity measurement, overload protection, self-consumption and coordinated charging are withdrawn when they no longer qualify.
+
+A manager reads these values of the car:
+
+| value | SemReg element | published as |
+| --- | --- | --- |
+| communication standard | `evse.session.communication_standard` | device configuration key |
+| asymmetric charging | `evse.session.asymmetric_charging` | boolean device configuration key |
+| identification | `evse.vehicle.identifier` | EUI-48 or EUI-64 identification |
+| manufacturer data | `evse.evcc.*` | device classification manufacturer data |
+| minimum, maximum and standby charging power | `evse.vehicle.minimum_power`, `evse.vehicle.maximum_power`, `evse.vehicle.standby_power` | W; the minimum is needed for scenario 6 |
+| sleep mode | `evse.vehicle.sleep` | operating state, normal operation or standby |
+| current and active power per phase | `evse.ac.current`, `evse.ac.active_power` | A and W; current also needs `evse.ac.connected_phases` |
+| session energy | `evse.energy.session` | Wh, from joules |
+| state of charge and state of health | `evse.vehicle.state_of_charge`, `evse.vehicle.state_of_health` | percent, from a ratio |
+| battery capacity | `evse.vehicle.battery_capacity` | Wh, from joules |
+| travel range | `evse.vehicle.travel_range` | m |
+
+The communication standard is published as `iec61851` for IEC 61851, `iso15118-2ed1` for ISO 15118-2 and `iso15118-2ed2` for ISO 15118-20.
+A vehicle that communicates by ISO 15118-2 or ISO 15118-20 stays announced.
+A fact that is explicitly unknown clears the published value; an omitted fact keeps it.
 
 ## Cited revisions
 
@@ -428,9 +479,16 @@ These rows are the contract's own vectors. The outcome column is the rule above.
 | `evse_monitored_unit` | Monitored Unit of Monitoring of Power Consumption on an EVSE | taken |
 | `watt_limit_as_current` | consumption limit in watts through allocated current | converted |
 | `watt_limit_below_minimum` | consumption limit in watts that computes below 6 A | paused |
-| `watt_limit_without_voltage` | consumption limit in watts with no measured voltage from the charging station or another promoted resource | refused |
+| `watt_limit_without_voltage` | 3000 W limit, one phase carries current, the station publishes no measured voltage: converted with the declared 230 V to 13 A | converted |
+| `watt_limit_without_countable_phase` | consumption limit in watts, no phase carries current or is remembered and no phase voltage reading is published | refused |
 | `watt_limit_paused_single_phase` | one phase carried current when a 1000 W limit paused the session, three phases measure 230 V, limit raised to 3000 W in the same session | converted |
 | `production_limit_write` | admitted production limit in watts | applied |
+| `failsafe_from_device` | charger with a device failsafe limit, a nominal maximum, a configured current and a fallback | device |
+| `failsafe_from_nominal_maximum` | charger without a device failsafe limit, with a nominal maximum, a configured current and a fallback | nominal_maximum |
+| `failsafe_from_configured_current` | charger with a configured current on three connector phases and a fallback, nothing above them | configured_current |
+| `failsafe_from_fallback_flag` | charger with only an `-eebus-power-limit-fallbacks` entry | fallback_flag |
+| `failsafe_without_source` | charger without any source | not_announced |
+| `production_failsafe_without_source` | inverter without a device value or a fallback, a configured charging current being no source of a production limit | not_announced |
 
 ## Heat-pump LPC routing examples
 
