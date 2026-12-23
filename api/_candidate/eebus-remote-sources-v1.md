@@ -217,6 +217,56 @@ exposes, or the operator's certification says so. Nothing else joins them. A
 remote with no such proof stays a separate asset. An unpaired remote is shown
 with its reported SHIP state and supplies no trusted data flow.
 
+## Links to resources of another driver
+
+The operator can name an entity of a paired device as the same thing as a
+resource of another driver. The flag `-eebus-remote-links` takes a
+comma-separated list; the runtime configuration member is `RemoteLinks`.
+Each entry has one of two forms:
+
+- `ski/entity-address:resource` links the entity;
+- `ski/entity-address/phase:resource` links one phase of the entity.
+
+`ski` is the SKI of the paired device. `entity-address` is decimal numbers
+joined by dots, such as `1` or `1.2`. `phase` is one of `a`, `b`, `c`, `ab`,
+`bc`, `ac`, `abc`, `neutral`, `ground` or `none`. `resource` is the identity
+of the resource; it stands last because it can contain colons. A resource has
+at most one link. An entry with another form or phase, and a second link to
+the same resource, are refused.
+
+A link takes effect together with an observation grant of the host for the
+same resource. The eeBUS values are then a second source on that resource,
+with the priority and freshness policy of the grant, and the linked entity has
+no resource of its own. A fact that the grant does not name is not published
+there. A link supplies values only: settings and operations of the eeBUS unit,
+such as current limits, are not offered while it is linked. The level that is
+supplied follows the kind of the linked resource. Charging sessions, and a
+level of a linked entity that no link names, are not published.
+
+Without the grant the entity keeps its own resources, also when only one of
+several links of that entity lacks it. A grant without a link changes nothing.
+Removing a link restores the own resources of the entity. After a restart that
+adds a link, the retained own resources of the entity remain until the device
+has reported again. An equal manufacturer name and serial number does not join
+two units.
+
+When the paired device disconnects, its contribution is withdrawn. With a
+grant priority above the owner's, the source of the grant still keeps the
+leading place and SemReg substitutes no lower source. A lower grant priority
+keeps the owner's value authoritative during an outage.
+
+The pairing status and the operator status report under `remote_links` the
+state of the links, with a reason for each link or grant that is not in
+effect.
+
+| state | meaning |
+| --- | --- |
+| `linked` | the values are published on the resource; a reason says when the grant does not name every observed fact |
+| `waiting` | link and grant exist and the values are not in effect: the owner does not offer the resource, the entity reports no level or several levels of its kind, the level is shared with an entity that is not linked, or the host did not accept the observation |
+| `not_granted` | no observation grant names the linked resource, or the host offers no observation grants |
+| `not_linked` | another link of the entity has no grant, or a grant names a resource that no link names |
+| `level_not_linked` | the entity is linked and no link names this level |
+
 ## Unchanged surfaces
 
 This page does not change the output pages, the normative source record, or

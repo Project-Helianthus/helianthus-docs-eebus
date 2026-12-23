@@ -265,6 +265,9 @@ ISSUE197_REMOTE_SOURCES_MARKERS = (
     "separate asset",
     "contributor of that native asset",
     "reported SHIP state",
+    "`-eebus-remote-links`",
+    "`ski/entity-address:resource`",
+    "`ski/entity-address/phase:resource`",
 )
 ISSUE186_RESOURCE_KEY_FIELDS = (
     "family",
@@ -308,9 +311,10 @@ ISSUE186_CONVERSION_KEY_FIELDS = (
     "limit_w",
     "phase_currents",
     "phase_voltages",
+    "other_source_voltages",
     "configured_current",
     "minimum_current",
-    "paused_phases",
+    "carried_phases",
     "same_session",
 )
 ISSUE186_FAILSAFE_KEY_FIELDS = (
@@ -456,20 +460,23 @@ ISSUE186_REQUIRED_MARKERS = (
     "A consumption-limit write is active power.",
     "The only admitted charger write is allocated current.",
     "A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.",
-    "Amperes = the limit in watts / the sum of the phase voltages of the counted phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.",
-    "A phase is active while its measured current is above zero; when no phase carries current and the charging session holds no remembered phase count, every phase with a measured voltage counts.",
-    "The conversion takes the measured voltage that the charging station publishes for each counted phase.",
-    "A counted phase without a measured voltage takes 230 V, marked as declared (IEC 60038).",
+    "Amperes = the limit in watts / the sum of the phase voltages of the active phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.",
+    "A phase carries current while its measured current is above zero.",
+    "The active phases are the phases that have carried current in the charging session; with none yet, every phase with a voltage.",
+    "Where the charging station publishes no connection state, carried phases are counted from the moment the consumption limit became effective.",
+    "A phase that a car draws on for the first time joins the active phases with its measurement, so a draw above the limit lasts at most one conversion cycle.",
+    "Each active phase takes the first voltage of this order: 1. the measured voltage of the charging station; 2. the measured voltage of the one other source for these phases; 3. the nominal voltage of the use case, 230 V (IEC 60038), marked as declared.",
+    "The one other source is a source other than the charging station that measures the voltage of these phases; with no such source, or with more than one, the order goes on to the nominal voltage.",
+    "A voltage reading of zero or less is not a measured voltage.",
     "A nominal voltage is not a measured phase voltage.",
-    "While a charging session is paused by the limit, the conversion uses the number of phases that carried current when that pause began.",
-    "The remembered phase count holds only for the same charging session; a new session, or an EV seen drawing on more phases, goes back to the phases that carry current and, with none yet, to every phase with a measured voltage, so a restart above the limit lasts at most one conversion cycle.",
-    "Example: a single-phase EV on a station that measures 230 V on three phases is paused by a 1000 W limit; a limit raised to 3000 W in the same session gives 3000 / (1 × 230), rounded down to 13 A.",
+    "So every phase of the connector has a voltage, and a missing voltage is no reason for a negative acknowledgement.",
+    "Example: a one-phase car rests on a three-phase charger after it drew on one phase in this charging session; a limit of 3000 W keeps the current of one phase, 3000 / (1 × 230), rounded down to 13 A at 230 V.",
+    "Before any phase has carried current, all three phases of that charger are active: 3000 / (3 × 230) gives 4 A, below 6 A, and charging pauses.",
     "While a consumption limit is effective, the allocated current is recomputed from each new measurement of phase current, measured voltage or configured current.",
-    "While any phase carries current, every phase that has carried current since the EV connected also counts as active, so a phase that stops and later resumes is counted before it resumes.",
-    "Where the charging station publishes no connection state, those phases are counted from the moment the consumption limit became effective.",
-    "The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the counted phases, otherwise 6 A (IEC 61851-1 Annex A).",
+    "The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the active phases, otherwise 6 A (IEC 61851-1 Annex A).",
     "A result below the lowest current pauses charging: allocated current 0 A.",
-    "A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when no phase can be counted.",
+    "A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when there is no active phase.",
+    "A car that has drawn no current yet is no missing input, since every phase with a voltage then counts.",
     "Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.",
     "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current.",
     "Unit conversion is display-only. The watt-to-ampere computation of a consumption limit is a control rule, not a unit conversion.",
@@ -497,7 +504,7 @@ ISSUE186_REQUIRED_MARKERS = (
     "Inverter apparent power, inverter reactive power and line-to-line voltage are admitted.",
     "The admitted charger operation is `evse.operation.set_allocated_current`.",
     "Canonical units are SI.",
-    "or applies a watt limit without the measured or declared phase voltages and the counted phases,",
+    "or converts a watt limit with other active phases or another voltage order than its Writes section, or refuses it for a missing voltage,",
     "No semantic element is added.",
     "No contract version is raised.",
     "Proven. Discovery follows SHIP 1.0.1 §7, and the SPINE device type follows SPINE Resource Specification 1.3.0 Table 353 or SPINE Protocol Specification 1.3.0 §7.1.1.1.",
@@ -534,6 +541,12 @@ ISSUE186_STALE_MARKERS = (
     "another promoted resource",
     "the upper bound of `pv.limit.active_power`",
     "A limit whose inputs are not published",
+    "paused by the limit",
+    "remembered phase",
+    "since the EV connected",
+    "every phase with a measured voltage",
+    "no phase can be counted",
+    "counted phases",
 )
 ISSUE138_HISTORICAL_RELS = (
     Path("api/_candidate/raw-snapshot-view-v1.md"),
@@ -5610,25 +5623,32 @@ def consumption_conversion_key(record: dict[str, object]) -> tuple[object, ...]:
 
 
 def _counted_phases(record: dict[str, object]) -> tuple[int, ...]:
-    """Indices of the connector phases the conversion counts.
+    """Indices of the active phases of the connector.
 
-    Phases carrying current count. With none carrying current, a pause by the
-    limit in the same charging session keeps the phases that carried current
-    when it began; otherwise every phase with a published voltage counts. In
-    phase_voltages, None is an unpublished reading and 0 an unusable one.
+    The phases that have carried current in the charging session are active;
+    with none yet, every phase with a voltage, which the voltage order gives to
+    each connector phase. phase_voltages has one station reading per connector
+    phase: None is unpublished and 0 unusable.
     """
-    carrying = tuple(
+    carried = {
         index for index, current in enumerate(record["phase_currents"]) if current > 0
-    )
-    if carrying:
-        return carrying
-    if record["same_session"] is True and record["paused_phases"]:
-        return tuple(record["paused_phases"])
-    return tuple(
-        index
-        for index, voltage in enumerate(record["phase_voltages"])
-        if voltage is not None
-    )
+    }
+    if record["same_session"] is True:
+        carried.update(record["carried_phases"])
+    if carried:
+        return tuple(sorted(carried))
+    return tuple(range(len(record["phase_voltages"])))
+
+
+def _phase_voltage(record: dict[str, object], index: int) -> tuple[int, str]:
+    """Station reading, else that of the one other source, else the nominal voltage."""
+    measured = record["phase_voltages"][index]
+    if measured:
+        return measured, "measured"
+    others = record["other_source_voltages"]
+    if len(others) == 1 and others[0][index]:
+        return others[0][index], "measured"
+    return ISSUE186_DECLARED_PHASE_VOLTAGE, "declared"
 
 
 def consumption_active_phase_count(record: dict[str, object]) -> int:
@@ -5636,21 +5656,16 @@ def consumption_active_phase_count(record: dict[str, object]) -> int:
 
 
 def consumption_voltage_provenance(record: dict[str, object]) -> str:
-    """"measured", or "declared" when a counted phase takes the declared voltage."""
-    counted = _counted_phases(record)
-    if not counted:
+    """"measured", or "declared" when an active phase takes the nominal voltage."""
+    origins = {_phase_voltage(record, index)[1] for index in _counted_phases(record)}
+    if not origins:
         return ""
-    if all(record["phase_voltages"][index] for index in counted):
-        return "measured"
-    return "declared"
+    return "declared" if "declared" in origins else "measured"
 
 
 def consumption_allocated_current(record: dict[str, object]) -> int:
     """Allocated amperes of a consumption limit; 0 pauses charging."""
-    total = sum(
-        record["phase_voltages"][index] or ISSUE186_DECLARED_PHASE_VOLTAGE
-        for index in _counted_phases(record)
-    )
+    total = sum(_phase_voltage(record, index)[0] for index in _counted_phases(record))
     if total == 0:
         return 0
     amperes = int(record["limit_w"] // total)
@@ -5842,9 +5857,10 @@ def _issue186_conversion(**overrides: object) -> dict[str, object]:
         "limit_w": 3000,
         "phase_currents": (0, 0, 0),
         "phase_voltages": (230, 230, 230),
+        "other_source_voltages": (),
         "configured_current": 16,
         "minimum_current": None,
-        "paused_phases": (),
+        "carried_phases": (),
         "same_session": True,
     }
     record.update(overrides)
@@ -6092,9 +6108,25 @@ ISSUE186_VECTORS = (
         "refused",
     ),
     (
-        "watt_limit_paused_single_phase",
+        "watt_limit_resting_single_phase",
         consumption_conversion_outcome,
-        _issue186_conversion(paused_phases=(0,)),
+        _issue186_conversion(carried_phases=(0,)),
+        "converted",
+    ),
+    (
+        "watt_limit_before_first_current",
+        consumption_conversion_outcome,
+        _issue186_conversion(),
+        "paused",
+    ),
+    (
+        "watt_limit_other_source_voltage",
+        consumption_conversion_outcome,
+        _issue186_conversion(
+            carried_phases=(0,),
+            phase_voltages=(None, None, None),
+            other_source_voltages=((200, 200, 200),),
+        ),
         "converted",
     ),
     (
