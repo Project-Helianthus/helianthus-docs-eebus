@@ -180,7 +180,7 @@ class Issue118CISplitContractTests(unittest.TestCase):
         local_ci = require_executable(self, LOCAL_CI)
         self.assertIn("scripts/ci_docs_fast.sh", local_ci)
         self.assertNotIn("unittest discover", local_ci)
-        self.assertIn("60", local_ci, "focused local CI must document its 60-second bound")
+        self.assertIn("180", local_ci, "focused local CI must document its 180-second bound")
 
         selftest_text = require_executable(self, VALIDATOR_SELFTEST)
         for test_module in (
@@ -225,7 +225,7 @@ class Issue118CISplitContractTests(unittest.TestCase):
             shortened = program
             for original, replacement in (
                 (f'"{checks}"', repr(command)),
-                ("used > 60:", f"used > {processor}:"),
+                ("used > 180:", f"used > {processor}:"),
                 ("timeout=15 * 60)", f"timeout={clock})"),
             ):
                 self.assertEqual(shortened.count(original), 1, original)
@@ -239,6 +239,7 @@ class Issue118CISplitContractTests(unittest.TestCase):
             completed = run(busy, processor=1, clock=60)
             self.assertEqual(completed.returncode, 124, completed.stderr)
             self.assertIn("processor-time budget", completed.stderr)
+            self.assertRegex(completed.stderr, r"used [1-9]\d*\.\d seconds")
         with self.subTest("waiting without processor time"):
             completed = run("sleep 1.5", processor=1, clock=60)
             self.assertEqual(completed.returncode, 0, completed.stderr)
