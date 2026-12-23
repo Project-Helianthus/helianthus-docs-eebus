@@ -311,7 +311,7 @@ def base_manifest() -> dict[str, Any]:
                 state_lifecycle=lifecycle(
                     created_at="2026-01-01T00:00:00Z",
                     expires_at="2026-01-15T00:00:00Z",
-                    source_issue="Project-Helianthus/helianthus-execution-plans#58",
+                    source_issue="Project-Helianthus/helianthus-docs-eebus#58",
                 ),
                 state_enforcement=enforcement(CLEAN_STAGE, "withdrawn"),
             ),
@@ -328,7 +328,7 @@ def base_manifest() -> dict[str, Any]:
                 state_lifecycle=lifecycle(
                     created_at="2026-01-01T00:00:00Z",
                     expires_at="2026-01-15T00:00:00Z",
-                    source_issue="Project-Helianthus/helianthus-execution-plans#58",
+                    source_issue="Project-Helianthus/helianthus-docs-eebus#58",
                 ),
                 state_enforcement=enforcement(CLEAN_STAGE, "active"),
             ),
@@ -526,7 +526,7 @@ def desired_e2_manifest() -> dict[str, Any]:
         item["lifecycle"].update(
             {
                 "expires_at": "2026-07-25T00:00:00Z",
-                "source_issue": "Project-Helianthus/helianthus-execution-plans#58",
+                "source_issue": "Project-Helianthus/helianthus-docs-eebus#58",
                 "source_pr": None,
                 "source_ref": None,
                 "content_sha256": None,
@@ -573,7 +573,7 @@ def transition_clean(
             "outputs": outputs(),
             "lifecycle": lifecycle(
                 created_at="2026-01-01T00:00:00Z",
-                source_issue="Project-Helianthus/helianthus-execution-plans#58",
+                source_issue="Project-Helianthus/helianthus-docs-eebus#58",
                 cleanup_required=True,
             ),
         }
@@ -3066,7 +3066,7 @@ def test_clean_keeps_code_repo_gate_for_nonwithdrawn_entries(
                     created_at="2026-01-01T00:00:00Z",
                     expires_at="2026-01-15T00:00:00Z",
                     source_issue=(
-                        "Project-Helianthus/helianthus-execution-plans#58"
+                        "Project-Helianthus/helianthus-docs-eebus#58"
                     ),
                 ),
             }
@@ -3185,7 +3185,7 @@ def test_withdrawn_code_repo_cleanup_is_immediate_before_clean(
                 "lifecycle": lifecycle(
                     created_at="2026-01-01T00:00:00Z",
                     source_issue=(
-                        "Project-Helianthus/helianthus-execution-plans#58"
+                        "Project-Helianthus/helianthus-docs-eebus#58"
                     ),
                     cleanup_required=True,
                 ),

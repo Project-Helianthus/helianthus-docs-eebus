@@ -2,9 +2,6 @@
 
 Canonical source: this page.
 
-Plan provenance:
-`helianthus-execution-plans/multi-runtime-semantic-platform.draft`.
-
 Implementation hook:
 `helianthus-ha-addon/EEBUS_HA_NETWORK_PROOF.md`.
 

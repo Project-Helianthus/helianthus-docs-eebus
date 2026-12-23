@@ -27,13 +27,11 @@ platform_rev="ff8fccc7""d5fbcbfe1e156fce302549d04a2f6228"
 donor_rev="977614c9""44cd685bef75b5b12148e1110ed7653a"
 trusted_rev="8215201a""4274db5310ee672619ba2f1d27b99bec"
 provenance_rev="cedf238e""34f879815ba773e9cd76b2b31c2822a3"
-plans_rev="fb384ab5""7d79f0020c54d2c66416e8a7666f0ceb"
 
 export PLATFORM_CONTRACTS_ROOT="${repo_root}/.tmp/platform-contracts"
 export DONOR_DOCS_ROOT="${repo_root}/.tmp/docs-ebus"
 export M625_TRUSTED_BASE_ROOT="${repo_root}/.tmp/m625-trusted-base"
 export PLATFORM_M625_DOCS_EEBUS_ROOT="${repo_root}/.tmp/m625-docs-eebus"
-export PLATFORM_M625_EXECUTION_PLANS_ROOT="${repo_root}/.tmp/m625-execution-plans"
 
 pin_checkout \
   "https://github.com/Project-Helianthus/helianthus-docs.git" \
@@ -51,10 +49,6 @@ pin_checkout \
   "https://github.com/Project-Helianthus/helianthus-docs-eebus.git" \
   "${PLATFORM_M625_DOCS_EEBUS_ROOT}" \
   "${provenance_rev}"
-pin_checkout \
-  "https://github.com/Project-Helianthus/helianthus-execution-plans.git" \
-  "${PLATFORM_M625_EXECUTION_PLANS_ROOT}" \
-  "${plans_rev}"
 
 if python3 -c 'import sys; raise SystemExit(sys.prefix != sys.base_prefix)'; then
   python3.12 -m venv "${repo_root}/.tmp/ci-local-venv"
@@ -94,7 +88,6 @@ python3 scripts/validate_platform_contracts.py \
   --owner-manifest-root . \
   --owner-manifest-repository "${PLATFORM_DOCS_REPOSITORY:-Project-Helianthus/helianthus-docs-eebus}" \
   --m625-docs-eebus-root "${PLATFORM_M625_DOCS_EEBUS_ROOT}" \
-  --m625-execution-plans-root "${PLATFORM_M625_EXECUTION_PLANS_ROOT}" \
   --prior-manifest "${prior_manifest}" \
   --enforce-through MSP-DOCS-CLEAN \
   --toolchain-mode supported
@@ -115,7 +108,6 @@ if [[ -n "${PLATFORM_DOCS_EEBUS_ROOT:-}${PLATFORM_EEBUSREG_ROOT:-}${PLATFORM_DOC
     --eebusreg-ref "${PLATFORM_EEBUSREG_REF}" \
     --prior-manifest "${prior_manifest}" \
     --m625-docs-eebus-root "${PLATFORM_M625_DOCS_EEBUS_ROOT}" \
-    --m625-execution-plans-root "${PLATFORM_M625_EXECUTION_PLANS_ROOT}" \
     --owner-manifest-root . \
     --enforce-through MSP-DOCS-CLEAN \
     --toolchain-mode supported
@@ -128,15 +120,37 @@ if [[ "${CI_PLATFORM_ONLY:-}" == "1" ]]; then
   exit 0
 fi
 
-# The focused local gate has the same 60-second ceiling on macOS and Linux.
+# The focused local gate has the same limits on macOS and Linux. The 60 seconds
+# count the processor time (user and system) of the checks, so other work on the
+# computer does not count. A run that hangs ends after 15 minutes by the clock.
 exec python3 -c '
+import os
+import signal
 import subprocess
 import sys
 
+# The checks run in their own process group, so that all of them can be ended.
+for number in (signal.SIGHUP, signal.SIGTERM):
+    signal.signal(number, lambda received, _frame: sys.exit(128 + received))
+# exec keeps the child times of the stages above; only the time from here counts.
+before = os.times()
+checks = subprocess.Popen(
+    ["bash", "-c", "python3 -m unittest tests.test_naming_contract && bash scripts/ci_docs_fast.sh"],
+    start_new_session=True,
+)
 try:
-    completed = subprocess.run(["bash", "-c", "python3 -m unittest tests.test_naming_contract && bash scripts/ci_docs_fast.sh"], timeout=60)
+    checks.wait(timeout=15 * 60)
 except subprocess.TimeoutExpired:
-    print("focused local CI exceeded its 60-second budget", file=sys.stderr)
+    print("focused local CI exceeded its 15-minute wall-clock limit", file=sys.stderr)
     raise SystemExit(124)
-raise SystemExit(completed.returncode)
+finally:
+    if checks.poll() is None:
+        os.killpg(checks.pid, signal.SIGKILL)
+        checks.wait()
+after = os.times()
+used = after.children_user - before.children_user + after.children_system - before.children_system
+if used > 60:
+    print("focused local CI exceeded its 60-second processor-time budget", file=sys.stderr)
+    raise SystemExit(124)
+raise SystemExit(checks.returncode)
 '

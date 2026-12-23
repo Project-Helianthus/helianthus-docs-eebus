@@ -26,8 +26,8 @@ context only: this page remains excluded from stable publication and does not
 itself promote support.
 
 The design provenance is the [MSP-04A documentation issue][docs-issue], the
-[companion code issue][code-issue], the [locked MSP-04A execution-plan row][plan-row],
-and the supported eeBUS architecture ownership boundary at
+[companion code issue][code-issue], and the supported eeBUS
+architecture ownership boundary at
 `architecture/README.md`. Those project decisions establish scope and
 sequencing; they are not protocol evidence. This contract makes no protocol
 claim and uses no protocol specification as a source.
@@ -643,4 +643,3 @@ this document does not predict one.
 [docs-issue]: https://github.com/Project-Helianthus/helianthus-docs-eebus/issues/14
 [code-issue]: https://github.com/Project-Helianthus/helianthus-eebusreg/issues/20
 [implementation-commit]: https://github.com/Project-Helianthus/helianthus-eebusreg/tree/034c4cc5f7a58bdab08c95d5b59fa8af13c5dd1d/
-[plan-row]: https://github.com/Project-Helianthus/helianthus-execution-plans/blob/97b22b342688a7fc3b1f0bc384f61f359aadf17f/multi-runtime-semantic-platform.locked/92-m0-issue-matrix.yaml#L849-L872

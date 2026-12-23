@@ -706,7 +706,7 @@ class PolicyValidatorTests(unittest.TestCase):
                 '  validator_ref="${bootstrap_validator}"',
                 "fi",
                 f"uses: actions/checkout@{pin} # v4.2.2",
-                "execution_plans_ref:",
+                "eebusreg_ref:",
                 f"  default: {pin}",
                 f'"owner_commit": "{cited}"',
                 f"recorder_version: https://github.com/Project-Helianthus/helianthus-docs/commit/{pin}",
