@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate_repository_policy as repository_policy  # noqa: E402
+from tests.policy_test_support import copy_contract_page_fixture  # noqa: E402
 
 PAGE = ROOT / "api" / "_candidate" / "portal-participation-contract-v1.md"
 PAGE_REL = Path("api/_candidate/portal-participation-contract-v1.md")
@@ -168,9 +169,6 @@ class PortalParticipationContractTest(unittest.TestCase):
         self.assertNotIn("Cross-protocol platform contracts stay in `helianthus-docs-ebus/docs/platform/`", text)
         self.assertIn("registry follow-up", text)
 
-    def test_repository_policy_accepts_the_current_pages(self) -> None:
-        self.assertEqual(repository_policy.issue_178_relation_and_participation_errors(ROOT), [])
-
     def test_repository_policy_rejects_each_dropped_rule(self) -> None:
         mutations = {
             "selection rule": (PAGE_REL, SELECTION_RULE, "`Selection` is an opaque reference."),
@@ -189,15 +187,13 @@ class PortalParticipationContractTest(unittest.TestCase):
         for name, (relative, old, new) in mutations.items():
             with self.subTest(mutation=name), tempfile.TemporaryDirectory() as temporary:
                 copied = Path(temporary)
-                for rel in (PAGE_REL, INVENTORY_REL):
-                    (copied / rel).parent.mkdir(parents=True, exist_ok=True)
-                    content = " ".join((ROOT / rel).read_text(encoding="utf-8").split())
-                    if rel == relative:
-                        self.assertIn(old, content)
-                        content = content.replace(old, new)
-                    (copied / rel).write_text(content, encoding="utf-8")
-                errors = repository_policy.issue_178_relation_and_participation_errors(copied)
-            self.assertTrue(any(str(relative) in error for error in errors), (name, errors))
+                copy_contract_page_fixture(copied)
+                page = copied / relative
+                content = " ".join(page.read_text(encoding="utf-8").split())
+                self.assertIn(old, content)
+                page.write_text(content.replace(old, new), encoding="utf-8")
+                errors = repository_policy.contract_page_errors(copied)
+            self.assertEqual(errors, [f"{relative}: missing issue-178 marker: {old}"])
 
     def test_repository_policy_rejects_a_stale_owner_or_opaque_selection(self) -> None:
         for stale in (
@@ -206,13 +202,11 @@ class PortalParticipationContractTest(unittest.TestCase):
         ):
             with self.subTest(stale=stale), tempfile.TemporaryDirectory() as temporary:
                 copied = Path(temporary)
-                for rel in (PAGE_REL, INVENTORY_REL):
-                    (copied / rel).parent.mkdir(parents=True, exist_ok=True)
-                    (copied / rel).write_text((ROOT / rel).read_text(encoding="utf-8"), encoding="utf-8")
+                copy_contract_page_fixture(copied)
                 page = copied / PAGE_REL
                 page.write_text(page.read_text(encoding="utf-8") + "\n" + stale + "\n", encoding="utf-8")
-                errors = repository_policy.issue_178_relation_and_participation_errors(copied)
-            self.assertTrue(any("stale" in error for error in errors), errors)
+                errors = repository_policy.contract_page_errors(copied)
+            self.assertEqual(errors, [f"{PAGE_REL}: stale issue-178 wording: {stale}"])
 
 
 if __name__ == "__main__":

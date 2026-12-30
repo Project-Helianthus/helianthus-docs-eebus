@@ -1,0 +1,774 @@
+{
+  "version": 1,
+  "pages": {
+    "api/_candidate/portal-participation-contract-v1.md": {
+      "label": "issue-178",
+      "required": [
+        {
+          "marker": "`Selection` resolves to exactly one element of the common element catalog, with disposition `member`, on one canonical resource.",
+          "reason": "Bind each selection to one common member element on one canonical resource."
+        },
+        {
+          "marker": "A selection that names no common element is rejected, and the binding fails closed.",
+          "reason": "Keep unresolved common elements from admitting the binding."
+        },
+        {
+          "marker": "Every loss names its declared target, the target and version against which it was assessed.",
+          "reason": "Make each loss attributable to a particular target and version."
+        },
+        {
+          "marker": "A loss recorded without a target is rejected.",
+          "reason": "Reject loss records that have no declared target."
+        },
+        {
+          "marker": "Losses are target projection accounting and are distinct from plane membership: a loss never decides membership or catalog disposition and never serves as an internal disposition.",
+          "reason": "Keep projection losses separate from plane membership and catalog disposition."
+        },
+        {
+          "marker": "Cross-protocol semantics, including elements, resources and plane membership, are owned by the common semantic contract in docs-semantic.",
+          "reason": "Identify the owning common contract for cross-protocol semantics."
+        }
+      ],
+      "stale": [
+        {
+          "marker": "reference to the semantic producer's selected result",
+          "reason": "Exclude opaque producer results as substitutes for common catalog elements."
+        },
+        {
+          "marker": "Cross-protocol platform contracts stay in `helianthus-docs-ebus/docs/platform/`",
+          "reason": "Prevent the eeBUS repository from claiming ownership of cross-protocol contracts."
+        }
+      ]
+    },
+    "architecture/_candidate/msp-085-live-r2-vr940-source-inventory.md": {
+      "label": "issue-178",
+      "required": [
+        {
+          "marker": "## Observed Relations",
+          "reason": "Keep observed relations identifiable as a distinct evidence section."
+        },
+        {
+          "marker": "Slot labels are local to their bundle.",
+          "reason": "Keep slot labels scoped to their individual evidence bundle."
+        },
+        {
+          "marker": "A slot label is never an identity, an anchor or an ordinal to join on.",
+          "reason": "Prevent joining or identifying resources by their slot label."
+        },
+        {
+          "marker": "Similar names, shared digits and ordinal position are never a basis for a relation.",
+          "reason": "Exclude names, digits and ordinal position as relation evidence."
+        },
+        {
+          "marker": "`none_observed` is not an absence statement: for a consumer the relation stays unknown.",
+          "reason": "Keep a relation unknown when the evidence only says none was observed."
+        }
+      ],
+      "stale": []
+    },
+    "api/_candidate/eebus-output-binding-contract-v1.md": {
+      "label": "issue-179",
+      "required": [
+        {
+          "marker": "The named input lenses are `lens.equipment_composition` and `lens.installation_hierarchy`, both read on the one retained captured cut.",
+          "reason": "Require both topology lenses to use the same retained cut."
+        },
+        {
+          "marker": "Ordinary parent and child entities come from a `contains` instance cited in this target's own report, and an EV entity is nested under its EVSE through `evse.relation.evse_connector` and `evse.relation.connector_vehicle` of the same cut.",
+          "reason": "Require cited ordinary containment or the cited EVSE-to-vehicle path."
+        },
+        {
+          "marker": "Same cut means both links carry one cut identifier.",
+          "reason": "Require one cut identifier across both vehicle relation links."
+        },
+        {
+          "marker": "The two relation names alone do not admit the nesting, and a record that cites those links from two cuts is rejected.",
+          "reason": "Reject unsubstantiated or mixed-cut nesting."
+        },
+        {
+          "marker": "An entity composed from an index is rejected.",
+          "reason": "Exclude an index as an entity composition basis."
+        },
+        {
+          "marker": "A name and an address are rejected by the same rule as an index.",
+          "reason": "Exclude names and addresses as entity composition bases."
+        },
+        {
+          "marker": "An operation is admitted only through that resource's own capability.",
+          "reason": "Scope operation admission to the capability of the resource itself."
+        },
+        {
+          "marker": "Visibility of a capability is not admission.",
+          "reason": "Distinguish a visible capability from authority to use it."
+        },
+        {
+          "marker": "An operation admitted from visibility alone is rejected.",
+          "reason": "Require rejection when visibility is the only basis for operation admission."
+        },
+        {
+          "marker": "The persisted entity address is keyed by the resource identifier alone.",
+          "reason": "Keep persisted entity addresses stable by using only the resource identifier."
+        },
+        {
+          "marker": "The entity-address key does not contain an address, an ordinal, a cut identifier, a traversal path, or a plane.",
+          "reason": "Exclude topology, position and snapshot state from the persisted entity key."
+        },
+        {
+          "marker": "A feature value key is the resource identifier, the element definition, and the qualifier dimension values.",
+          "reason": "Keep features distinct by resource, element definition and qualifier values."
+        },
+        {
+          "marker": "A merge of two resources into one entity is declared loss in this target's own report.",
+          "reason": "Account for resource merges as target-specific projection loss."
+        },
+        {
+          "marker": "A loss that does not name this target is rejected.",
+          "reason": "Reject loss without a declaration for the binding target."
+        },
+        {
+          "marker": "An element a use case requires, cited as absent in this report, is explicit absence and not a feature.",
+          "reason": "Record cited absence without creating a feature."
+        },
+        {
+          "marker": "Where the report cites neither the element nor an absence, the element stays unknown and is not a feature.",
+          "reason": "Keep an uncited element unknown without creating a feature."
+        },
+        {
+          "marker": "Electrical context is medium `electrical` on a cited element, and it is never taken from a second lens.",
+          "reason": "Keep electrical context on the cited element within its lens."
+        },
+        {
+          "marker": "A thermal value of a heating zone, hot water or system outdoor sensor is a feature value of its SemReg element in kelvin.",
+          "reason": "Bind the three heating scopes to their SemReg features in kelvin."
+        },
+        {
+          "marker": "A sum is not an entity and not a feature.",
+          "reason": "Keep a member sum from generating a topology node or feature of its own."
+        },
+        {
+          "marker": "The report cites one served cut.",
+          "reason": "Tie the report to the single cut it served."
+        },
+        {
+          "marker": "A partial cut stays partial and is not repaired by invented entities.",
+          "reason": "Preserve partial cuts without fabricating topology."
+        }
+      ],
+      "stale": [
+        {
+          "marker": "An entity composed from an index is accepted.",
+          "reason": "Prevent index-based entity composition."
+        },
+        {
+          "marker": "An operation admitted from visibility alone is accepted.",
+          "reason": "Prevent visibility-only operation admission."
+        },
+        {
+          "marker": "The persisted entity address is keyed by list position.",
+          "reason": "Prevent persisted addresses from depending on list position."
+        },
+        {
+          "marker": "Visibility of a capability admits the operation.",
+          "reason": "Prevent a visible capability from conferring authority."
+        },
+        {
+          "marker": "The named input lens is `lens.equipment_composition`.",
+          "reason": "Prevent losing the installation-hierarchy read."
+        },
+        {
+          "marker": "No thermal quantity is placed on a resource.",
+          "reason": "Preserve publication of thermal features on heating resources."
+        },
+        {
+          "marker": "Parent and child entities come only from a `contains` instance cited in this target's own report.",
+          "reason": "Preserve the two-link same-cut EVSE-to-vehicle nesting case."
+        }
+      ]
+    },
+    "api/_candidate/eebus-output-publication-v1.md": {
+      "label": "issue-186",
+      "required": [
+        {
+          "marker": "The output is active when the eeBUS runtime is already enabled.",
+          "reason": "Bind output activation to the existing eeBUS runtime state."
+        },
+        {
+          "marker": "There is no new switch.",
+          "reason": "Keep activation on the existing runtime control surface."
+        },
+        {
+          "marker": "Publish every lens-admitted inverter, PV string, charger, battery, heating, grid-connection and meter resource.",
+          "reason": "Declare every lens-admitted family in the publication scope."
+        },
+        {
+          "marker": "A heating resource is published.",
+          "reason": "Keep heating in the set of published resources."
+        },
+        {
+          "marker": "A battery resource is published.",
+          "reason": "Keep batteries in the set of published resources."
+        },
+        {
+          "marker": "A meter resource is its own SubMeterElectricity entity beside the grid connection and is never merged into it.",
+          "reason": "Give the meter its own entity beside the grid connection."
+        },
+        {
+          "marker": "The EVSE total is the SemReg member sum of one cut and is marked derived.",
+          "reason": "Expose the EVSE total as a derived member sum from one cut."
+        },
+        {
+          "marker": "The node serves the heartbeat Limitation of Power Production V1.0.0 [LPP-031] defines.",
+          "reason": "Keep the production-limitation heartbeat in the output contract."
+        },
+        {
+          "marker": "The EVSE operating state is a declared mapping from the EVSE statuses.",
+          "reason": "Derive the EVSE operating state from the declared EVSE status mapping."
+        },
+        {
+          "marker": "| SemReg element | SPINE feature | scope | unit | conversion |",
+          "reason": "Require a value mapping with explicit element, feature, scope, units and conversion."
+        },
+        {
+          "marker": "A lens-admitted resource is one entity of this output (CID-1).",
+          "reason": "Preserve one output entity per lens-admitted resource."
+        },
+        {
+          "marker": "An input-dimension fact is not a string (CID-4).",
+          "reason": "Preserve typed input-dimension facts."
+        },
+        {
+          "marker": "A PV String entity is a child of the Inverter only through a cited contains instance (TRV-1).",
+          "reason": "Require cited containment for an inverter's PV String child."
+        },
+        {
+          "marker": "SHIP 1.0.1 §7 prints no fixed number of advertisements.",
+          "reason": "Keep advertisement admission independent of a fixed count."
+        },
+        {
+          "marker": "The SPINE device type is a standard type of SPINE Resource Specification 1.3.0 Table 353 or a vendor-specific type matching SPINE Protocol Specification 1.3.0 §7.1.1.1.",
+          "reason": "Apply the standard or vendor-specific device-type rule to SPINE."
+        },
+        {
+          "marker": "A second advertisement that meets SHIP 1.0.1 §7 is accepted.",
+          "reason": "Admit another advertisement that meets the same SHIP requirements."
+        },
+        {
+          "marker": "A second service that meets SHIP 1.0.1 §7 is accepted.",
+          "reason": "Admit another service that meets the same SHIP requirements."
+        },
+        {
+          "marker": "The published entities include Inverter, a PV String child of that Inverter, EVSE, Battery, heating, the grid connection and a distinct meter.",
+          "reason": "Keep the topology description consistent with the admitted resource families."
+        },
+        {
+          "marker": "A use case that forbids that device type is not announced, and the loss names the prohibition.",
+          "reason": "Suppress use cases incompatible with the device type and name the loss."
+        },
+        {
+          "marker": "The actor Inverter of Monitoring of Inverter V1.0.0 is taken on entity type Inverter.",
+          "reason": "Bind the Monitoring of Inverter actor to its Inverter entity."
+        },
+        {
+          "marker": "The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a cited PV String sits beneath its inverter and PV hierarchy and has admitted DC power, current, and voltage values.",
+          "reason": "Require the PV String hierarchy and all mandatory DC values for its actor."
+        },
+        {
+          "marker": "Under the passive sign convention in MPS V1.0.0 RC4 §2.6.1, the native power and current values are negative for production.",
+          "reason": "Preserve the negative production convention for native string power and current."
+        },
+        {
+          "marker": "The native use case is withdrawn when a mandatory power, current, or voltage value is unavailable.",
+          "reason": "Withdraw the string use case when mandatory measurements are unavailable."
+        },
+        {
+          "marker": "The actor Inverter is the Controllable System of Limitation of Power Production V1.0.0.",
+          "reason": "Bind the production-limitation Controllable System to the inverter."
+        },
+        {
+          "marker": "The actor EVSE of EVSE Commissioning and Configuration V1.0.1 is taken.",
+          "reason": "Include the EVSE commissioning actor on the EVSE."
+        },
+        {
+          "marker": "The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.",
+          "reason": "Publish the power-consumption Monitored Unit on an EVSE."
+        },
+        {
+          "marker": "The actor Inverter is the Monitored Unit of Monitoring of Power Consumption V1.0.0.",
+          "reason": "Publish the power-consumption Monitored Unit on an inverter."
+        },
+        {
+          "marker": "The actor Battery of Monitoring of Battery V1.0.0 is taken.",
+          "reason": "Advertise the battery monitoring actor for battery resources."
+        },
+        {
+          "marker": "The HVAC monitoring actors of HVAC Temperature V1.0.0 and HVAC System Function V1.0.0 are taken.",
+          "reason": "Include monitoring actors for HVAC temperature and system function."
+        },
+        {
+          "marker": "The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.",
+          "reason": "Include the grid connection point monitoring actor."
+        },
+        {
+          "marker": "The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.",
+          "reason": "Bind the consumption-limitation Controllable System to the EVSE."
+        },
+        {
+          "marker": "The local CEM takes Energy Guard of a limitation use case only while no trusted remote already announces Energy Guard for that use case.",
+          "reason": "Avoid taking a limitation use case's local Energy Guard role when a trusted remote already supplies it."
+        },
+        {
+          "marker": "The CEM entity is never the Controllable System of one device.",
+          "reason": "Keep a single device's Controllable System off the CEM entity."
+        },
+        {
+          "marker": "The CEM entity is never the Monitored Unit.",
+          "reason": "Keep the Monitored Unit off the CEM entity."
+        },
+        {
+          "marker": "A CEM-located Controllable System represents every device that CEM controls, not the CEM's own power.",
+          "reason": "Scope a CEM-located Controllable System to its controlled devices."
+        },
+        {
+          "marker": "The node keeps one CEM entity.",
+          "reason": "Preserve a single local CEM entity."
+        },
+        {
+          "marker": "A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.",
+          "reason": "Require enough admitted elements on the same resource for every mandatory scenario."
+        },
+        {
+          "marker": "Otherwise the use case is not announced, and the loss names each missing element.",
+          "reason": "Withhold announcements for incomplete mandatory coverage and name the missing elements."
+        },
+        {
+          "marker": "Where a mandatory element is cited as absent, the loss names it (LRS-3, TGT-3).",
+          "reason": "Include explicitly absent mandatory elements in the projection loss."
+        },
+        {
+          "marker": "A mapped write is published only where that resource's own capability admits the operation (LRS-5, AUT-3).",
+          "reason": "Keep publication of writes gated by the resource's own capability."
+        },
+        {
+          "marker": "A production-limit write is mapped only through `pv.operation.set_active_power_limit` when that operation is admitted for that resource.",
+          "reason": "Use the admitted inverter active-power-limit operation for production limits."
+        },
+        {
+          "marker": "A production-limit write is not mapped to the system export operation.",
+          "reason": "Prevent inverter production limits from being redirected to system export control."
+        },
+        {
+          "marker": "A consumption-limit write is active power.",
+          "reason": "Keep the consumption-limit input in active power."
+        },
+        {
+          "marker": "The only admitted charger write is allocated current.",
+          "reason": "Use allocated current as the sole admitted charger write."
+        },
+        {
+          "marker": "A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.",
+          "reason": "Route consumption limits through the EVSE allocated-current operation."
+        },
+        {
+          "marker": "Amperes = the limit in watts / the sum of the phase voltages of the active phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.",
+          "reason": "Divide watts by the active phase voltage sum, round down and respect the station current cap."
+        },
+        {
+          "marker": "A phase carries current while its measured current is above zero.",
+          "reason": "Define positive measured current as evidence that a phase has carried."
+        },
+        {
+          "marker": "The active phases are the phases that have carried current in the charging session; with none yet, every phase with a voltage.",
+          "reason": "Keep session-active phases in the sum and use all voltage-bearing phases before first draw."
+        },
+        {
+          "marker": "Where the charging station publishes no connection state, carried phases are counted from the moment the consumption limit became effective.",
+          "reason": "Start phase history at limit activation if connection state is unavailable."
+        },
+        {
+          "marker": "A phase that a car draws on for the first time joins the active phases with its measurement, so a draw above the limit lasts at most one conversion cycle.",
+          "reason": "Recompute on first measured draw from an additional phase."
+        },
+        {
+          "marker": "Each active phase takes the first voltage of this order: 1. the measured voltage of the charging station; 2. the measured voltage of the one other source for these phases; 3. the nominal voltage of the use case, 230 V (IEC 60038), marked as declared.",
+          "reason": "Preserve the station, single alternate source and declared voltage precedence."
+        },
+        {
+          "marker": "The one other source is a source other than the charging station that measures the voltage of these phases; with no such source, or with more than one, the order goes on to the nominal voltage.",
+          "reason": "Use declared voltage when there is no unique alternate source for the connector phases."
+        },
+        {
+          "marker": "A voltage reading of zero or less is not a measured voltage.",
+          "reason": "Exclude nonpositive readings from the measured-voltage inputs."
+        },
+        {
+          "marker": "A nominal voltage is not a measured phase voltage.",
+          "reason": "Keep declared nominal voltages distinguishable from measured values."
+        },
+        {
+          "marker": "So every phase of the connector has a voltage, and a missing voltage is no reason for a negative acknowledgement.",
+          "reason": "Use the declared voltage fallback without refusing a limit solely for a missing reading."
+        },
+        {
+          "marker": "a one-phase car rests on a three-phase charger after it drew on one phase in this charging session; a limit of 3000 W keeps the current of one phase, 3000 / (1 × 230), rounded down to 13 A at 230 V.",
+          "reason": "Illustrate the whole-ampere result when one phase is already active on a three-phase charger."
+        },
+        {
+          "marker": "Before any phase has carried current, all three phases of that charger are active: 3000 / (3 × 230) gives 4 A, below 6 A, and charging pauses.",
+          "reason": "Illustrate that an initial three-phase calculation below minimum pauses charging."
+        },
+        {
+          "marker": "While a consumption limit is effective, the allocated current is recomputed from each new measurement of phase current, measured voltage or configured current.",
+          "reason": "Recompute allocated current on the stated measurement and configuration changes."
+        },
+        {
+          "marker": "The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the active phases, otherwise 6 A (IEC 61851-1 Annex A).",
+          "reason": "Keep charger, vehicle and default minimum-current precedence."
+        },
+        {
+          "marker": "A result below the lowest current pauses charging: allocated current 0 A.",
+          "reason": "Set allocated current to zero when the result falls below the applicable minimum."
+        },
+        {
+          "marker": "A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when there is no active phase.",
+          "reason": "Reject ambiguous connector scope and absent active phases."
+        },
+        {
+          "marker": "A car that has drawn no current yet is no missing input, since every phase with a voltage then counts.",
+          "reason": "Treat a session before first current draw as valid input when voltages are available."
+        },
+        {
+          "marker": "Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.",
+          "reason": "Tie consumption-limit announcements to capability and host acceptance while preserving heartbeat and scenario coverage."
+        },
+        {
+          "marker": "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current.",
+          "reason": "Release the charger to the configured current when a limit deactivates or expires."
+        },
+        {
+          "marker": "Unit conversion is display-only. The watt-to-ampere computation of a consumption limit is a control rule, not a unit conversion.",
+          "reason": "Separate the power-limit control computation from display-unit conversion."
+        },
+        {
+          "marker": "A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0.",
+          "reason": "Keep production-limit writes in watts on the inverter operation and preserve the effective-limit state machine."
+        },
+        {
+          "marker": "Both limitation use cases of a charger or an inverter also need a failsafe limit from one of the sources under [Failsafe values](#failsafe-values).",
+          "reason": "Require a failsafe limit for either direction of limitation."
+        },
+        {
+          "marker": "It comes from the first of these sources that the resource has: 1. the failsafe limit that the device publishes; 2. the nominal maximum that the device publishes; 3. for a charger, its configured current on its connector phases at the declared 230 V (IEC 60038); 4. the flag `-eebus-power-limit-fallbacks`, with entries of the form `direction:watts:resource`.",
+          "reason": "Preserve failsafe source order and the direction, watts and resource flag fields."
+        },
+        {
+          "marker": "Without any of these sources the resource does not announce the limitation use case, and the loss names the missing value and the flag.",
+          "reason": "Withhold the limitation use case if no source exists and identify recovery inputs in the loss."
+        },
+        {
+          "marker": "A failsafe value that the Energy Guard writes is stored and takes the place of the source.",
+          "reason": "Persist the Energy Guard override and prefer it over the source value."
+        },
+        {
+          "marker": "A stored value does not stand in for a missing source.",
+          "reason": "Require an underlying failsafe source even when an override was stored."
+        },
+        {
+          "marker": "The failsafe duration minimum starts at 2 hours; a duration that the device publishes within 2 to 24 hours takes its place.",
+          "reason": "Preserve the failsafe duration default and the valid reported override range."
+        },
+        {
+          "marker": "The driver serves a vehicle as an EV entity nested under its EVSE, with the actor EV.",
+          "reason": "Publish the vehicle as a nested EV entity with the EV actor."
+        },
+        {
+          "marker": "The communication standard is published as `iec61851` for IEC 61851, `iso15118-2ed1` for ISO 15118-2 and `iso15118-2ed2` for ISO 15118-20.",
+          "reason": "Preserve the declared communication-standard enum mappings."
+        },
+        {
+          "marker": "A vehicle that communicates by ISO 15118-2 or ISO 15118-20 stays announced.",
+          "reason": "Keep supported ISO 15118 vehicles announced."
+        },
+        {
+          "marker": "An EV actor is announced when the SemReg elements its use case requires are present.",
+          "reason": "Require the relevant SemReg members before announcing an EV actor."
+        },
+        {
+          "marker": "The node presents the EV actor of each charging use case wherever SemReg has its elements.",
+          "reason": "Include the EV actor wherever its charging use case is supported by SemReg elements."
+        },
+        {
+          "marker": "Overload protection, self-consumption during charging, and charging electricity measurement name the actor EV.",
+          "reason": "Name the EV actor on the three specified charging use cases."
+        },
+        {
+          "marker": "Two overlapping writes are the existing conflict loss.",
+          "reason": "Preserve conflict loss accounting for overlapping writes."
+        },
+        {
+          "marker": "The cited transport revision is SHIP 1.0.1.",
+          "reason": "Keep the active transport mapping tied to the declared SHIP revision."
+        },
+        {
+          "marker": "The cited data-model revision is SPINE 1.3.0.",
+          "reason": "Keep the active data model tied to the declared SPINE revision."
+        },
+        {
+          "marker": "SHIP 1.1.0 is recorded as a later revision and is not the revision this node declares.",
+          "reason": "Distinguish the recorded later SHIP revision from the implemented revision."
+        },
+        {
+          "marker": "The recorded revisions declare the mappings.",
+          "reason": "Tie mapping declarations to the recorded revisions."
+        },
+        {
+          "marker": "Admitted inverter elements are inverter AC measurements, apparent power, reactive power, line-to-line voltage, energy, temperature and operating state.",
+          "reason": "Keep the full set of admitted inverter values visible."
+        },
+        {
+          "marker": "`pv.operation.set_active_power_limit` is admitted in watts.",
+          "reason": "Confirm the inverter write's operation and watts unit."
+        },
+        {
+          "marker": "String-dimension DC quantities are admitted.",
+          "reason": "Keep string-scoped DC values in the admitted set."
+        },
+        {
+          "marker": "Inverter apparent power, inverter reactive power and line-to-line voltage are admitted.",
+          "reason": "Keep apparent and reactive power and line-to-line voltage in scope."
+        },
+        {
+          "marker": "The admitted charger operation is `evse.operation.set_allocated_current`.",
+          "reason": "Keep the charger's declared write operation unambiguous."
+        },
+        {
+          "marker": "Canonical units are SI.",
+          "reason": "Keep canonical quantities in SI units."
+        },
+        {
+          "marker": "or converts a watt limit with other active phases or another voltage order than its Writes section, or refuses it for a missing voltage,",
+          "reason": "Make deviations from the phase, voltage and fallback control rules falsifiable."
+        },
+        {
+          "marker": "No semantic element is added.",
+          "reason": "Keep publication within the existing semantic catalog."
+        },
+        {
+          "marker": "No contract version is raised.",
+          "reason": "Keep the established contract version."
+        },
+        {
+          "marker": "Proven. Discovery follows SHIP 1.0.1 §7, and the SPINE device type follows SPINE Resource Specification 1.3.0 Table 353 or SPINE Protocol Specification 1.3.0 §7.1.1.1.",
+          "reason": "Classify discovery and the SPINE type rule as proven."
+        },
+        {
+          "marker": "Hypothesis. The actor selection and the announcement rule are this candidate.",
+          "reason": "Record actor selection and announcement policy as the candidate hypothesis."
+        },
+        {
+          "marker": "Unknown. The mandatory elements of the use cases other than the vehicle use cases are not enumerated on this page.",
+          "reason": "Identify which mandatory use-case elements remain unspecified here."
+        },
+        {
+          "marker": "None of these classes is a device qualification.",
+          "reason": "Separate the evidence classification from device qualification."
+        }
+      ],
+      "stale": [
+        {
+          "marker": "There is a new switch.",
+          "reason": "Prevent an extra activation control."
+        },
+        {
+          "marker": "One advertisement for SHIP stays.",
+          "reason": "Prevent a singleton SHIP advertisement requirement."
+        },
+        {
+          "marker": "The device type is EnergyManagementSystem.",
+          "reason": "Prevent a universal EnergyManagementSystem device type."
+        },
+        {
+          "marker": "Reject a second advertisement for SHIP.",
+          "reason": "Prevent refusal based only on advertisement count."
+        },
+        {
+          "marker": "A second service is not added.",
+          "reason": "Prevent a singleton SHIP service requirement."
+        },
+        {
+          "marker": "A heating resource is not published.",
+          "reason": "Keep heating resources eligible for publication."
+        },
+        {
+          "marker": "A battery resource is not published.",
+          "reason": "Keep battery resources eligible for publication."
+        },
+        {
+          "marker": "Inverter apparent power, inverter reactive power and line-to-line voltage are not admitted.",
+          "reason": "Keep apparent power, reactive power and line-to-line voltage eligible."
+        },
+        {
+          "marker": "String-dimension DC quantities are not admitted.",
+          "reason": "Keep string-scoped DC quantities eligible."
+        },
+        {
+          "marker": "A use case whose device-side actor is EV is not announced.",
+          "reason": "Prevent a blanket exclusion of use cases with an EV actor."
+        },
+        {
+          "marker": "This node is not an EV.",
+          "reason": "Preserve the local EV role where its required elements are present."
+        },
+        {
+          "marker": "A meter, generic equipment, heating equipment and a battery stay outside this publication.",
+          "reason": "Prevent exclusion of admitted meter, heating and battery resources."
+        },
+        {
+          "marker": "The CEM entity is the Controllable System of one device.",
+          "reason": "Keep single-device Controllable System roles off the CEM entity."
+        },
+        {
+          "marker": "A watt limit is applied as allocated current.",
+          "reason": "Prevent sending a watt input directly as allocated current."
+        },
+        {
+          "marker": "A newer revision of SHIP is cited.",
+          "reason": "Prevent substituting a later SHIP revision for the declared one."
+        },
+        {
+          "marker": "Watts are not converted to amperes.",
+          "reason": "Preserve the watts-to-amperes control computation."
+        },
+        {
+          "marker": "A watt limit is not applied as allocated current.",
+          "reason": "Preserve the application of consumption limits through computed allocated current."
+        },
+        {
+          "marker": "Limitation of Power Consumption V1.0.0 is not announced while the write cannot be applied.",
+          "reason": "Require positive announcement preconditions for the consumption-limit use case."
+        },
+        {
+          "marker": "An active-power limit is not an admitted charger write.",
+          "reason": "Keep the active-power consumption-limit input supported through its charger mapping."
+        },
+        {
+          "marker": "Conversion is display-only.",
+          "reason": "Distinguish display conversion from the watts-to-amperes control rule."
+        },
+        {
+          "marker": "applies a watt limit as allocated current",
+          "reason": "Prevent a direct watt-to-current assignment without the phase calculation."
+        },
+        {
+          "marker": "The mean of that other source is the mean of the phases it publishes.",
+          "reason": "Use voltage values for each active phase instead of an alternate source's mean."
+        },
+        {
+          "marker": "so the watt limit holds when the other phases resume.",
+          "reason": "Recompute when a previously unused phase first draws, rather than asserting the earlier limit holds on resumption."
+        },
+        {
+          "marker": "when no phase carries current, every phase with a measured voltage counts.",
+          "reason": "Keep phases active after current drops and admit declared voltages before first draw."
+        },
+        {
+          "marker": "4200 W",
+          "reason": "Retire the superseded power-limit example tied to the old phase calculation."
+        },
+        {
+          "marker": "another promoted resource",
+          "reason": "Require one unique alternate source of voltage for those phases, regardless of promotion."
+        },
+        {
+          "marker": "the upper bound of `pv.limit.active_power`",
+          "reason": "Prevent a semantic upper bound from replacing the specified production-limit mapping."
+        },
+        {
+          "marker": "A limit whose inputs are not published",
+          "reason": "Prevent a missing-input rule that bypasses the declared voltage fallback."
+        },
+        {
+          "marker": "paused by the limit",
+          "reason": "Use applicable minimum current to determine when the charger receives zero amperes."
+        },
+        {
+          "marker": "remembered phase",
+          "reason": "Use the current charging session to define carried phase history."
+        },
+        {
+          "marker": "since the EV connected",
+          "reason": "Keep the limit activation fallback when a charging connection state is unavailable."
+        },
+        {
+          "marker": "every phase with a measured voltage",
+          "reason": "Allow a declared voltage to count before a phase has drawn current."
+        },
+        {
+          "marker": "no phase can be counted",
+          "reason": "Distinguish absence of any active phase from temporary absence of measured current."
+        },
+        {
+          "marker": "counted phases",
+          "reason": "Use the active phase set and its voltage sum instead of the superseded phase-count calculation."
+        }
+      ]
+    },
+    "api/_candidate/eebus-remote-sources-v1.md": {
+      "label": "remote-sources",
+      "required": [
+        {
+          "marker": "## Actors and use cases",
+          "reason": "Keep a dedicated description of the local client roles and remote actors."
+        },
+        {
+          "marker": "## Values",
+          "reason": "Keep the native measurements and their semantic projections identifiable."
+        },
+        {
+          "marker": "## Identity",
+          "reason": "Keep remote asset identity and identity evidence rules visible."
+        },
+        {
+          "marker": "## Unchanged surfaces",
+          "reason": "Declare the publication and input surfaces outside this page's contract."
+        },
+        {
+          "marker": "## Vectors",
+          "reason": "Keep the documented examples of expected behavior identifiable."
+        },
+        {
+          "marker": "1 Wh is 3600 J",
+          "reason": "Preserve the watt-hour to joule conversion factor."
+        },
+        {
+          "marker": "50 percent is 0.5",
+          "reason": "Preserve the percent-to-ratio conversion."
+        },
+        {
+          "marker": "separate asset",
+          "reason": "Keep a remote unit without identity proof separate."
+        },
+        {
+          "marker": "contributor of that native asset",
+          "reason": "Preserve contributor identity when the native asset match is established."
+        },
+        {
+          "marker": "reported SHIP state",
+          "reason": "Expose the SHIP state when the remote is unpaired."
+        },
+        {
+          "marker": "`-eebus-remote-links`",
+          "reason": "Name the operator configuration for linking a remote to a resource."
+        },
+        {
+          "marker": "`ski/entity-address:resource`",
+          "reason": "Preserve the configuration operand form for linking a whole entity."
+        },
+        {
+          "marker": "`ski/entity-address/phase:resource`",
+          "reason": "Preserve the configuration operand form for linking one phase."
+        }
+      ],
+      "stale": []
+    }
+  }
+}

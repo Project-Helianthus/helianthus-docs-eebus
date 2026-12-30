@@ -58,20 +58,16 @@ def conforms(text: str) -> bool:
 
 
 class RemoteSourcesPageTests(unittest.TestCase):
-    def test_page_has_the_required_sections_and_markers(self) -> None:
+    def test_page_has_the_required_sections_and_is_listed(self) -> None:
         text = " ".join(PAGE.read_text(encoding="utf-8").split())
         for section in SECTIONS:
             self.assertIn(section, text)
-        for marker in repository_policy.ISSUE197_REMOTE_SOURCES_MARKERS:
-            self.assertIn(marker, text)
-        self.assertEqual(
-            repository_policy.ISSUE197_REMOTE_SOURCES_REL.as_posix(),
-            "api/_candidate/eebus-remote-sources-v1.md",
-        )
+        self.assertEqual(repository_policy.contract_page_errors(ROOT), [])
         self.assertIn("eebus-remote-sources-v1.md", README.read_text(encoding="utf-8"))
 
     def test_unchanged_surfaces_name_the_three_pages(self) -> None:
-        text = " ".join(PAGE.read_text(encoding="utf-8").split())
+        text = PAGE.read_text(encoding="utf-8").split("## Unchanged surfaces\n", 1)[1]
+        text = " ".join(text.split("\n## ", 1)[0].split())
         for phrase in (
             "output pages",
             "normative source record",
