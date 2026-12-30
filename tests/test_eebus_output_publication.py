@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate_repository_policy as repository_policy  # noqa: E402
 
+from tests.policy_test_support import copy_contract_page_fixture  # noqa: E402
+
 PAGE = ROOT / "api" / "_candidate" / "eebus-output-publication-v1.md"
 PAGE_REL = Path("api/_candidate/eebus-output-publication-v1.md")
 MARKERS = (
@@ -381,9 +383,7 @@ class OutputPublicationTest(unittest.TestCase):
         cited = text.replace("SHIP 1.0.1", "").replace("SHIP 1.1.0", "")
         self.assertNotIn("SHIP 1.", cited)
 
-    def test_marker_pins_match_the_policy_constants(self) -> None:
-        self.assertEqual(repository_policy.ISSUE186_REQUIRED_MARKERS, MARKERS)
-        self.assertEqual(repository_policy.ISSUE186_STALE_MARKERS, STALE)
+    def test_keys_and_families_match_the_policy_fields(self) -> None:
         self.assertEqual(repository_policy.ISSUE186_RESOURCE_KEY_FIELDS, RESOURCE_FIELDS)
         self.assertEqual(repository_policy.ISSUE186_SHIP_KEY_FIELDS, SHIP_FIELDS)
         self.assertEqual(repository_policy.ISSUE186_ACTOR_KEY_FIELDS, ACTOR_FIELDS)
@@ -970,35 +970,35 @@ class OutputPublicationTest(unittest.TestCase):
         )
         self.assertEqual(loss(both), ("allocated_current_not_admitted",))
 
-    def test_policy_executes_the_stated_vectors_and_wires_them(self) -> None:
+    def test_policy_executes_the_stated_vectors(self) -> None:
         self.assertEqual(repository_policy.issue_186_vector_errors(), [])
-        self.assertEqual(repository_policy.issue_186_output_publication_errors(ROOT), [])
-        source = (ROOT / "scripts" / "validate_repository_policy.py").read_text(encoding="utf-8")
-        self.assertIn("issue_186_vector_errors()", source)
-        self.assertIn("issue_186_output_publication_errors(root)", source)
 
     def test_repository_policy_rejects_each_dropped_marker(self) -> None:
         original = normalized_page()
         for marker in MARKERS:
             with self.subTest(marker=marker), tempfile.TemporaryDirectory() as temporary:
                 copied = Path(temporary)
+                copy_contract_page_fixture(copied)
                 destination = copied / PAGE_REL
-                destination.parent.mkdir(parents=True, exist_ok=True)
                 self.assertIn(marker, original)
                 destination.write_text(original.replace(marker, "omitted rule."), encoding="utf-8")
-                errors = repository_policy.issue_186_output_publication_errors(copied)
-            self.assertTrue(any(str(PAGE_REL) in error and "missing" in error for error in errors), errors)
+                errors = repository_policy.contract_page_errors(copied)
+            self.assertTrue(any(error.startswith(f"{PAGE_REL}: missing issue-186 marker: ") for error in errors), errors)
 
     def test_repository_policy_rejects_stale_wording(self) -> None:
         original = normalized_page()
         for marker in STALE:
             with self.subTest(marker=marker), tempfile.TemporaryDirectory() as temporary:
                 copied = Path(temporary)
+                copy_contract_page_fixture(copied)
                 destination = copied / PAGE_REL
-                destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(original + " " + marker, encoding="utf-8")
-                errors = repository_policy.issue_186_output_publication_errors(copied)
-            self.assertTrue(any("stale issue-186 wording" in error for error in errors), errors)
+                errors = repository_policy.contract_page_errors(copied)
+            self.assertCountEqual(errors, [
+                f"{PAGE_REL}: stale issue-186 wording: {stale}"
+                for stale in STALE
+                if stale in marker
+            ])
 
 
 if __name__ == "__main__":

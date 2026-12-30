@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import validate_repository_policy as repository_policy  # noqa: E402
 
+from tests.policy_test_support import copy_contract_page_fixture  # noqa: E402
+
 PAGE = ROOT / "api" / "_candidate" / "eebus-output-binding-contract-v1.md"
 PAGE_REL = Path("api/_candidate/eebus-output-binding-contract-v1.md")
 MARKERS = (
@@ -124,9 +126,7 @@ class OutputBindingContractTest(unittest.TestCase):
         for stale in STALE:
             self.assertNotIn(stale, text)
 
-    def test_marker_pins_match_the_policy_constants(self) -> None:
-        self.assertEqual(repository_policy.ISSUE179_REQUIRED_MARKERS, MARKERS)
-        self.assertEqual(repository_policy.ISSUE179_STALE_MARKERS, STALE)
+    def test_keys_match_the_policy_fields(self) -> None:
         self.assertEqual(repository_policy.ISSUE179_ENTITY_KEY_FIELDS, ENTITY_KEY_FIELDS)
         self.assertEqual(repository_policy.ISSUE179_FEATURE_KEY_FIELDS, FEATURE_KEY_FIELDS)
 
@@ -344,35 +344,31 @@ class OutputBindingContractTest(unittest.TestCase):
         self.assertEqual(loss({"target": "", "kind": "merged_resources"}), "rejected")
         self.assertEqual(loss({"target": "eebus-output", "kind": "index"}), "rejected")
 
-    def test_policy_executes_the_stated_vectors_and_wires_them(self) -> None:
+    def test_policy_executes_the_stated_vectors(self) -> None:
         self.assertEqual(repository_policy.issue_179_vector_errors(), [])
-        self.assertEqual(repository_policy.issue_179_output_binding_errors(ROOT), [])
-        source = (ROOT / "scripts" / "validate_repository_policy.py").read_text(encoding="utf-8")
-        self.assertIn("issue_179_vector_errors()", source)
-        self.assertIn("issue_179_output_binding_errors(root)", source)
 
     def test_repository_policy_rejects_each_dropped_marker(self) -> None:
         original = " ".join(PAGE.read_text(encoding="utf-8").split())
         for marker in MARKERS:
             with self.subTest(marker=marker), tempfile.TemporaryDirectory() as temporary:
                 copied = Path(temporary)
+                copy_contract_page_fixture(copied)
                 destination = copied / PAGE_REL
-                destination.parent.mkdir(parents=True, exist_ok=True)
                 self.assertIn(marker, original)
                 destination.write_text(original.replace(marker, "omitted rule."), encoding="utf-8")
-                errors = repository_policy.issue_179_output_binding_errors(copied)
-            self.assertTrue(any(str(PAGE_REL) in error and "missing" in error for error in errors), errors)
+                errors = repository_policy.contract_page_errors(copied)
+            self.assertTrue(any(error.startswith(f"{PAGE_REL}: missing issue-179 marker: ") for error in errors), errors)
 
     def test_repository_policy_rejects_stale_wording(self) -> None:
         original = " ".join(PAGE.read_text(encoding="utf-8").split())
         for marker in STALE:
             with self.subTest(marker=marker), tempfile.TemporaryDirectory() as temporary:
                 copied = Path(temporary)
+                copy_contract_page_fixture(copied)
                 destination = copied / PAGE_REL
-                destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(original + " " + marker, encoding="utf-8")
-                errors = repository_policy.issue_179_output_binding_errors(copied)
-            self.assertTrue(any("stale issue-179 wording" in error for error in errors), errors)
+                errors = repository_policy.contract_page_errors(copied)
+            self.assertEqual(errors, [f"{PAGE_REL}: stale issue-179 wording: {marker}"])
 
 
 if __name__ == "__main__":

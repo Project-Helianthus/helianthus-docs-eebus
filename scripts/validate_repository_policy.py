@@ -21,6 +21,7 @@ from typing import Any, Callable
 from urllib.parse import unquote, urlsplit
 
 from check_naming_contract import naming_contract_errors
+from contract_page_policy import contract_page_errors
 from raw_feature_policy import machine_contract_errors as raw_feature_machine_contract_errors
 
 import yaml
@@ -169,39 +170,6 @@ ISSUE68_STABLE_PROTOCOL_SHA256 = (
 )
 ISSUE68_RAW_SNAPSHOT_REL = Path("api/_candidate/raw-snapshot-view-v1.md")
 ISSUE138_SUCCESSOR_REL = Path("api/_candidate/msp-138-native-runtime-exposure-v1.md")
-ISSUE178_PARTICIPATION_REL = Path("api/_candidate/portal-participation-contract-v1.md")
-ISSUE178_INVENTORY_REL = Path(
-    "architecture/_candidate/msp-085-live-r2-vr940-source-inventory.md"
-)
-# Selection, losses and relation statements follow the common contract; issue #178.
-ISSUE178_REQUIRED_MARKERS = {
-    ISSUE178_PARTICIPATION_REL: (
-        "`Selection` resolves to exactly one element of the common element catalog, "
-        "with disposition `member`, on one canonical resource.",
-        "A selection that names no common element is rejected, and the binding fails closed.",
-        "Every loss names its declared target, the target and version against which it was assessed.",
-        "A loss recorded without a target is rejected.",
-        "Losses are target projection accounting and are distinct from plane membership: "
-        "a loss never decides membership or catalog disposition and never serves as an "
-        "internal disposition.",
-        "Cross-protocol semantics, including elements, resources and plane membership, "
-        "are owned by the common semantic contract in docs-semantic.",
-    ),
-    ISSUE178_INVENTORY_REL: (
-        "## Observed Relations",
-        "Slot labels are local to their bundle.",
-        "A slot label is never an identity, an anchor or an ordinal to join on.",
-        "Similar names, shared digits and ordinal position are never a basis for a relation.",
-        "`none_observed` is not an absence statement: for a consumer the relation stays unknown.",
-    ),
-}
-ISSUE178_STALE_MARKERS = {
-    ISSUE178_PARTICIPATION_REL: (
-        "reference to the semantic producer's selected result",
-        "Cross-protocol platform contracts stay in `helianthus-docs-ebus/docs/platform/`",
-    ),
-    ISSUE178_INVENTORY_REL: (),
-}
 ISSUE179_CONTRACT_REL = Path("api/_candidate/eebus-output-binding-contract-v1.md")
 ISSUE179_ENTITY_KEY_FIELDS = ("resource_id",)
 ISSUE179_FEATURE_KEY_FIELDS = ("resource_id", "definition_id", "qualifiers")
@@ -219,56 +187,8 @@ ISSUE179_ELEMENT_OUTCOMES = {
     "absence": "explicit_absence",
     "unknown": "unknown",
 }
-ISSUE179_REQUIRED_MARKERS = (
-    "The named input lenses are `lens.equipment_composition` and `lens.installation_hierarchy`, both read on the one retained captured cut.",
-    "Ordinary parent and child entities come from a `contains` instance cited in this target's own report, and an EV entity is nested under its EVSE through `evse.relation.evse_connector` and `evse.relation.connector_vehicle` of the same cut.",
-    "Same cut means both links carry one cut identifier.",
-    "The two relation names alone do not admit the nesting, and a record that cites those links from two cuts is rejected.",
-    "An entity composed from an index is rejected.",
-    "A name and an address are rejected by the same rule as an index.",
-    "An operation is admitted only through that resource's own capability.",
-    "Visibility of a capability is not admission.",
-    "An operation admitted from visibility alone is rejected.",
-    "The persisted entity address is keyed by the resource identifier alone.",
-    "The entity-address key does not contain an address, an ordinal, a cut identifier, a traversal path, or a plane.",
-    "A feature value key is the resource identifier, the element definition, and the qualifier dimension values.",
-    "A merge of two resources into one entity is declared loss in this target's own report.",
-    "A loss that does not name this target is rejected.",
-    "An element a use case requires, cited as absent in this report, is explicit absence and not a feature.",
-    "Where the report cites neither the element nor an absence, the element stays unknown and is not a feature.",
-    "Electrical context is medium `electrical` on a cited element, and it is never taken from a second lens.",
-    "A thermal value of a heating zone, hot water or system outdoor sensor is a feature value of its SemReg element in kelvin.",
-    "A sum is not an entity and not a feature.",
-    "The report cites one served cut.",
-    "A partial cut stays partial and is not repaired by invented entities.",
-)
-ISSUE179_STALE_MARKERS = (
-    "An entity composed from an index is accepted.",
-    "An operation admitted from visibility alone is accepted.",
-    "The persisted entity address is keyed by list position.",
-    "Visibility of a capability admits the operation.",
-    "The named input lens is `lens.equipment_composition`.",
-    "No thermal quantity is placed on a resource.",
-    "Parent and child entities come only from a `contains` instance cited in this target's own report.",
-)
 # Publication selection for the eeBUS output; issue #186.
 ISSUE186_CONTRACT_REL = Path("api/_candidate/eebus-output-publication-v1.md")
-ISSUE197_REMOTE_SOURCES_REL = Path("api/_candidate/eebus-remote-sources-v1.md")
-ISSUE197_REMOTE_SOURCES_MARKERS = (
-    "## Actors and use cases",
-    "## Values",
-    "## Identity",
-    "## Unchanged surfaces",
-    "## Vectors",
-    "1 Wh is 3600 J",
-    "50 percent is 0.5",
-    "separate asset",
-    "contributor of that native asset",
-    "reported SHIP state",
-    "`-eebus-remote-links`",
-    "`ski/entity-address:resource`",
-    "`ski/entity-address/phase:resource`",
-)
 ISSUE186_RESOURCE_KEY_FIELDS = (
     "family",
     "lens_admitted",
@@ -413,140 +333,6 @@ ISSUE186_ACTOR_BINDINGS = frozenset(
         ("optimization_of_self_consumption_during_ev_charging", "EV", "EV", False, False),
         ("overload_protection", "EV", "EV", False, False),
     }
-)
-ISSUE186_REQUIRED_MARKERS = (
-    "The output is active when the eeBUS runtime is already enabled.",
-    "There is no new switch.",
-    "Publish every lens-admitted inverter, PV string, charger, battery, heating, grid-connection and meter resource.",
-    "A heating resource is published.",
-    "A battery resource is published.",
-    "A meter resource is its own SubMeterElectricity entity beside the grid connection and is never merged into it.",
-    "The EVSE total is the SemReg member sum of one cut and is marked derived.",
-    "The node serves the heartbeat Limitation of Power Production V1.0.0 [LPP-031] defines.",
-    "The EVSE operating state is a declared mapping from the EVSE statuses.",
-    "| SemReg element | SPINE feature | scope | unit | conversion |",
-    "A lens-admitted resource is one entity of this output (CID-1).",
-    "An input-dimension fact is not a string (CID-4).",
-    "A PV String entity is a child of the Inverter only through a cited contains instance (TRV-1).",
-    "SHIP 1.0.1 §7 prints no fixed number of advertisements.",
-    "The SPINE device type is a standard type of SPINE Resource Specification 1.3.0 Table 353 or a vendor-specific type matching SPINE Protocol Specification 1.3.0 §7.1.1.1.",
-    "A second advertisement that meets SHIP 1.0.1 §7 is accepted.",
-    "A second service that meets SHIP 1.0.1 §7 is accepted.",
-    "The published entities include Inverter, a PV String child of that Inverter, EVSE, Battery, heating, the grid connection and a distinct meter.",
-    "A use case that forbids that device type is not announced, and the loss names the prohibition.",
-    "The actor Inverter of Monitoring of Inverter V1.0.0 is taken on entity type Inverter.",
-    "The actor PV String of Monitoring of PV String V1.0.0 RC4 is taken when a cited PV String sits beneath its inverter and PV hierarchy and has admitted DC power, current, and voltage values.",
-    "Under the passive sign convention in MPS V1.0.0 RC4 §2.6.1, the native power and current values are negative for production.",
-    "The native use case is withdrawn when a mandatory power, current, or voltage value is unavailable.",
-    "The actor Inverter is the Controllable System of Limitation of Power Production V1.0.0.",
-    "The actor EVSE of EVSE Commissioning and Configuration V1.0.1 is taken.",
-    "The actor EVSE is the Monitored Unit of Monitoring of Power Consumption V1.0.0.",
-    "The actor Inverter is the Monitored Unit of Monitoring of Power Consumption V1.0.0.",
-    "The actor Battery of Monitoring of Battery V1.0.0 is taken.",
-    "The HVAC monitoring actors of HVAC Temperature V1.0.0 and HVAC System Function V1.0.0 are taken.",
-    "The actor Grid Connection Point of Monitoring of Grid Connection Point V1.0.0 is taken.",
-    "The actor EVSE is the Controllable System of Limitation of Power Consumption V1.0.0.",
-    "The local CEM takes Energy Guard of a limitation use case only while no trusted remote already announces Energy Guard for that use case.",
-    "The CEM entity is never the Controllable System of one device.",
-    "The CEM entity is never the Monitored Unit.",
-    "A CEM-located Controllable System represents every device that CEM controls, not the CEM's own power.",
-    "The node keeps one CEM entity.",
-    "A use case is announced only when every mandatory scenario can be served from admitted elements of that resource.",
-    "Otherwise the use case is not announced, and the loss names each missing element.",
-    "Where a mandatory element is cited as absent, the loss names it (LRS-3, TGT-3).",
-    "A mapped write is published only where that resource's own capability admits the operation (LRS-5, AUT-3).",
-    "A production-limit write is mapped only through `pv.operation.set_active_power_limit` when that operation is admitted for that resource.",
-    "A production-limit write is not mapped to the system export operation.",
-    "A consumption-limit write is active power.",
-    "The only admitted charger write is allocated current.",
-    "A consumption-limit write on the EVSE entity is applied through `evse.operation.set_allocated_current`.",
-    "Amperes = the limit in watts / the sum of the phase voltages of the active phases, rounded down to a whole ampere and capped at the station's configured current where the station publishes one.",
-    "A phase carries current while its measured current is above zero.",
-    "The active phases are the phases that have carried current in the charging session; with none yet, every phase with a voltage.",
-    "Where the charging station publishes no connection state, carried phases are counted from the moment the consumption limit became effective.",
-    "A phase that a car draws on for the first time joins the active phases with its measurement, so a draw above the limit lasts at most one conversion cycle.",
-    "Each active phase takes the first voltage of this order: 1. the measured voltage of the charging station; 2. the measured voltage of the one other source for these phases; 3. the nominal voltage of the use case, 230 V (IEC 60038), marked as declared.",
-    "The one other source is a source other than the charging station that measures the voltage of these phases; with no such source, or with more than one, the order goes on to the nominal voltage.",
-    "A voltage reading of zero or less is not a measured voltage.",
-    "A nominal voltage is not a measured phase voltage.",
-    "So every phase of the connector has a voltage, and a missing voltage is no reason for a negative acknowledgement.",
-    "Example: a one-phase car rests on a three-phase charger after it drew on one phase in this charging session; a limit of 3000 W keeps the current of one phase, 3000 / (1 × 230), rounded down to 13 A at 230 V.",
-    "Before any phase has carried current, all three phases of that charger are active: 3000 / (3 × 230) gives 4 A, below 6 A, and charging pauses.",
-    "While a consumption limit is effective, the allocated current is recomputed from each new measurement of phase current, measured voltage or configured current.",
-    "The lowest current is the station's published minimum charging current, otherwise the highest vehicle minimum current of the active phases, otherwise 6 A (IEC 61851-1 Annex A).",
-    "A result below the lowest current pauses charging: allocated current 0 A.",
-    "A consumption limit is answered with a negative acknowledgement when the charger does not have exactly one connector, and when there is no active phase.",
-    "A car that has drawn no current yet is no missing input, since every phase with a voltage then counts.",
-    "Limitation of Power Consumption V1.0.0 is announced on the EVSE entity when the allocated-current operation is admitted for that resource and the host accepts limits, and the node serves the heartbeat Limitation of Power Consumption V1.0.0 [LPC-031] defines; each scenario keeps the specification's own mandatory, recommended or optional marking.",
-    "The effective limit follows section 2.2 of the use case. A deactivated or expired limit releases the charger to the configured current.",
-    "Unit conversion is display-only. The watt-to-ampere computation of a consumption limit is a control rule, not a unit conversion.",
-    "A production-limit write on the Inverter entity is handed to the host and applied through `pv.operation.set_active_power_limit` in watts, with no conversion. Its effective limit follows the state machine of Limitation of Power Production V1.0.0.",
-    "Both limitation use cases of a charger or an inverter also need a failsafe limit from one of the sources under [Failsafe values](#failsafe-values).",
-    "It comes from the first of these sources that the resource has: 1. the failsafe limit that the device publishes; 2. the nominal maximum that the device publishes; 3. for a charger, its configured current on its connector phases at the declared 230 V (IEC 60038); 4. the flag `-eebus-power-limit-fallbacks`, with entries of the form `direction:watts:resource`.",
-    "Without any of these sources the resource does not announce the limitation use case, and the loss names the missing value and the flag.",
-    "A failsafe value that the Energy Guard writes is stored and takes the place of the source.",
-    "A stored value does not stand in for a missing source.",
-    "The failsafe duration minimum starts at 2 hours; a duration that the device publishes within 2 to 24 hours takes its place.",
-    "The driver serves a vehicle as an EV entity nested under its EVSE, with the actor EV.",
-    "The communication standard is published as `iec61851` for IEC 61851, `iso15118-2ed1` for ISO 15118-2 and `iso15118-2ed2` for ISO 15118-20.",
-    "A vehicle that communicates by ISO 15118-2 or ISO 15118-20 stays announced.",
-    "An EV actor is announced when the SemReg elements its use case requires are present.",
-    "The node presents the EV actor of each charging use case wherever SemReg has its elements.",
-    "Overload protection, self-consumption during charging, and charging electricity measurement name the actor EV.",
-    "Two overlapping writes are the existing conflict loss.",
-    "The cited transport revision is SHIP 1.0.1.",
-    "The cited data-model revision is SPINE 1.3.0.",
-    "SHIP 1.1.0 is recorded as a later revision and is not the revision this node declares.",
-    "The recorded revisions declare the mappings.",
-    "Admitted inverter elements are inverter AC measurements, apparent power, reactive power, line-to-line voltage, energy, temperature and operating state.",
-    "`pv.operation.set_active_power_limit` is admitted in watts.",
-    "String-dimension DC quantities are admitted.",
-    "Inverter apparent power, inverter reactive power and line-to-line voltage are admitted.",
-    "The admitted charger operation is `evse.operation.set_allocated_current`.",
-    "Canonical units are SI.",
-    "or converts a watt limit with other active phases or another voltage order than its Writes section, or refuses it for a missing voltage,",
-    "No semantic element is added.",
-    "No contract version is raised.",
-    "Proven. Discovery follows SHIP 1.0.1 §7, and the SPINE device type follows SPINE Resource Specification 1.3.0 Table 353 or SPINE Protocol Specification 1.3.0 §7.1.1.1.",
-    "Hypothesis. The actor selection and the announcement rule are this candidate.",
-    "Unknown. The mandatory elements of the use cases other than the vehicle use cases are not enumerated on this page.",
-    "None of these classes is a device qualification.",
-)
-ISSUE186_STALE_MARKERS = (
-    "There is a new switch.",
-    "One advertisement for SHIP stays.",
-    "The device type is EnergyManagementSystem.",
-    "Reject a second advertisement for SHIP.",
-    "A second service is not added.",
-    "A heating resource is not published.",
-    "A battery resource is not published.",
-    "Inverter apparent power, inverter reactive power and line-to-line voltage are not admitted.",
-    "String-dimension DC quantities are not admitted.",
-    "A use case whose device-side actor is EV is not announced.",
-    "This node is not an EV.",
-    "A meter, generic equipment, heating equipment and a battery stay outside this publication.",
-    "The CEM entity is the Controllable System of one device.",
-    "A watt limit is applied as allocated current.",
-    "A newer revision of SHIP is cited.",
-    "Watts are not converted to amperes.",
-    "A watt limit is not applied as allocated current.",
-    "Limitation of Power Consumption V1.0.0 is not announced while the write cannot be applied.",
-    "An active-power limit is not an admitted charger write.",
-    "Conversion is display-only.",
-    "applies a watt limit as allocated current",
-    "The mean of that other source is the mean of the phases it publishes.",
-    "so the watt limit holds when the other phases resume.",
-    "when no phase carries current, every phase with a measured voltage counts.",
-    "4200 W",
-    "another promoted resource",
-    "the upper bound of `pv.limit.active_power`",
-    "A limit whose inputs are not published",
-    "paused by the limit",
-    "remembered phase",
-    "since the EV connected",
-    "every phase with a measured voltage",
-    "no phase can be counted",
-    "counted phases",
 )
 ISSUE138_HISTORICAL_RELS = (
     Path("api/_candidate/raw-snapshot-view-v1.md"),
@@ -5196,27 +4982,6 @@ def _repository_lstat_preflight(
     return regular_files, symlinks, errors
 
 
-def issue_178_relation_and_participation_errors(root: Path) -> list[str]:
-    errors: list[str] = []
-    for rel, required in ISSUE178_REQUIRED_MARKERS.items():
-        path = root / rel
-        if not path.is_file():
-            errors.append(f"{rel}: issue-178 page is missing")
-            continue
-        text = " ".join(_read(path).split())
-        errors.extend(
-            f"{rel}: missing issue-178 marker: {marker}"
-            for marker in required
-            if marker not in text
-        )
-        errors.extend(
-            f"{rel}: stale issue-178 wording: {marker}"
-            for marker in ISSUE178_STALE_MARKERS[rel]
-            if marker in text
-        )
-    return errors
-
-
 def entity_address_key(record: dict[str, object]) -> tuple[object, ...]:
     return tuple(record[field] for field in ISSUE179_ENTITY_KEY_FIELDS)
 
@@ -5418,28 +5183,6 @@ def issue_179_vector_errors() -> list[str]:
         actual = function(record)
         if actual != expected:
             errors.append(f"{relation}: issue-179 vector {name} returned {actual}")
-    return errors
-
-
-def issue_179_output_binding_errors(root: Path) -> list[str]:
-    errors: list[str] = []
-    relation = ISSUE179_CONTRACT_REL.as_posix()
-    path = root / ISSUE179_CONTRACT_REL
-    if not path.is_file():
-        errors.append(f"{relation}: issue-179 page is missing")
-    else:
-        text = " ".join(_read(path).split())
-        errors.extend(
-            f"{relation}: missing issue-179 marker: {marker}"
-            for marker in ISSUE179_REQUIRED_MARKERS
-            if marker not in text
-        )
-        errors.extend(
-            f"{relation}: stale issue-179 wording: {marker}"
-            for marker in ISSUE179_STALE_MARKERS
-            if marker in text
-        )
-    errors.extend(issue_179_vector_errors())
     return errors
 
 
@@ -6190,44 +5933,6 @@ def issue_186_vector_errors() -> list[str]:
         actual = function(record)
         if actual != expected:
             errors.append(f"{relation}: issue-186 vector {name} returned {actual}")
-    return errors
-
-
-def issue_186_output_publication_errors(root: Path) -> list[str]:
-    errors: list[str] = []
-    relation = ISSUE186_CONTRACT_REL.as_posix()
-    path = root / ISSUE186_CONTRACT_REL
-    if not path.is_file():
-        errors.append(f"{relation}: issue-186 page is missing")
-    else:
-        text = " ".join(_read(path).split())
-        errors.extend(
-            f"{relation}: missing issue-186 marker: {marker}"
-            for marker in ISSUE186_REQUIRED_MARKERS
-            if marker not in text
-        )
-        errors.extend(
-            f"{relation}: stale issue-186 wording: {marker}"
-            for marker in ISSUE186_STALE_MARKERS
-            if marker in text
-        )
-    errors.extend(issue_186_vector_errors())
-    return errors
-
-
-def eebus_remote_sources_errors(root: Path) -> list[str]:
-    errors: list[str] = []
-    relation = ISSUE197_REMOTE_SOURCES_REL.as_posix()
-    path = root / ISSUE197_REMOTE_SOURCES_REL
-    if not path.is_file():
-        errors.append(f"{relation}: remote-sources page is missing")
-        return errors
-    text = " ".join(_read(path).split())
-    errors.extend(
-        f"{relation}: missing remote-sources marker: {marker}"
-        for marker in ISSUE197_REMOTE_SOURCES_MARKERS
-        if marker not in text
-    )
     return errors
 
 
@@ -8207,10 +7912,9 @@ def check_repository(root: Path, *, fixture_mode: bool = False) -> list[str]:
     errors.extend(strict_current_schema_errors(root))
     errors.extend(
         issue_138_native_runtime_exposure_errors(root)
-        + issue_178_relation_and_participation_errors(root)
-        + issue_179_output_binding_errors(root)
-        + issue_186_output_publication_errors(root)
-        + eebus_remote_sources_errors(root)
+        + contract_page_errors(root)
+        + issue_179_vector_errors()
+        + issue_186_vector_errors()
     )
     errors.extend(issue_76_m625_raw_feature_errors(root))
     errors.extend(issue_88_lab_profile_activation_errors(root))

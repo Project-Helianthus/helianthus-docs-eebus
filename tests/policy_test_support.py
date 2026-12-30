@@ -29,6 +29,8 @@ POLICY_FIXTURE_PATHS = (
     Path("tests/test_naming_contract.py"),
     Path("scripts/ci_docs_fast.sh"),
     Path("scripts/validate_repository_policy.py"),
+    Path("scripts/contract_page_policy.py"),
+    Path("scripts/contract_page_policy.json"),
     Path("scripts/raw_feature_policy.py"),
     Path("scripts/raw_feature_policy.json"),
     Path("scripts/machine_publication_policy.py"),
@@ -53,6 +55,21 @@ class RepositoryCheck:
     returncode: int
     stdout: str
     stderr: str
+
+
+def copy_contract_page_fixture(destination: Path) -> None:
+    """Copy the policy and five contract pages for focused marker mutations."""
+    for relative in (
+        "scripts/contract_page_policy.json",
+        "api/_candidate/portal-participation-contract-v1.md",
+        "architecture/_candidate/msp-085-live-r2-vr940-source-inventory.md",
+        "api/_candidate/eebus-output-binding-contract-v1.md",
+        "api/_candidate/eebus-output-publication-v1.md",
+        "api/_candidate/eebus-remote-sources-v1.md",
+    ):
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / relative, target)
 
 
 def copy_repository_fixture(source: Path, destination: Path) -> Path:
